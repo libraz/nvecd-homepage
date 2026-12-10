@@ -1,0 +1,33 @@
+{
+  "name": "nvecd-homepage",
+  "version": "1.0.0",
+  "description": "Homepage for nvecd",
+  "type": "module",
+  "private": true,
+  "homepage": "https://nvecd.libraz.net",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/libraz/nvecd-homepage.git"
+  },
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "node scripts/check-facts.mjs && node scripts/check-seo.mjs && node scripts/generate-og-image.mjs && vitepress build && node scripts/check-anchors.mjs",
+    "build:og": "node scripts/generate-og-image.mjs",
+    "check:facts": "node scripts/check-facts.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:anchors": "node scripts/check-anchors.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
+    "preview:diagrams": "node scripts/preview-diagrams.mjs",
+    "preview": "vitepress preview"
+  },
+  "author": "libraz <libraz@libraz.net>",
+  "license": "MIT",
+  "packageManager": "yarn@4.18.0",
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3"
+  }
+}
