@@ -18,6 +18,10 @@ yarn build
 yarn preview
 ```
 
+## Deployment
+
+Cloudflare Workers serves `.vitepress/dist` as static assets: the build runs `yarn build` and deploys with `npx wrangler deploy`, configured by `wrangler.jsonc`.
+
 ## License
 
 MIT

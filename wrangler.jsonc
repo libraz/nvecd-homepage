@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: serves the VitePress build with no Worker script.
+{
+  "name": "nvecd-homepage",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./.vitepress/dist",
+    // cleanUrls: /faq serves faq.html directly; /faq.html redirects to /faq.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
