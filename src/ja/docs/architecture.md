@@ -1,6 +1,6 @@
 ---
 title: "アーキテクチャ - nvecd の層構成とリクエストの経路"
-description: "nvecd の内部構造を説明します。ネットワーク・ディスパッチ・ドメイン・ストレージの各層、リクエストと読み取りの経路、並行性のモデル、所有関係、エラーモデルを扱います。"
+description: "nvecd の内部構造を説明します。ネットワーク・ディスパッチ・検索・ストア・ストレージの各層、リクエストと読み取りの経路、並行性のモデル、所有関係、エラーモデルを扱います。"
 ---
 
 # アーキテクチャ
@@ -27,13 +27,9 @@ nvecd は単一のプロセスで、すべてのデータをメモリに保持�
 - クエリ以外のコマンドは、`src/server/handlers/` の下のハンドラが担当します。`info_handler`、`admin_handler`、`debug_handler`、`dump_handler`、`cache_handler`、`variable_handler`、`replication_handler` です。
 - `filter_parser` が、`filter=` の式を `MetadataFilter` に変換します。
 
-**ドメイン**。データを保持し、検索に答えます。
+**検索**。共起検索・ベクトル検索・統合検索に答えます。
 
-- `EventStore` は、コンテキストごとに、上限付きの状態の列を保持します。状態はアイテムごとに 1 つです。
-- `CoOccurrenceIndex` は、その状態から導かれたアイテム間の関連とアイテムの人気を保持します。状態の変化は差分として適用します。
-- `VectorStore` は、ベクトルを保持します。
-- `MetadataStore` は、フィルタが照合するアイテムごとの属性を保持します。
-- `SimilarityEngine` は、4 つすべてを読み、共起検索・ベクトル検索・統合検索に答えます。近似インデックス（ANN）を所有するのもこのクラスです。
+- `SimilarityEngine` は、後述の 4 つのストアを読み、すべての検索を実行します。近似インデックス（ANN）を所有するのもこのクラスです。
 
 **近似インデックス**。インタフェースが `AnnIndex` で、その背後に `HnswIndex` と `IvfIndex` があります。`similarity.index_type`（`flat`、`hnsw`、`ivf`）に従って、`ann_index_factory` が選びます。インデックスを所有するのは `SimilarityEngine` です。`VectorStore` はベクトルを持つだけです。
 
@@ -42,6 +38,13 @@ nvecd は単一のプロセスで、すべてのデータをメモリに保持�
 - キーを導出する `cache_key_generator`
 - 格納するエントリを圧縮する `result_compressor`
 - アイテム ID から、それを含むキャッシュキーへの逆引き索引
+
+**ストア**。データを保持します。
+
+- `EventStore` は、コンテキストごとに、上限付きの状態の列を保持します。状態はアイテムごとに 1 つです。
+- `CoOccurrenceIndex` は、その状態から導かれたアイテム間の関連とアイテムの人気を保持します。状態の変化は差分として適用します。
+- `VectorStore` は、ベクトルを保持します。
+- `MetadataStore` は、フィルタが照合するアイテムごとの属性を保持します。
 
 **ストレージ**。変更を記録し、スナップショットを読み書きします。
 

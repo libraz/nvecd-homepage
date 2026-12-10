@@ -1,6 +1,6 @@
 ---
 title: "Architecture - nvecd Layers, Request Path and Locks"
-description: "How nvecd is built: the network, dispatch, domain and storage layers, the request and read paths, the concurrency model, ownership, and the error model."
+description: "How nvecd is built: the network, dispatch, search, store and storage layers, the request and read paths, the concurrency model, ownership, and the error model."
 ---
 
 # Architecture
@@ -27,13 +27,9 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 - Handlers under `src/server/handlers/` own the non-query commands: `info_handler`, `admin_handler`, `debug_handler`, `dump_handler`, `cache_handler`, `variable_handler`, `replication_handler`.
 - `filter_parser` turns a `filter=` expression into a `MetadataFilter`.
 
-**Domain.** Holds the data and answers searches.
+**Search.** Answers co-occurrence, vector and fusion searches.
 
-- `EventStore` holds a bounded list of item states per context, one state per item.
-- `CoOccurrenceIndex` holds the item-to-item associations and the item popularity derived from those states. It applies each state change as a difference.
-- `VectorStore` holds the vectors.
-- `MetadataStore` holds the per-item attributes a filter matches against.
-- `SimilarityEngine` reads all four and answers co-occurrence, vector and fusion searches. It also owns the ANN index.
+- `SimilarityEngine` reads the four stores listed below and runs every search. It also owns the ANN index.
 
 **ANN index.** `AnnIndex` is the interface, with `HnswIndex` and `IvfIndex` behind it. `similarity.index_type` (`flat`, `hnsw`, `ivf`) selects one through `ann_index_factory`. `SimilarityEngine` owns the index; `VectorStore` holds only the vectors it searches.
 
@@ -42,6 +38,13 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 - `cache_key_generator` deriving keys;
 - `result_compressor` compressing stored entries;
 - a reverse index from item ID to the cache keys that mention it.
+
+**Stores.** Hold the data.
+
+- `EventStore` holds a bounded list of item states per context, one state per item.
+- `CoOccurrenceIndex` holds the item-to-item associations and the item popularity derived from those states. It applies each state change as a difference.
+- `VectorStore` holds the vectors.
+- `MetadataStore` holds the per-item attributes a filter matches against.
 
 **Storage.** Records mutations and reads and writes snapshots.
 
