@@ -105,3 +105,6 @@ nvecd is behind in the bottom rows. Every node holds the whole dataset. A primar
 - [Events and co-occurrence](/docs/events-and-co-occurrence) - the scoring rule, decay and pruning.
 - [Vector search](/docs/vector-search) - metrics and the ANN index types.
 - [Fusion](/docs/fusion) - weights, normalization and adaptive blending.
+- [Use cases](/docs/use-cases/) - six guides, each built from one realistic application.
+- [Architecture](/docs/architecture) - the layers, the threads and the path a request takes.
+- [Glossary](/docs/glossary) - every term these pages use, defined in one place.
