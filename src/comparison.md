@@ -28,7 +28,7 @@ The job compared here is item-to-item similarity served online: "related items",
 | Vector similarity | flat, HNSW or IVF; cosine, dot or L2 | Yes, usually with more index and compression options | Yes | Through learned item embeddings | Yes | No |
 | Co-occurrence from events | Built in, updated per event | Built by the application | Built by the application | Learned from history at training time | Counters the application maintains | Yes, the whole purpose |
 | Both signals in one query | `mode=fusion`, optionally adaptive | Application merges two result sets | Application merges two result sets | Inside the model | Application merges | Application merges |
-| Freshness of the behavioural signal | Next query after the event | Whatever the application builds | Whatever the application builds | Last training run | Next query after the write | Last refresh of the counts |
+| Freshness of the behavioural signal | Next query after the event | Whatever the application builds | Whatever the application builds | Last training run | Next query after the write | Last refresh of the counts, or the next query with a counter table updated per event |
 | Ageing of old behaviour | Scheduled decay and a per-pair half-life | Not applicable | Not applicable | Retraining on a recent window | Application logic | Application logic |
 | Full-text search | No | Varies | Yes | No | Varies | Database feature |
 | Learned ranking | No | Varies | Varies | Yes | No | No |
@@ -77,7 +77,7 @@ Choose it when the application already runs that store and needs vector search b
 
 ### Co-occurrence in SQL
 
-Choose it when the interactions are already in a relational database, the counts can be refreshed in batch, and new items can wait for data. The self-join grows with the square of the items per context, so it is usually run as a periodic job rather than per request. Decay, cold start and vector similarity are left to the application.
+Choose it when the interactions are already in a relational database, the counts can be refreshed in batch, and new items can wait for data. The self-join grows with the square of the items per context, so it is usually run as a periodic job rather than per request. A counter table updated on every event is as fresh as nvecd. What nvecd adds over it is decay of old pairs, exact retraction when an item leaves a context, pruning of weak pairs, and the vector side with fusion for items that have no events yet. With SQL counts, those are left to the application.
 
 ## When not to use nvecd
 
@@ -87,6 +87,7 @@ Choose it when the interactions are already in a relational database, the counts
 | Traffic must be encrypted end to end | The TCP protocol, the HTTP API and the replication stream are plaintext, passwords included. A TLS-terminating proxy or a tunnel covers the network, but the last hop into nvecd is plaintext |
 | More than one node must accept writes | One primary takes every write. There is no multi-primary mode and no conflict resolution |
 | Failover must happen without an operator | nvecd does not detect a failed primary or elect a new one. Promotion is an operator's command. `GET /health/primary` then tells a load balancer which node takes writes |
+| Clients connect over IPv6 | The address lists take IPv4 ranges only, and an IPv6 client matches none of them |
 | Reads must require a password | `security.requirepass` protects write and admin commands only. Reads are restricted by source address with `network.allow_cidrs` |
 | Ranking must come from a trained model | Fusion is a weighted sum; nvecd runs no inference |
 | Users search by keywords | There is no text index or text relevance scoring |
@@ -97,7 +98,7 @@ Choose it when the interactions are already in a relational database, the counts
 
 ## Performance
 
-[Benchmarks](/benchmarks) reports search latency, component costs and approximate index recall, with the measurement environment. No other system is measured there.
+[Benchmarks](/benchmarks) describes how search latency, component costs and approximate index recall are measured, and on what machine. No other system is measured there.
 
 ## Where to go next
 
