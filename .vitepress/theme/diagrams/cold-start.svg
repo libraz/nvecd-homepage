@@ -109,7 +109,7 @@
     <text class="h" x="56" y="172">ベクトル類似度</text>
     <text class="s" x="56" y="190">VECSET で埋め込みを保存した</text>
     <text class="s" x="56" y="208">時点から完全に使える</text>
-    <text class="h" x="56" y="260">融合</text>
+    <text class="h" x="56" y="260">統合</text>
     <text class="s" x="56" y="278">空のリストの重みは外され、</text>
     <text class="s" x="56" y="296">ベクトル側がすべてを受け持つ</text>
     <text class="s" x="40" y="342">適応的な重みの有無に</text>

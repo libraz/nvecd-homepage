@@ -176,7 +176,7 @@
     <text class="s" x="571" y="174">MetadataFilter を生成</text>
 
     <text class="lbl" x="64" y="222">検索</text>
-    <text class="s" x="76" y="264">イベント・ベクトル・融合</text>
+    <text class="s" x="76" y="264">イベント・ベクトル・統合</text>
     <text class="s" x="406" y="264">SimilarityCache（逆引き索引つきの LRU）を所有</text>
 
     <text class="lbl" x="64" y="312">ストア</text>

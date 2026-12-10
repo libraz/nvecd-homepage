@@ -131,7 +131,7 @@
     <text class="h" x="408" y="140">近似インデックス</text>
     <text class="s" x="408" y="157">flat・HNSW・IVF のいずれかで埋め込みを索引</text>
     <text class="h" x="408" y="197">類似度エンジン</text>
-    <text class="s" x="408" y="215">イベント、ベクトル、または両者の融合で順位付け</text>
+    <text class="s" x="408" y="215">イベント、ベクトル、または両者の統合で順位付け</text>
 
     <text class="lbl" x="362" y="304" text-anchor="end">ローカルディスク</text>
     <text class="h" x="392" y="296">スナップショット</text>

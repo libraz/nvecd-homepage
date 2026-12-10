@@ -106,7 +106,7 @@
     <text class="lbl" x="508" y="46">1 つのプロセス</text>
     <text class="h" x="524" y="86">アプリケーション</text>
     <text class="s" x="524" y="106">1 回の問い合わせで、1 つのデータに対する 1 つの順位</text>
-    <text class="s" x="584" y="186">両方のリストをプロセス内で融合</text>
+    <text class="s" x="584" y="186">両方のリストをプロセス内で統合</text>
     <text class="h" x="615" y="215" text-anchor="middle">共起インデックス</text>
     <text class="h" x="813" y="215" text-anchor="middle">近似インデックス</text>
     <text class="s" x="524" y="284">書き込み経路は 1 つ。スナップショットと WAL で両方のシグナルを復元</text>
