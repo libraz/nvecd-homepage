@@ -7,7 +7,7 @@ description: Learn how nvecd keeps co-occurrence from events and vector similari
 
 nvecd is a server for "related items": products bought together, similar products, a "for you" feed, articles close in meaning to the one being read. The application sends it what users do and, if it has them, embeddings of the items. It then asks nvecd for the items that go with one item, or for one user. [Use cases](/docs/use-cases/) shows each of these with the commands it takes.
 
-Inside, nvecd is an in-memory search engine. It keeps two independent signals about the same items and answers a query from either one, or from both blended into a single ranking. This page describes the model the engine is built on and the shape of problem it fits. Read it before deciding whether nvecd suits a workload, or before the guides that assume the model.
+Inside, nvecd is an in-memory search engine. It keeps two independent signals about the same items and answers a query from either one, or from both blended into a single ranking. This page describes the model the engine is built on, which the guides assume. [Why nvecd](/why) covers when nvecd fits a workload and what it is not built for.
 
 <DocDiagram name="overview" alt="An application writes what happened with EVENT and what each item looks like with VECSET, then asks for the neighbours of an item or a vector with SIM or SIMV. The event signal keeps each context's history and a co-occurrence index of items seen together; the vector signal keeps one vector per item and a vector index (flat, HNSW or IVF). The search engine ranks by either signal or both blended (fusion, the default) and returns a ranked list of items and scores, and a query cache answers a repeated query without re-running it. The two signals are independent, so an item can be found by its events, by its vector or by both." />
 
@@ -38,10 +38,10 @@ In a deployment, nvecd sits beside the application as one server. The applicatio
 
 | | Co-occurrence | Vector similarity |
 |---|---|---|
-| Answers questions about | Behaviour: what actually happened in the traffic | Content |
+| Answers questions about | Behaviour: what actually happened in the traffic, including links content cannot show, such as two unrelated products bought in one basket | Content |
 | Available for an item | Once the item appears in events | As soon as the item has an embedding, even if nobody has interacted with it |
 | Needs a representation of the item's content | No, so it works for items with no usable text or image | Yes, the embedding |
-| Sees | Associations content similarity cannot see, such as two unrelated products bought in one basket | Nothing about how items are used together |
+| Cannot tell on its own | Anything about an item nobody has interacted with yet | Which items are used together |
 | Scores | Unbounded sums, not similarities in [0, 1] | Computed under the configured metric |
 
 Vector search can also be queried by a raw vector that belongs to no stored item at all (`SIMV`).
@@ -65,11 +65,11 @@ With `adaptive=on` (or `similarity.adaptive_fusion` in the configuration), the w
 | Few | Starts near `adaptive_max_vector_weight` |
 | Approaching `adaptive_maturity_threshold` | Falls towards `adaptive_min_vector_weight` |
 
-An item moves from content-ranked to behaviour-ranked as evidence accumulates, without a cutover. See [Fusion](/docs/fusion).
+An item moves from content-ranked to behaviour-ranked as its events accumulate, without a cutover. See [Fusion](/docs/fusion).
 
 ## How it compares
 
-Against a general-purpose vector database and against an embedded ANN library:
+Against a general-purpose vector database and against an embedded approximate nearest neighbour (ANN) library:
 
 | | nvecd | general-purpose vector database | embedded ANN library |
 |---|---|---|---|
@@ -83,18 +83,11 @@ Against a general-purpose vector database and against an embedded ANN library:
 | Scale-out | asynchronous primary/replica replication, no sharding | sharding and replication | not applicable |
 | Working set | resident in memory | commonly disk-backed | in-process |
 
-nvecd differs in the middle rows of the nvecd column. Co-occurrence is a first-class engine feature, not something assembled from a key-value store. The blend between it and vector similarity is computed per query. Associations decay, so old behaviour stops dominating.
+What sets nvecd apart is the middle rows, from co-occurrence to removal. Co-occurrence is a first-class engine feature, not something assembled from a key-value store. The blend between it and vector similarity is computed per query. Associations decay, so old behaviour stops dominating.
 
 nvecd is behind in the bottom rows. Every node holds the whole dataset. A primary streams its write-ahead log to read replicas, but there is no sharding, no distributed query and no managed offering. Promoting a replica is an operator's command. [Replication](/docs/replication) describes the primary and replica set.
 
-## What nvecd does not do
-
-| nvecd does not | Instead |
-|---|---|
-| Produce embeddings | Items are encoded elsewhere and the result is sent with `VECSET` |
-| Serve a dataset larger than memory | Snapshots and the write-ahead log make a restart recoverable; nothing is read from disk to answer a query |
-| Rank with a model | Fusion is a weighted sum of two normalized score lists, not an inference step |
-| Run as a cluster | Each node holds the whole dataset, there is no cross-node query, and no node elects a new primary by itself |
+[Why nvecd](/why#what-nvecd-is-not) lists what nvecd is not built for: producing embeddings, data larger than memory, learned ranking, clustering, full-text search and encryption on the wire.
 
 ## Next steps
 
