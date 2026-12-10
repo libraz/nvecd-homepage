@@ -203,10 +203,186 @@
   border-color: var(--nv-panel-border);
 }
 
-.vp-doc .doc-diagram svg {
+.vp-doc .doc-diagram__art {
+  cursor: zoom-in;
+}
+
+.vp-doc .doc-diagram__art svg {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Enlarge / close buttons. The pseudo-element grows the hit area to 44 px. */
+.vp-doc .doc-diagram__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.vp-doc .doc-diagram__enlarge,
+.vp-doc .doc-diagram__close {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--dg-chip-br);
+  border-radius: 6px;
+  background: var(--dg-chip);
+  color: var(--dg-muted);
+  font-size: 12px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 150ms linear,
+    border-color 150ms linear;
+}
+
+.vp-doc .doc-diagram__enlarge::before,
+.vp-doc .doc-diagram__close::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.vp-doc .doc-diagram__enlarge svg,
+.vp-doc .doc-diagram__close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vp-doc .doc-diagram__enlarge:active,
+.vp-doc .doc-diagram__close:active {
+  transform: scale(0.95);
+  transition-duration: 90ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.vp-doc .doc-diagram__enlarge:focus-visible,
+.vp-doc .doc-diagram__close:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .vp-doc .doc-diagram__enlarge:hover,
+  .vp-doc .doc-diagram__close:hover {
+    color: var(--dg-ink);
+    border-color: var(--dg-seam);
+  }
+}
+
+/* Viewer: a modal clone of the diagram, never narrower than 1010 px so its
+   10.5-unit text renders at 11 px or more; the content pans by scrolling. */
+.vp-doc .doc-diagram__viewer {
+  width: min(100vw - 24px, 1392px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--dg-canvas);
+  color: var(--dg-ink);
+  opacity: 0;
+  transform: scale(0.98);
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    transform 200ms cubic-bezier(0.4, 0, 1, 1),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.vp-doc .doc-diagram__viewer[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .vp-doc .doc-diagram__viewer[open] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.vp-doc .doc-diagram__viewer::backdrop {
+  background: rgba(13, 17, 23, 0.55);
+  opacity: 0;
+  transition:
+    opacity 200ms linear,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.vp-doc .doc-diagram__viewer[open]::backdrop {
+  opacity: 1;
+  transition-duration: 280ms;
+}
+
+@starting-style {
+  .vp-doc .doc-diagram__viewer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.vp-doc .doc-diagram__viewer-bar {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dg-chip-br);
+}
+
+.vp-doc .doc-diagram__viewer-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.vp-doc .doc-diagram__viewer-scroll:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
+}
+
+.vp-doc .doc-diagram__viewer-art svg {
+  display: block;
+  width: clamp(1010px, 100%, 1344px);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* The page behind the viewer does not scroll; the gutter keeps its width. */
+html:has(.doc-diagram__viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-doc .doc-diagram__viewer,
+  .vp-doc .doc-diagram__viewer[open],
+  .vp-doc .doc-diagram__enlarge:active,
+  .vp-doc .doc-diagram__close:active {
+    transform: none;
+  }
+
+  @starting-style {
+    .vp-doc .doc-diagram__viewer[open] {
+      transform: none;
+    }
+  }
 }
 
 /* Language selection — each diagram ships both text sets; the SVG itself

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useData } from 'vitepress'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { useLocale, useLocaleCopy } from '../locale'
 
 /**
  * Inlines a hand-authored diagram from `theme/diagrams/`.
@@ -9,10 +9,24 @@ import { useData } from 'vitepress'
  * reasons: the page stylesheet can then drive its palette, so diagrams follow
  * the light/dark toggle, and each diagram carries both language variants in
  * `data-i18n` groups that the `data-lang` attribute selects here.
+ *
+ * Every diagram is drawn 960 wide, so a narrow column shrinks its text below
+ * legibility. The inline figure stays an overview; the Enlarge button opens a
+ * modal viewer that renders a clone at a scale where the smallest text is at
+ * least 11 px, panned by scrolling.
  */
 const props = defineProps<{ name: string; alt?: string }>()
 
-const { lang } = useData()
+const COPY: Record<'en' | 'ja', { enlarge: string; close: string; pan: string }> = {
+  en: { enlarge: 'Enlarge', close: 'Close', pan: 'Diagram at full size; scroll to pan' },
+  ja: { enlarge: '拡大', close: '閉じる', pan: '拡大した図。スクロールで移動できます' },
+}
+
+/** Matches the exit transition of `.doc-diagram__viewer` in components.css. */
+const VIEWER_EXIT_MS = 200
+
+const t = useLocaleCopy(COPY)
+const dgLang = useLocale()
 
 const sources = import.meta.glob('../diagrams/*.svg', {
   query: '?raw',
@@ -21,9 +35,84 @@ const sources = import.meta.glob('../diagrams/*.svg', {
 }) as Record<string, string>
 
 const svg = computed(() => sources[`../diagrams/${props.name}.svg`] ?? '')
-const dgLang = computed(() => (lang.value.startsWith('ja') ? 'ja' : 'en'))
+
+const dialog = ref<HTMLDialogElement | null>(null)
+const enlargeButton = ref<HTMLButtonElement | null>(null)
+const mounted = ref(false)
+let pushedHistory = false
+let unmountTimer: ReturnType<typeof setTimeout> | undefined
+
+function onPopState() {
+  // Back closes the viewer; the entry it pushed is already gone.
+  pushedHistory = false
+  dialog.value?.close()
+}
+
+async function open() {
+  const el = dialog.value
+  if (!el || el.open) return
+  clearTimeout(unmountTimer)
+  mounted.value = true
+  await nextTick()
+  el.showModal()
+  // The router reloads the page on any popstate whose state is not null, so both
+  // entries carry null; it records scrollPosition again whenever it navigates away.
+  history.replaceState(null, '')
+  history.pushState(null, '')
+  pushedHistory = true
+  window.addEventListener('popstate', onPopState)
+}
+
+function close() {
+  dialog.value?.close()
+}
+
+function onClose() {
+  window.removeEventListener('popstate', onPopState)
+  if (pushedHistory) {
+    pushedHistory = false
+    history.back()
+  }
+  enlargeButton.value?.focus()
+  unmountTimer = setTimeout(() => {
+    mounted.value = false
+  }, VIEWER_EXIT_MS)
+}
+
+function onDialogClick(event: MouseEvent) {
+  // A click on the dialog element itself lands on the backdrop.
+  if (event.target === dialog.value) close()
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(unmountTimer)
+  window.removeEventListener('popstate', onPopState)
+})
 </script>
 
 <template>
-  <figure class="doc-diagram" :data-lang="dgLang" role="img" :aria-label="alt" v-html="svg" />
+  <figure class="doc-diagram" :data-lang="dgLang">
+    <div class="doc-diagram__art" role="img" :aria-label="alt" @click="open" v-html="svg" />
+    <div class="doc-diagram__bar">
+      <button ref="enlargeButton" type="button" class="doc-diagram__enlarge" aria-haspopup="dialog" @click="open">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" />
+        </svg>
+        <span>{{ t.enlarge }}</span>
+      </button>
+    </div>
+    <dialog ref="dialog" class="doc-diagram__viewer" :aria-label="alt" @close="onClose" @click="onDialogClick">
+      <div class="doc-diagram__viewer-bar">
+        <button type="button" class="doc-diagram__close" @click="close">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M3 3l10 10M13 3L3 13" />
+          </svg>
+          <span>{{ t.close }}</span>
+        </button>
+      </div>
+      <div class="doc-diagram__viewer-scroll" tabindex="0" autofocus :aria-label="t.pan">
+        <div v-if="mounted" class="doc-diagram__viewer-art" role="img" :aria-label="alt" v-html="svg" />
+      </div>
+    </dialog>
+  </figure>
 </template>
