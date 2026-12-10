@@ -208,7 +208,7 @@ EVENT user1 DEL item42
 
 ```nvecd
 SIM item42 10 mode=events events_norm=popularity
-REC u_alice 10 mode=events events_norm=popularity
+REC user_a 10 mode=events events_norm=popularity
 ```
 
 ```text

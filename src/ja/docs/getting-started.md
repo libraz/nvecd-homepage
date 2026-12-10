@@ -60,20 +60,20 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 イベントは、あるコンテキストの中でユーザーがアイテムに対して取った行動（閲覧・購入・クリックなど）を表します。コンテキストはまとめ方を決めるキーで、ここでは買い物客 3 人のセッションを使います。
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD camera 100
-nvecd-cli -p 11017 EVENT alice ADD lens 80
-nvecd-cli -p 11017 EVENT bob   ADD camera 100
-nvecd-cli -p 11017 EVENT bob   ADD tripod 95
-nvecd-cli -p 11017 EVENT carol ADD lens 70
-nvecd-cli -p 11017 EVENT carol ADD tripod 60
+nvecd-cli -p 11017 EVENT user_a ADD camera 100
+nvecd-cli -p 11017 EVENT user_a ADD lens 80
+nvecd-cli -p 11017 EVENT user_b ADD camera 100
+nvecd-cli -p 11017 EVENT user_b ADD tripod 95
+nvecd-cli -p 11017 EVENT user_c ADD lens 70
+nvecd-cli -p 11017 EVENT user_c ADD tripod 60
 ```
 
 `nvecd-cli` はどれにも `EVENT` と表示します。プロトコル上の応答は `OK EVENT` で、`nvecd-cli` は先頭の `OK ` を外して表示します。スコアは 0 から 100 の整数の重みで、評価点ではなく、その行動の相対的な強さを表します。
 
-`CTXGET alice` は、コンテキストがいま持っているものを一覧します。アイテムごとに 1 行で、スコアと最後に変更された時刻が付き、変更の古いものが先に並びます。このアイテムごとのスコアを、ドキュメントではコンテキストの中のアイテムの「状態」と呼びます。
+`CTXGET user_a` は、コンテキストがいま持っているものを一覧します。アイテムごとに 1 行で、スコアと最後に変更された時刻が付き、変更の古いものが先に並びます。このアイテムごとのスコアを、ドキュメントではコンテキストの中のアイテムの「状態」と呼びます。
 
 ```bash
-nvecd-cli -p 11017 CTXGET alice
+nvecd-cli -p 11017 CTXGET user_a
 ```
 
 ```text
@@ -101,8 +101,8 @@ nvecd-cli -p 11017 SIM camera 10 mode=events
 
 | 共起の相手 | 共有したコンテキスト | 重み | スコア |
 |---|---|---|---|
-| `tripod` | `bob` | 100 と 95 | 9500 |
-| `lens` | `alice` | 100 と 80 | 8000 |
+| `tripod` | `user_b` | 100 と 95 | 9500 |
+| `lens` | `user_a` | 100 と 80 | 8000 |
 
 共起スコアは上限のない累積和で、[0, 1] の類似度ではありません。異なるクエリアイテム同士でスコアを比べても意味はありません。スコアの計算規則、減衰、刈り込みは [イベントと共起](/ja/docs/events-and-co-occurrence) で扱います。
 

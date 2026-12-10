@@ -20,11 +20,11 @@ description: "「この商品を買った人はこんな商品も買っていま
 - `TOP <k>` は人気のあるアイテムを返します。まだ履歴のないユーザーに使います。
 
 ```bash
-nvecd-cli -p 11017 EVENT user_alice ADD lamp 100
-nvecd-cli -p 11017 EVENT user_alice ADD bulb 100
-nvecd-cli -p 11017 EVENT user_bob ADD lamp 60
-nvecd-cli -p 11017 EVENT user_bob ADD shade 60
-nvecd-cli -p 11017 EVENT user_carol ADD shade 100
+nvecd-cli -p 11017 EVENT user_a ADD lamp 100
+nvecd-cli -p 11017 EVENT user_a ADD bulb 100
+nvecd-cli -p 11017 EVENT user_b ADD lamp 60
+nvecd-cli -p 11017 EVENT user_b ADD shade 60
+nvecd-cli -p 11017 EVENT user_c ADD shade 100
 nvecd-cli -p 11017 SIM lamp 5 mode=events
 ```
 
@@ -34,10 +34,10 @@ nvecd-cli -p 11017 SIM lamp 5 mode=events
 2) shade (score: 3600.0000)
 ```
 
-alice は lamp と bulb を一緒に買ったので、lamp に対しては bulb が 1 位になります。bob は lamp と shade を閲覧しただけなので、この組のスコアは低めです。carol は shade を買っていて、shade は lamp と一緒に選ばれているので、carol には lamp がレコメンドされます。
+A さんは lamp と bulb を一緒に買ったので、lamp に対しては bulb が 1 位になります。B さんは lamp と shade を閲覧しただけなので、この組のスコアは低めです。C さんは shade を買っていて、shade は lamp と一緒に選ばれているので、C さんには lamp がレコメンドされます。
 
 ```bash
-nvecd-cli -p 11017 REC user_carol 5 mode=events
+nvecd-cli -p 11017 REC user_c 5 mode=events
 ```
 
 ```text
@@ -106,7 +106,7 @@ nvecd-cli -p 11017 REC user_carol 5 mode=events
 | `SET` | 状態のイベント。評価、ブックマーク、いいね | スコアを置き換えます。同じ値を同じ `timestamp=` で送り直しても何も起きません |
 | `DEL` | 取り消し。いいねの解除、ブックマークの削除 | スコアを `0` にし、そのアイテムが足した寄与を取り消します |
 
-クライアントが安全に再送できるのは `SET` のおかげです。`EVENT dave SET camera 90` を同じ `timestamp=` で 2 回送っても、共起インデックスの状態は 1 回送ったときと同じです。タイムアウト後に再送しても、スコアは膨らみません。
+クライアントが安全に再送できるのは `SET` のおかげです。`EVENT user_d SET camera 90` を同じ `timestamp=` で 2 回送っても、共起インデックスの状態は 1 回送ったときと同じです。タイムアウト後に再送しても、スコアは膨らみません。
 
 お気に入りの一覧から `SET` でコンテキストに初期データを投入する処理も、次の条件がすべて成り立てば 2 回流して構いません。
 
@@ -126,12 +126,12 @@ nvecd-cli -p 11017 REC user_carol 5 mode=events
 3 人の買い物客が何をしたかを記録します。買い物客がコンテキストで、購入がイベントです。
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD camera 100
-nvecd-cli -p 11017 EVENT alice ADD lens 80
-nvecd-cli -p 11017 EVENT bob   ADD camera 100
-nvecd-cli -p 11017 EVENT bob   ADD tripod 95
-nvecd-cli -p 11017 EVENT carol ADD lens 80
-nvecd-cli -p 11017 EVENT carol ADD tripod 95
+nvecd-cli -p 11017 EVENT user_a ADD camera 100
+nvecd-cli -p 11017 EVENT user_a ADD lens 80
+nvecd-cli -p 11017 EVENT user_b ADD camera 100
+nvecd-cli -p 11017 EVENT user_b ADD tripod 95
+nvecd-cli -p 11017 EVENT user_c ADD lens 80
+nvecd-cli -p 11017 EVENT user_c ADD tripod 95
 ```
 
 `nvecd-cli` は、受理されたコマンド名を表示します。プロトコル上の応答 `OK EVENT` から先頭の `OK ` を外したものです。
@@ -152,7 +152,7 @@ nvecd-cli -p 11017 SIM camera 10 mode=events
 2) lens (score: 8000.0000)
 ```
 
-`tripod` が `9500` なのは、bob が `camera` と並べて買ったからです（`100 × 95`）。`lens` の `8000` は alice の `100 × 80` です。carol の組は `lens`–`tripod` のペアに効いていて、`camera` の共起の相手には関係しません。
+`tripod` が `9500` なのは、B さんが `camera` と並べて買ったからです（`100 × 95`）。`lens` の `8000` は A さんの `100 × 80` です。C さんの組は `lens`–`tripod` のペアに効いていて、`camera` の共起の相手には関係しません。
 
 ## 結果の読み方
 
@@ -245,7 +245,7 @@ METASET
 `SIM` が答えるのは「このアイテムと一緒に見られるもの」です。`REC` は「このユーザーの最近の行動と一緒に見られるもの」を答えます。クエリにはそのコンテキストが保持しているアイテムを使います。それらのアイテムの重みづけは[セッション内のレコメンド](/ja/docs/use-cases/sessions)で説明しています。
 
 ```bash
-nvecd-cli -p 11017 REC alice 5 mode=events
+nvecd-cli -p 11017 REC user_a 5 mode=events
 ```
 
 コンテキストが保持しているアイテムは、`DEL` したものも含めて、既定で答えから除かれます。直前に見たものをレコメンドすることはありません。使える履歴のないコンテキストには、エラーではなく 0 件の結果を返します。その場合は `TOP` を使います。`TOP` は、すべてのコンテキストがいま付けているスコアの合計（人気）でアイテムを並べます。

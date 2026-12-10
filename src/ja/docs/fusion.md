@@ -134,7 +134,7 @@ SIM item42 10 mode=fusion
 
 ```nvecd
 SIM item42 10 mode=fusion fusion_method=rrf
-REC u_alice 10 mode=fusion fusion_method=rrf
+REC user_a 10 mode=fusion fusion_method=rrf
 ```
 
 両方のソースに候補があるとき、リストの各候補に次の値を与えます。

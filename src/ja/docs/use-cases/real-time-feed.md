@@ -17,12 +17,12 @@ description: 閲覧・クリック・いいねなどの反応で並びが決ま�
 そのうえで `REC <user> <k>` で、そのユーザーのフィードを問い合わせます。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90
-nvecd-cli -p 11017 EVENT u_alice ADD clip_beach 80
-nvecd-cli -p 11017 EVENT u_bob ADD clip_sunset 90
-nvecd-cli -p 11017 EVENT u_bob ADD clip_reef 70
-nvecd-cli -p 11017 EVENT u_carol ADD clip_sunset 100
-nvecd-cli -p 11017 REC u_carol 5 mode=events
+nvecd-cli -p 11017 EVENT user_a ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT user_a ADD clip_beach 80
+nvecd-cli -p 11017 EVENT user_b ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT user_b ADD clip_reef 70
+nvecd-cli -p 11017 EVENT user_c ADD clip_sunset 100
+nvecd-cli -p 11017 REC user_c 5 mode=events
 ```
 
 ```text
@@ -31,11 +31,11 @@ nvecd-cli -p 11017 REC u_carol 5 mode=events
 2) clip_reef (score: 6300.0000)
 ```
 
-carol は `clip_sunset` を見ました。alice と bob も `clip_sunset` を見ていて、それぞれ `clip_beach` と `clip_reef` も見ているので、この 2 つが carol のフィードに入ります。carol が `clip_reef` を非表示にすると、そのフィードから外れます。
+C さんは `clip_sunset` を見ました。A さんと B さんも `clip_sunset` を見ていて、それぞれ `clip_beach` と `clip_reef` も見ているので、この 2 つが C さんのフィードに入ります。C さんが `clip_reef` を非表示にすると、そのフィードから外れます。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_carol DEL clip_reef
-nvecd-cli -p 11017 REC u_carol 5 mode=events
+nvecd-cli -p 11017 EVENT user_c DEL clip_reef
+nvecd-cli -p 11017 REC user_c 5 mode=events
 ```
 
 ```text
@@ -81,8 +81,8 @@ nvecd には結びつきを薄れさせる仕組みが 2 つあり、互いに�
 イベントのタイムスタンプは UNIX 秒です。`EVENT` はスコアのあとに `timestamp=<秒>` を受け取ります。省略するとサーバーの時計を使い、`SET` と `DEL` には、そのアイテムの状態より古い時刻は付きません。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90 timestamp=1788400000
-nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT user_a ADD clip_sunset 90 timestamp=1788400000
+nvecd-cli -p 11017 EVENT user_a ADD clip_sunset 90
 ```
 
 キューやログから再生するイベントでは、必ず明示してください。そうすれば時間減衰は、書き込みが届いた時刻ではなく、閲覧やクリックが実際に起きた時刻で計算されます。
@@ -116,8 +116,8 @@ nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90
 サインアップ時に選んだカテゴリなど、別の場所で表明された好みを、視聴者の初期状態として取り込めます。取り込むときは、明示した古いタイムスタンプを付けてイベントとして送ります。そうすれば、実行した時刻は付きません。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_carol SET topic_travel 100 timestamp=1788000000
-nvecd-cli -p 11017 EVENT u_carol SET topic_food 100 timestamp=1788000000
+nvecd-cli -p 11017 EVENT user_c SET topic_travel 100 timestamp=1788000000
+nvecd-cli -p 11017 EVENT user_c SET topic_food 100 timestamp=1788000000
 ```
 
 過去の行動の履歴をまとめて取り込む場合も同じ規則に従います。[既存のデータを取り込む](/ja/docs/operations#既存のデータを取り込む)を参照してください。
@@ -181,12 +181,12 @@ events:
   negative_weight: 0.5
 ```
 
-alice が 2 本のクリップを続けて見ます。
+A さんが 2 本のクリップを続けて見ます。
 
 ```bash
 NOW=$(date +%s)
-nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90 timestamp=$NOW
-nvecd-cli -p 11017 EVENT u_alice ADD clip_reef   95 timestamp=$NOW
+nvecd-cli -p 11017 EVENT user_a ADD clip_sunset 90 timestamp=$NOW
+nvecd-cli -p 11017 EVENT user_a ADD clip_reef   95 timestamp=$NOW
 nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 ```
 
@@ -197,11 +197,11 @@ nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 
 2 つの反応が同じタイムスタンプなので、スコアは時間による目減りのない `90 × 95` です。
 
-bob は `clip_sunset` を 1 時間前に、`clip_forest` をたった今見ました。
+B さんは `clip_sunset` を 1 時間前に、`clip_forest` をたった今見ました。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_bob ADD clip_sunset 90 timestamp=$((NOW - 3600))
-nvecd-cli -p 11017 EVENT u_bob ADD clip_forest 95 timestamp=$NOW
+nvecd-cli -p 11017 EVENT user_b ADD clip_sunset 90 timestamp=$((NOW - 3600))
+nvecd-cli -p 11017 EVENT user_b ADD clip_forest 95 timestamp=$NOW
 nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 ```
 
@@ -213,10 +213,10 @@ nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 
 積は同じ `90 × 95` ですが、半減期 1 つ分の隔たりで `4275` に半減しています。ここでは時間減衰だけがこの差を生んでいます。時間減衰がなければ、2 つの組は区別できません。
 
-続いて alice が `clip_reef` を非表示にします。
+続いて A さんが `clip_reef` を非表示にします。
 
 ```bash
-nvecd-cli -p 11017 EVENT u_alice DEL clip_reef
+nvecd-cli -p 11017 EVENT user_a DEL clip_reef
 nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 ```
 
@@ -225,14 +225,14 @@ nvecd-cli -p 11017 SIM clip_sunset 5 mode=events
 1) clip_forest (score: 4275.0000)
 ```
 
-`DEL` は、alice の 2 本のクリップが寄与した `8550` を取り消しました。そのあと `negative_signals` がペアのスコアから `90 × 0.5 = 45` を引き、スコアは `-45` になって、結果に載る下限を下回りました。同じ `DEL` を繰り返しても何も変わりません。そのコンテキストでアイテムのスコアがすでに `0` だからです。
+`DEL` は、A さんの 2 本のクリップが寄与した `8550` を取り消しました。そのあと `negative_signals` がペアのスコアから `90 × 0.5 = 45` を引き、スコアは `-45` になって、結果に載る下限を下回りました。同じ `DEL` を繰り返しても何も変わりません。そのコンテキストでアイテムのスコアがすでに `0` だからです。
 
 ## 人気のアイテムと少数派のアイテム
 
 フィードには、誰もが反応する少数のアイテムがあります。生の共起の合計では、それらはほとんどすべてのアイテムの隣に並ぶので、視聴者が何をしても `REC` と `SIM` はそれらを返し続けます。`events_norm=popularity` は各ペアのスコアを、その 2 つのアイテムの人気で割ります。これで、誰とでも共起するアイテムより、その視聴者の履歴と一貫して共起するアイテムが上に来ます。
 
 ```bash
-nvecd-cli -p 11017 REC u_alice 20 events_norm=popularity
+nvecd-cli -p 11017 REC user_a 20 events_norm=popularity
 ```
 
 正規化した値は生の合計と尺度が違うので、生の合計で調整した `min_score` は選び直す必要があります。式、下限、減衰や `max_neighbors_per_item` との関係は[イベントと共起](/ja/docs/events-and-co-occurrence#人気による正規化)にあります。
@@ -252,7 +252,7 @@ nvecd-cli -p 11017 REC u_alice 20 events_norm=popularity
 まだ誰も反応していないアイテムには共起がなく、イベントからはレコメンドできません。反応の少ないアイテムも、反応の多いアイテムより下に並びます。`REC` の `explore=<ratio>:<max_popularity>` は、応答の一部をそうしたアイテムのために取っておきます。
 
 ```bash
-nvecd-cli -p 11017 REC u_alice 20 explore=0.1:5
+nvecd-cli -p 11017 REC user_a 20 explore=0.1:5
 ```
 
 `top_k` が 20、割合が 0.1 なら、最大 2 行を人気 5 以下のアイテムに充てます。枠の数は `min(top_k, floor(top_k × ratio + 0.5))` です。

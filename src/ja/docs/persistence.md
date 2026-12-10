@@ -415,7 +415,7 @@ WAL が設定されている場合、読み込みは意図的な巻き戻しと�
 nvecd-cli DUMP INFO backup.nvec
 ```
 
-4 次元のベクトル 1 つとイベント 1 つ（`VECSET item1 0.1 0.2 0.3 0.4` の後に `EVENT user_alice ADD item1 100`）を持つサーバーのスナップショットでは、ヘッダは次のとおりです。
+4 次元のベクトル 1 つとイベント 1 つ（`VECSET item1 0.1 0.2 0.3 0.4` の後に `EVENT user_a ADD item1 100`）を持つサーバーのスナップショットでは、ヘッダは次のとおりです。
 
 ```nvecd
 OK DUMP_INFO /var/lib/nvecd/snapshots/backup.nvec

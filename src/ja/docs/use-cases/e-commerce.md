@@ -18,8 +18,8 @@ description: 買い物客の行動と商品の埋め込みを混ぜる商品レ�
 そのうえで `SIM <product> <k>` で問い合わせます。既定のモード `fusion` は、買い物客の行動と埋め込みの両方で順位を付けます。結果を絞るには `filter=` を付けます。
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD lamp 85
-nvecd-cli -p 11017 EVENT alice ADD bulb 100
+nvecd-cli -p 11017 EVENT user_a ADD lamp 85
+nvecd-cli -p 11017 EVENT user_a ADD bulb 100
 nvecd-cli -p 11017 VECSET lamp 0.82 0.31 0.11 0.05
 nvecd-cli -p 11017 VECSET bulb 0.40 0.70 0.20 0.10
 nvecd-cli -p 11017 VECSET shade 0.75 0.35 0.15 0.05
@@ -58,12 +58,12 @@ nvecd-cli -p 11017 SIM desk_lamp 5 filter=in_stock=true
 閲覧もカート追加も購入も、どれも買い物客の行動です。1 つのイベント型にまとめてしまうと、その差が消えます。`EVENT` は `[0, 100]` の整数スコアを取り、組の共起への寄与は 2 つのスコアの積です。そのため段の差は均されず、増幅されます。
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD lamp 60    # 商品ページの閲覧
-nvecd-cli -p 11017 EVENT alice ADD lamp 85    # カートに追加
-nvecd-cli -p 11017 EVENT alice ADD bulb 100   # 購入
+nvecd-cli -p 11017 EVENT user_a ADD lamp 60    # 商品ページの閲覧
+nvecd-cli -p 11017 EVENT user_a ADD lamp 85    # カートに追加
+nvecd-cli -p 11017 EVENT user_a ADD bulb 100   # 購入
 ```
 
-コンテキストはアイテムごとにスコア（状態）を 1 つだけ持ち、`ADD` を繰り返すとスコアは足し合わされて 100 で頭打ちになります。この 3 件のあと、alice のコンテキストでは `lamp` が 100（60 + 85 が 100 で頭打ち）、`bulb` が 100 になり、`lamp` と `bulb` の組は `100 × 100` を加えます。alice が lamp を閲覧しただけなら `60 × 100`、閲覧どうしの組なら `60 × 60` です。この段は設定のどこにも書かれていません。スコアそのものが段です。
+コンテキストはアイテムごとにスコア（状態）を 1 つだけ持ち、`ADD` を繰り返すとスコアは足し合わされて 100 で頭打ちになります。この 3 件のあと、A さんのコンテキストでは `lamp` が 100（60 + 85 が 100 で頭打ち）、`bulb` が 100 になり、`lamp` と `bulb` の組は `100 × 100` を加えます。A さんが lamp を閲覧しただけなら `60 × 100`、閲覧どうしの組なら `60 × 60` です。この段は設定のどこにも書かれていません。スコアそのものが段です。
 
 この種の流れてくるイベントには `ADD` を使います。ほしい物リストのように買い物客が切り替える状態には `SET` を使います。`SET` は同じ `timestamp=` で流し直しても結果が変わりません。ただし、コンテキストの状態数が `context_buffer_size` 未満で、その間に `max_contexts` で追い出されても `CTXDEL` で消されてもいないことが条件です。
 
@@ -168,11 +168,11 @@ nvecd-cli -p 11017 METASET bulb  category:lighting,in_stock:true
 nvecd-cli -p 11017 METASET shade category:lighting,in_stock:false
 nvecd-cli -p 11017 METASET desk  category:furniture,in_stock:true
 
-nvecd-cli -p 11017 EVENT alice ADD lamp 60
-nvecd-cli -p 11017 EVENT alice ADD lamp 85
-nvecd-cli -p 11017 EVENT alice ADD bulb 100
-nvecd-cli -p 11017 EVENT bob   ADD lamp 100
-nvecd-cli -p 11017 EVENT bob   ADD desk 60
+nvecd-cli -p 11017 EVENT user_a ADD lamp 60
+nvecd-cli -p 11017 EVENT user_a ADD lamp 85
+nvecd-cli -p 11017 EVENT user_a ADD bulb 100
+nvecd-cli -p 11017 EVENT user_b ADD lamp 100
+nvecd-cli -p 11017 EVENT user_b ADD desk 60
 ```
 
 まずシグナルごとに見ます。行動から見ると次のとおりです。
