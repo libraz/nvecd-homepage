@@ -40,13 +40,16 @@ The figures are bounded by four limits:
 
 <BenchmarkResults section="environment" />
 
-The machine is a shared workstation, not an isolated benchmark host, so the run is arranged to keep other work out of the figures:
+The machine is a shared workstation, not an isolated benchmark host, and it ran other work during the measurement. The run is arranged to limit what that work does to the figures:
 
 - Cases run one at a time, each under `nice -n 10`.
 - Before each case, the runner waits until the one-minute load average falls below {{ benchmark.run.loadGate }}.
 - Each case times its operations from a single thread. The stream benchmark adds one reader thread, which is part of what it measures.
-- The whole sequence runs {{ benchmark.run.passes }} times from one commit. Each published timing is the median of the passes; the data behind the page keeps the lowest and highest value beside it.
-- Recall values and eviction counts are deterministic, so every pass must report the same values.
+- The whole sequence runs {{ benchmark.run.passes }} times from one commit. A run of a case counts only when the one-minute load average was below {{ benchmark.run.loadLimit }} both before and after it, and every case keeps at least {{ benchmark.run.minRuns }} such runs. Runs taken while the machine was loaded are discarded by that criterion.
+
+Each timing is the median of a case's counted runs, shown with the lowest and highest of those runs. Short bursts of other work inside a run do not show in the load average, so the criterion does not catch them, and the ranges are wide. They are widest for tail statistics: the 99th percentile and the longest single call. A figure that is the longest single call is labelled as such; it is a worst sample, not a typical cost.
+
+The corpus and the queries are fixed by a seed, but the HNSW and IVF builds draw their own random numbers, so recall differs slightly between runs. Recall is shown as the median with its range over every run, since load does not change it. Eviction counts are deterministic and match in every run.
 
 ## The four benchmark binaries
 

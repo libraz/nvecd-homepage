@@ -12,6 +12,8 @@
     "os": "macOS 27.2.1",
     "passes": 3,
     "loadGate": 7,
+    "loadLimit": 7,
+    "minRuns": 3,
     "commit": null,
     "date": null
   },
