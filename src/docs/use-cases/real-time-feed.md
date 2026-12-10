@@ -5,9 +5,45 @@ description: "Run an engagement-driven feed on nvecd: temporal decay, negative s
 
 # Real-time feed
 
-This guide builds an engagement-driven feed, where what the audience is reacting to right now outranks what it reacted to yesterday. It combines global and temporal decay, explicit timestamps, negative signals from skips and dismissals, the `events.*` settings that keep a continuous high-rate write stream inside a fixed memory budget, `events_norm=popularity` against items that are popular everywhere, and `explore=` slots for items that have little engagement yet.
+A "for you" feed of clips, posts or videos that follows what each user reacts to now. A skip or a dismissal counts against an item, and yesterday's trend fades. If the application can send every view, like and skip as it happens, this is the guide. No embedding model is needed. Vectors only matter for the exploration slots near the end.
 
-It assumes the co-occurrence model from the [recommendations guide](/docs/use-cases/recommendations).
+## The short version
+
+Send one event per reaction:
+
+- `EVENT <user> ADD <item> <score>` for a view or a like.
+- `EVENT <user> DEL <item>` for a skip or a dismissal.
+
+Then ask `REC <user> <k>` for that user's feed:
+
+```bash
+nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT u_alice ADD clip_beach 80
+nvecd-cli -p 11017 EVENT u_bob ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT u_bob ADD clip_reef 70
+nvecd-cli -p 11017 EVENT u_carol ADD clip_sunset 100
+nvecd-cli -p 11017 REC u_carol 5 mode=events
+```
+
+```text
+(2 results)
+1) clip_beach (score: 7200.0000)
+2) clip_reef (score: 6300.0000)
+```
+
+Carol watched `clip_sunset`. Alice and Bob watched it too, along with `clip_beach` and `clip_reef`, so both go into Carol's feed. When Carol dismisses `clip_reef`, it leaves her feed:
+
+```bash
+nvecd-cli -p 11017 EVENT u_carol DEL clip_reef
+nvecd-cli -p 11017 REC u_carol 5 mode=events
+```
+
+```text
+(1 results)
+1) clip_beach (score: 7200.0000)
+```
+
+The rest of this guide covers global and temporal decay, explicit timestamps, negative signals, the `events.*` settings that keep a continuous write stream inside a fixed memory budget, `events_norm=popularity` against items that are popular everywhere, and `explore=` slots for items with little engagement yet. It assumes the co-occurrence model from the [recommendations guide](/docs/use-cases/recommendations).
 
 ## What makes this workload different
 

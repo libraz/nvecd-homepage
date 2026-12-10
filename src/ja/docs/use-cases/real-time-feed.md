@@ -5,9 +5,45 @@ description: 閲覧・クリック・いいねなどの反応で並びが決ま�
 
 # リアルタイムフィード
 
-このガイドでは、ユーザーの反応（閲覧・クリック・いいねなど）で並びが決まるフィードを組み立てます。いま反応が集まっているものが、昨日反応を集めたものより上に来るフィードです。組み合わせるのは、全体減衰と時間減衰、明示したタイムスタンプ、スキップや非表示から得る負のシグナル、途切れない高頻度の書き込みを一定のメモリに収める `events.*` の設定、どこでも人気のあるアイテムを抑える `events_norm=popularity`、まだ反応の少ないアイテムのための `explore=` の枠です。
+短い動画や投稿を並べる「おすすめ」フィードで、ユーザーごとに、いま反応しているものに合わせて中身を変えます。スキップや非表示はそのアイテムにマイナスに働き、昨日の流行は薄れていきます。アプリケーションが閲覧・いいね・スキップといったユーザーの行動を起きたその場で送れるなら、このガイドが当てはまります。埋め込みモデルは要りません。ベクトルを使うのは、終わりのほうで説明する探索枠だけです。
 
-共起の仕組みは[レコメンドのガイド](/ja/docs/use-cases/recommendations)を前提にします。
+## 最短の手順
+
+ユーザーの反応を 1 回ごとにイベントとして送ります。
+
+- `EVENT <user> ADD <item> <score>`。閲覧やいいねのときに送ります。
+- `EVENT <user> DEL <item>`。スキップや非表示のときに送ります。
+
+そのうえで `REC <user> <k>` で、そのユーザーのフィードを問い合わせます。
+
+```bash
+nvecd-cli -p 11017 EVENT u_alice ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT u_alice ADD clip_beach 80
+nvecd-cli -p 11017 EVENT u_bob ADD clip_sunset 90
+nvecd-cli -p 11017 EVENT u_bob ADD clip_reef 70
+nvecd-cli -p 11017 EVENT u_carol ADD clip_sunset 100
+nvecd-cli -p 11017 REC u_carol 5 mode=events
+```
+
+```text
+(2 results)
+1) clip_beach (score: 7200.0000)
+2) clip_reef (score: 6300.0000)
+```
+
+carol は `clip_sunset` を見ました。alice と bob も `clip_sunset` を見ていて、それぞれ `clip_beach` と `clip_reef` も見ているので、この 2 つが carol のフィードに入ります。carol が `clip_reef` を非表示にすると、そのフィードから外れます。
+
+```bash
+nvecd-cli -p 11017 EVENT u_carol DEL clip_reef
+nvecd-cli -p 11017 REC u_carol 5 mode=events
+```
+
+```text
+(1 results)
+1) clip_beach (score: 7200.0000)
+```
+
+このあとの節では、全体減衰と時間減衰、明示したタイムスタンプ、負のシグナル、途切れない書き込みを一定のメモリに収める `events.*` の設定、どこでも人気のあるアイテムを抑える `events_norm=popularity`、まだ反応の少ないアイテムのための `explore=` の枠を説明します。共起の仕組みは[レコメンドのガイド](/ja/docs/use-cases/recommendations)を前提にします。
 
 ## フィードがカタログのレコメンドと違うところ
 
