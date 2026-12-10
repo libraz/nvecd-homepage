@@ -47,9 +47,20 @@ The machine is a shared workstation, not an isolated benchmark host, so the run 
 
 `ann_recall_benchmark` measures the trade-off between recall and latency for the approximate indexes. Any ANN structure can be made arbitrarily fast by returning worse answers, so a latency for `hnsw` or `ivf` on its own says nothing. It sweeps the knob that controls the trade-off and reports recall next to latency at every point. Ground truth is an exhaustive scan over the same vectors with the same distance function, so the result is reproducible anywhere the binary builds, with no dataset to fetch.
 
-`similarity_benchmark` profiles the vector search pipeline: the exhaustive scan and the top-k selection that follows it, uniform random sampling, the two end-to-end search entry points, the vector store's defragmentation rebuild, query cache lookups and mutations, and a context recommendation with exploration slots.
+`similarity_benchmark` profiles the vector search pipeline in ten measurements:
 
-`feed_benchmark` times four event-side operations directly on the stores: removing one item from an event store holding one million contexts, reading the top 100 of one million popularity scores, and summing the co-occurrence neighbours of fifty seeds with and without popularity normalization.
+- the vector store's defragmentation rebuild
+- the exhaustive cosine scan with pre-computed norms
+- the top-k selection that follows the scan
+- uniform random sampling
+- end-to-end search by item
+- end-to-end search by vector
+- query cache lookup, for a hit and for a miss
+- query cache mutation under the exclusive lock
+- a context recommendation over 200,000 vectors, with and without exploration slots
+- the same recommendation with exploration slots when no item is cold enough to fill them
+
+`feed_benchmark` times four event-side operations directly on the stores: removing one item from an event store holding one million contexts, reading the top 100 from the popularity list the index maintains over one million items, and summing the co-occurrence neighbours of fifty seeds with and without popularity normalization.
 
 `stream_scale_benchmark` feeds a production-shaped event stream into the event store and the co-occurrence index, then measures snapshot size and time, recommendation reads running against decay and context deletion, and the cost of deleting one context.
 
