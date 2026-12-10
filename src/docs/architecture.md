@@ -109,7 +109,7 @@ A fusion `SIM` takes this path.
 
    Because a generation is part of the key, a mutation that bumps one makes every affected key unreachable; the old entries need not be found and deleted. On a hit the result is returned directly, with `min_score` applied on the way out.
 3. **Run both signals.** The engine oversamples to three times the requested `top_k`, clamped to `similarity.max_top_k`. It runs the co-occurrence search and the vector search independently over the full store. The two are additive, not an intersection: an item that is content-similar but has never co-occurred still surfaces. The metadata filter is applied inside each search as candidates are gathered, and nowhere after it.
-4. **Weight.** With adaptive fusion, the blend weight comes from the query item's true neighbor count in the co-occurrence index, not from the truncated result list, so a small `top_k` cannot make a mature item look new. Otherwise the configured `fusion_vector_weight` and `fusion_event_weight` apply.
+4. **Weight.** With adaptive fusion, the blend weight comes from the query item's positive neighbor count in the co-occurrence index, not from the truncated result list, so a small `top_k` cannot make a mature item look new. Otherwise the configured `fusion_vector_weight` and `fusion_event_weight` apply.
 5. **Normalize and blend.** When both sources have candidates, each list is put on a 0–1 scale before the weighted sum. `fusion_method=linear`, the default, min-max normalizes the scores; `fusion_method=rrf` replaces each score with a value from its rank in its own list, so score magnitude does not enter. [Rank-based fusion](/docs/fusion#rank-based-fusion) covers the rank formula. The outcome depends on which sources have candidates:
 
    | Situation | Result |

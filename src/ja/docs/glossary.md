@@ -139,7 +139,7 @@ nvecd での用語の意味です。一般的な機械学習の用法より狭�
 
 ### 適応的な統合 (adaptive fusion)
 
-配分を設定値の定数ではなく、共起の隣接数から導く統合検索です。`SIM` ではクエリアイテムの隣接数、`REC` ではコンテキストのシードの隣接数をシードの重みで合計した値を使います。ベクトル側の重みは、隣接が 0 件のときの `adaptive_max_vector_weight` から、`adaptive_maturity_threshold` 件に達したときの `adaptive_min_vector_weight` まで動きます。クエリごとに `adaptive=on` で、全体には `similarity.adaptive_fusion` で有効にします。[統合検索](/ja/docs/fusion) を参照してください。
+配分を設定値の定数ではなく、正のスコアを持つ共起の隣接数から導く統合検索です。`SIM` ではクエリアイテムの隣接数、`REC` ではコンテキストのシードの隣接数をシードの重みで合計した値を使います。ベクトル側の重みは、隣接が 0 件のときの `adaptive_max_vector_weight` から、`adaptive_maturity_threshold` 件に達したときの `adaptive_min_vector_weight` まで動きます。クエリごとに `adaptive=on` で、全体には `similarity.adaptive_fusion` で有効にします。[統合検索](/ja/docs/fusion) を参照してください。
 
 ### RRF (reciprocal rank fusion)
 

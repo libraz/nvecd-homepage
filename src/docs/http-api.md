@@ -1622,7 +1622,7 @@ Seven names are exceptions:
 | `nvecd_queued_connections` | gauge | `queued_connections` | TCP and Unix-socket connections with requests waiting for a worker thread |
 | `nvecd_http_busy_workers` | gauge | `http_busy_workers` | HTTP worker threads serving a request, the one reading `/metrics` included; HTTP requests do not wait in a queue, so this is the figure that shows HTTP saturation |
 | `nvecd_wal_replay_records_skipped_total` | counter | `wal_replay_records_skipped` | WAL records that startup replay skipped as an intended gap |
-| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | event store, vector store and co-occurrence index combined, the same figure as `used_memory_bytes`; the cache and the ANN index are not in it |
+| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | event store, vector store and co-occurrence index combined, the same figure as `used_memory_bytes`; the cache, the ANN index and the metadata store are not in it |
 | `nvecd_ann_index_bytes` | gauge | `ann_index_bytes` | memory of the ANN index, 0 without one |
 | `nvecd_ann_stash_bytes` | gauge | `ann_stash_bytes` | the part of it holding old rows of replaced vectors until the next rebuild |
 | `nvecd_memory_limit_bytes` | gauge | `memory_limit_bytes` | `memory.limit_mb` in bytes, 0 without a limit |
