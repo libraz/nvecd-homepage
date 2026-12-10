@@ -99,7 +99,7 @@ Measured at dimension {{ benchmark.pipeline.dimension }}, `top_k` {{ benchmark.p
 
 <BenchmarkResults section="pipeline" />
 
-What each column measures:
+The first table gives the end-to-end search. The second gives the parts of the exhaustive path, each measured on its own, and the maintenance work. What each column measures:
 
 - Search by item id and search by query vector: the end-to-end search. The two differ only in whether the query vector is looked up or supplied.
 - Scan and top-k: the two parts of the exhaustive path, measured separately. They are not a decomposition of the end-to-end figure.
@@ -140,9 +140,10 @@ With `context_buffer_size` 100, every context's 50 events fit in its buffer, so 
 
 <BenchmarkResults section="stream" />
 
-What each column group measures:
+The results are in three tables: ingest and eviction, memory and snapshot, and reads and deletion. What each column group measures:
 
 - Ingest rate and longest write: measured while the stream is applied.
+- Evicted contexts and states: the contexts dropped because `max_contexts` was reached, and the item states pushed out of a context that held more than `context_buffer_size`. These counts are exact.
 - RSS: the process after ingest.
 - Snapshot: writing the event store and co-occurrence index to one file and reading it back.
 - Reads: a second thread runs recommendation reads, 50 seeds and `top_k` 200 each, while the index is decayed and swept 20 times and 1,000 contexts are deleted. The columns give the 99th-percentile read and the longest single neighbour summation.
