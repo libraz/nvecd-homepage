@@ -54,6 +54,8 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 - `wal_codec` encodes a `Command` into a WAL payload and back.
 - Reading a snapshot is done by free functions (`ReadSnapshotV1`, `VerifySnapshotIntegrity`, `GetSnapshotInfo`) with no reader class.
 
+The `hnsw` and `ivf` indexes are not persisted: a snapshot holds the stores but no index. The server rebuilds the index from the vector store at startup, before any listener opens, and again after a replica installs a full sync. Restart time with `hnsw` grows with the corpus.
+
 **Replication.** [Replication](/docs/replication) covers the operator's side.
 
 - `replication::Manager` owns the node's role and its state file, and runs every role change.
@@ -81,7 +83,7 @@ The storage layer is covered in full by [Persistence](/docs/persistence).
 
 <DocDiagram name="request-path" alt="Accept, register with the reactor, dispatch a readable connection onto a pool worker, respond" />
 
-Every request passes through both the reactor and the thread pool.
+Every TCP and Unix-socket request passes through both the reactor and the thread pool. HTTP has its own listener and workers.
 
 1. **Accept.** The acceptor's own thread accepts a socket, checks the connection limits and the allowed CIDRs, and hands the descriptor to the reactor. Registration transfers ownership of the descriptor: if it fails, the acceptor closes the descriptor; if it succeeds, only the reactor does.
 2. **Wait.** The socket now lives in the event loop, not on a thread. An idle connection costs a map entry, and the loop reaps connections that exceed the idle timeout.
@@ -90,7 +92,7 @@ Every request passes through both the reactor and the thread pool.
 5. **Dispatch.** On the worker, the request goes through the rate limiter, is parsed, is checked against the authentication requirement and the lifecycle gates, and reaches its handler.
 6. **Respond.** The response is queued back on the connection. If the socket cannot take it all, the reactor arms for writability and drains the remainder on the loop thread.
 
-The HTTP surface runs its own listener and its own worker threads and does not go through the reactor. Where it differs from TCP and where it converges:
+The HTTP surface does not go through the reactor. Where it differs from TCP and where it converges:
 
 | Step | HTTP surface |
 |---|---|
@@ -187,7 +189,7 @@ Both snapshot modes acquire all four store locks at once, in the store order abo
 | The published cache pointer | Atomic so that enabling or disabling the cache never requires a lock on the query path |
 | A cache entry's invalidation flag | Atomic so it can be set without taking the cache's write lock |
 
-**What a reader is promised during a concurrent write.** Each store gives a reader a consistent view of *that store*. A query that touches the co-occurrence index and the vector store takes their locks separately, so it can observe a write that landed in one but not yet in the other. Fusion is defined so that this is harmless: the two signals are independent and normalized separately, and a source with no candidate contributes nothing rather than a wrong value.
+**What a reader is promised during a concurrent write.** Each store gives a reader a consistent view of *that store*. A query that touches the co-occurrence index and the vector store takes their locks separately, so it can observe a write that landed in one but not yet in the other. For example, `ITEMDEL` clears the event store, then the co-occurrence index, then the vector store, then the metadata store, so a concurrent query can briefly return the item from a side not yet cleared. Scores stay well-formed: each signal is normalized separately, and a side with no candidate adds nothing.
 
 Consistency across all four stores at once exists only inside a snapshot, which holds all four store locks together while writes are excluded. A snapshot needs that; a query does not.
 

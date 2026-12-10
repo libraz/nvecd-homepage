@@ -280,8 +280,10 @@ If either step fails, startup aborts with `Error: snapshot.dir <path>: <reason>`
 
 | `mode` | How the save runs | `DUMP SAVE` answers |
 |---|---|---|
-| `fork` | writes in a forked child over a copy-on-write image; does not block writers, at the cost of a memory spike | `OK DUMP_SAVE_STARTED` |
+| `fork` | writes pause while the server captures the stores and calls `fork()`; the child then writes the copy-on-write image while writers continue, and memory grows with the pages written in the meantime | `OK DUMP_SAVE_STARTED` |
 | `lock` | blocks writes for the duration and reports the finished file synchronously | `OK DUMP_SAVED` |
+
+With the WAL off, each co-occurrence decay that changes scores (hourly by default) is followed by a `fork` snapshot to `maintenance.nvec` in `dir`, even when `interval_sec` is 0.
 
 ## `performance`
 
@@ -442,6 +444,8 @@ Decides which client addresses may connect. To admit clients from other hosts, a
 The list defaults to `["127.0.0.1/32"]`, with or without a configuration file. A server therefore accepts local clients only until the list names other ranges.
 
 The check is fail-closed. An explicit empty list (`allow_cidrs: []`) denies every address, and the server still starts. Every entry must parse as a CIDR; an entry that does not fails the load rather than being skipped.
+
+`allow_cidrs` and `monitoring_allow_cidrs` take IPv4 addresses and ranges only. An IPv6 entry is not a valid CIDR, so it fails the load with `network.allow_cidrs entry is not a valid CIDR: <entry>` (or the `monitoring_allow_cidrs` equivalent). Clients connecting over IPv6 are not supported: the TCP listener opens an IPv4 socket, and an IPv6 peer address never matches an entry.
 
 Where `allow_cidrs` is checked:
 
@@ -705,6 +709,8 @@ The write-ahead log, which makes crash recovery possible. Set `enabled` to turn 
 | `true` | ignored | after every append |
 | `false` | 0 | on every append |
 | `false` | above 0 | batched at that interval |
+
+With `sync_on_write: true`, each write is fsynced on its own while the global write gate is held. There is no group commit across clients, so write throughput across all clients, TCP and HTTP together, is bounded by roughly one write per fsync. Each event in an HTTP `POST /events` batch is a separate write.
 
 ::: warning Vectors and crash recovery
 
