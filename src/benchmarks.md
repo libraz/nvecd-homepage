@@ -11,6 +11,8 @@ import benchmark from './data/benchmark'
 
 The tables and charts on this page are rendered from one measurement of nvecd v{{ benchmark.run.version }}, taken as {{ benchmark.run.passes }} passes of every case. That measurement is pending: until it lands, each results section says so instead of showing figures. No figure on this page will be estimated. All four benchmark binaries call the library directly, with no server and no TCP or HTTP in the path, so the figures are the cost of the data structures and not of the network layer. For guidance on acting on these figures, see [Performance](/docs/performance).
 
+nvecd 0.9.1 changes no code that these benchmarks run, so the measurement is taken at v0.9.0 and its figures hold for 0.9.1 as well.
+
 ::: info Reproducible
 The binaries live in `tests/benchmark/` of the [repository](https://github.com/libraz/nvecd), are built with the rest of the tests, and register with CTest under the `benchmark` label. Their test cases are prefixed `DISABLED_`, so an ordinary test run skips them.
 
