@@ -29,6 +29,8 @@ It fits when what the application needs is a ranked list of item IDs that go wit
 | "Customers who bought this also bought", "readers of this article also read" | [Recommendations](/docs/use-cases/recommendations) |
 | Similar products, including new products nobody has bought yet | [E-commerce](/docs/use-cases/e-commerce) |
 | A "for you" feed that follows what each user reacts to now | [Real-time feed](/docs/use-cases/real-time-feed) |
+| Suggestions for an anonymous visitor, from what they did earlier in the same visit | [Within a Session](/docs/use-cases/sessions) |
+| A trending or best-seller list that follows recent activity | [Trending Now](/docs/use-cases/trending) |
 | A search box that finds documents by meaning, and related articles | [Semantic search](/docs/use-cases/semantic-search) |
 
 Each guide opens with the shortest command sequence for its case. [When is nvecd the wrong choice?](#when-is-nvecd-the-wrong-choice) lists the cases it does not fit.
@@ -68,7 +70,7 @@ There is no Windows build. [Getting started](/docs/getting-started) then runs on
 | Writes must scale across nodes | There is one primary, no sharding and no distributed query |
 | Ranking must come from a learned model over many features | nvecd blends two signals by weight and runs no model |
 | The engine must produce embeddings from text or images | Vectors arrive already encoded |
-| Encryption on the wire without a proxy | No port speaks TLS |
+| Encryption on the wire without a proxy | No port accepts TLS connections |
 | Failover without an operator | Promotion is a manual command |
 | Windows hosts | nvecd builds on Linux and macOS only |
 
@@ -145,7 +147,7 @@ The protocol can be driven with `nc` or `nvecd-cli`, and read as it is in a pack
 |---|---|---|
 | Default | Enabled, `127.0.0.1:11017` | Disabled; port 8080 when `api.http.enabled` is on |
 | Format | One text line per command, pipelining allowed | JSON request and response bodies |
-| Only here | `AUTH`, runtime variables, `CONFIG VERIFY` | Health probes and Prometheus `/metrics` |
+| Only here | `AUTH`, [runtime variables](/docs/glossary#runtime-variable), `CONFIG VERIFY` | Health probes and Prometheus `/metrics` |
 
 The TCP protocol is also available on a Unix domain socket. See [TCP protocol](/docs/protocol) and [HTTP API](/docs/http-api).
 
