@@ -19,23 +19,23 @@ const COPY = {
     eyebrow: 'Cold start',
     title: 'A product added today is still recommended',
     body: [
-      'A new product has no events yet, so nothing has been chosen with it. Its vector already places it next to similar products, and a fusion query ranks it from that.',
-      'With adaptive=on, the blend follows each item’s history. An item with no co-occurring neighbours is judged almost entirely by its vector; once it has 50 or more, the behaviour it has collected carries the ranking.'
+      'A product added today, or an article published an hour ago, has no events yet, so nothing has been chosen with it. Its vector already places it next to similar items, and a fusion query ranks it from that.',
+      'Turn on adaptive weighting and the blend follows each item’s history. An item not yet chosen with any other is judged almost entirely by its vector; once it has been chosen with 50 or more others, its co-occurrence partners, behaviour carries the ranking.'
     ],
-    caption: 'Weights with adaptive=on and the default settings. Without it, fusion uses a fixed 0.6 for vectors and 0.4 for events.',
-    head: ['Neighbours', 'Vectors', 'Events'],
+    caption: 'Weights with adaptive weighting on (adaptive=on) and the default settings. Without it, fusion uses a fixed 0.6 for vectors and 0.4 for events.',
+    head: ['Co-occurrence partners', 'Vectors', 'Events'],
     more: 'How fusion weighs the two',
     link: '/docs/fusion'
   },
   ja: {
     eyebrow: 'コールドスタート',
-    title: '今日追加した商品も、おすすめに出る',
+    title: '今日追加した商品も、レコメンドに出る',
     body: [
-      '新しい商品にはまだイベントがなく、一緒に選ばれたものもありません。それでもベクトルがあれば内容の似た商品の隣に位置づけられ、統合検索のクエリはそれをもとに順位を付けます。',
-      'adaptive=on を付けると、混ぜる割合がアイテムごとの履歴に合わせて変わります。一緒に選ばれた相手がまだいないアイテムはほぼベクトルだけで判断され、相手が 50 件以上になると、集まった行動が順位を決めます。'
+      '今日追加した商品や 1 時間前に公開した記事には、まだイベントがなく、一緒に選ばれたものもありません。それでもベクトルがあれば、統合検索は内容の似たアイテムをもとに順位を付けます。',
+      '適応的な統合を有効にすると、混ぜる割合がアイテムごとの履歴に合わせて変わります。まだ何とも一緒に選ばれていないアイテムはほぼベクトルだけで判断され、一緒に選ばれた相手（共起の相手）が 50 件以上になると、集まった行動が順位を決めます。'
     ],
-    caption: 'adaptive=on と既定の設定での重みです。付けない場合は、ベクトル 0.6、イベント 0.4 の固定の割合で混ぜます。',
-    head: ['相手の数', 'ベクトル', 'イベント'],
+    caption: '適応的な統合を有効にした場合（adaptive=on）の、既定の設定での重みです。付けない場合は、ベクトル 0.6、イベント 0.4 の固定の割合で混ぜます。',
+    head: ['共起の相手の数', 'ベクトル', 'イベント'],
     more: '2 つの混ぜ方の詳細',
     link: '/ja/docs/fusion'
   }
