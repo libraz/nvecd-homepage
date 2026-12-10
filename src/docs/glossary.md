@@ -19,15 +19,23 @@ A group that interactions are collected under, such as a session, a user or a ba
 
 ### state
 
-The score an item currently holds in one context, with the timestamp of the newest event applied to it. A context holds at most one state per item and at most `events.context_buffer_size` states. A new item in a full context drops the state at score 0 changed longest ago, or, if none is at 0, the state changed longest ago. `events.retract_on_evict` decides whether its contribution to the index goes with it. `CTXGET` lists a context's states. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+The score an item currently holds in one context, with the timestamp of the newest event applied to it. A context holds at most one state per item and at most `events.context_buffer_size` states. A new item in a full context drops the state at score 0 changed longest ago, or, if none is at 0, the state changed longest ago. `events.retract_on_evict` decides whether its contribution to the co-occurrence index goes with it. `CTXGET` lists a context's states. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### co-occurrence
 
 The association between two items that were acted on in the same context. Each context that holds both items contributes the product of their two scores, and the contributions add up into one symmetric score per pair. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
+### co-occurrence partner
+
+Another item whose co-occurrence score with a given item is positive. An item can hold at most `events.max_neighbors_per_item` partners (the setting's "neighbors" are these), and the weakest by absolute score are dropped past it. `SIM <item> <k> mode=events` returns the query item's partners. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+
+### co-occurrence index
+
+The in-memory structure that holds every co-occurrence pair score and every item's popularity. A pair's score is stored in both directions, so reading an item's row lists its partners. Events update it, the decay scheduler ages it as a whole, and every write prunes it. It is part of a snapshot and is read back by recovery. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+
 ### co-occurrence search
 
-A search that finds the items chosen together with a given item most often. It is `SIM <item> <k> mode=events` and returns the query item's highest-scoring co-occurrence neighbours, with their raw summed scores, or with popularity-normalized scores under `events_norm=popularity`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A search that finds the items chosen together with a given item most often. It is `SIM <item> <k> mode=events` and returns the query item's highest-scoring [co-occurrence partners](#co-occurrence-partner), with their raw summed scores, or with popularity-normalized scores under `events_norm=popularity`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### decay
 
@@ -37,21 +45,29 @@ The gradual fading of old behaviour, so that recent interactions count more than
 
 A short period during which a repeated identical event is ignored, set by `events.dedup_window_sec`. An `ADD` event repeating the same context, item and score inside the window is acknowledged but not applied, so a client retry does not inflate a co-occurrence score. `SET` and `DEL` need no window: a repeat leaves the stored state unchanged. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
+### popularity
+
+The sum of an item's current scores over every context, which `TOP` ranks by. It shrinks with every decay cycle along with the other scores. It counts engagement, not impressions. Popularity normalization and exploration slots both use it. See [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization).
+
 ### negative signal
 
 A way to make a removal count against an item, not only erase it. With `events.negative_signals` enabled, a `DEL` event also lowers the removed item's co-occurrence score with each other item in the context, by that item's score times `events.negative_weight`, on top of taking back its own contribution. A pair driven to zero or below stops appearing in results. Disabled by default, in which case a `DEL` only takes its own contribution back. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### popularity normalization
 
-A correction that stops very common items from dominating co-occurrence results. It is `events_norm=popularity` on `SIM` and `REC`. Each co-occurrence edge is divided by `sqrt(max(P_i, 1) × max(P_j, 1))`, where `P` is an item's popularity, so an item that appears in most contexts no longer outranks one that co-occurs with the query item more consistently. The default `events_norm=none` returns raw sums. See [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization).
+A correction that stops very common items from dominating co-occurrence results. It is `events_norm=popularity` on `SIM` and `REC`. Each co-occurrence pair's score is divided by `sqrt(max(P_i, 1) × max(P_j, 1))`, where `P` is an item's popularity, so an item that appears in most contexts no longer outranks one that co-occurs with the query item more consistently. The default `events_norm=none` returns raw sums. See [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization).
 
 ### support (minimum support)
 
-A cutoff that drops weak co-occurrence pairs, set by `events.min_support`. Co-occurrence edges whose absolute score is below it are removed on writes and by the background sweep, which bounds memory in a long-running index whose scores decay. Zero disables it. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A cutoff that drops weak co-occurrence pairs, set by `events.min_support`. Co-occurrence pairs whose absolute score is below it are removed on writes and by the background sweep, which bounds memory in a long-running co-occurrence index whose scores decay. Zero disables it. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+
+### pruning
+
+Removing weak pairs and surplus partners from the co-occurrence index. Every write prunes the items it touched: partners past `events.max_neighbors_per_item` and pairs below `events.min_support` are erased in both directions, and the background sweep removes whatever falls under the threshold. An erased pair stays gone until the same two items are scored together again. See [Events and co-occurrence](/docs/events-and-co-occurrence#retention-bounds).
 
 ### temporal co-occurrence
 
-Co-occurrence that counts interactions close in time more than interactions far apart. With `events.temporal_cooccurrence` enabled, each pair's contribution is multiplied by a decay factor derived from the gap between the timestamps of the two states against `events.temporal_half_life_sec`, so states far apart in time associate their items less strongly. The factor depends on the pair alone, so a streaming update produces the same index as a batch rebuild. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+Co-occurrence that counts interactions close in time more than interactions far apart. With `events.temporal_cooccurrence` enabled, each pair's contribution is multiplied by a decay factor derived from the gap between the timestamps of the two states against `events.temporal_half_life_sec`, so states far apart in time associate their items less strongly. The factor depends on the pair alone, so a streaming update produces the same co-occurrence index as a batch rebuild. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ## Vectors and indexes
 
@@ -137,9 +153,13 @@ The pair of weights a fusion search applies to the two normalized score lists: `
 
 Rescaling each signal's scores to a common range so they can be added. This is the min–max rescaling a fusion search applies to each source's candidate list before blending under `fusion_method=linear`, the default, which puts an unbounded co-occurrence sum and a bounded similarity on the same range. It is relative to the candidates at hand: the weakest candidate of a source contributes zero from that source. A single candidate, or a list whose scores are all within 1e-4 of each other, is clamped into [0, 1] instead. See [Fusion](/docs/fusion).
 
+### seed
+
+An item of the context that `REC` uses as its query. An item is a seed when its current score is positive, so an item left at 0 by `DEL` is not. A seed's weight is its score, decayed by `events.temporal_half_life_sec` relative to the newest state in the context, and the decay never falls below `events.seed_recency_floor`. Seeds are ordered newest first and `max_seeds=<n>` keeps the first `n`. See [TCP protocol](/docs/protocol#rec).
+
 ### adaptive fusion
 
-A fusion search that chooses its own blend weight per query, according to how much event data the item has. The weight is derived from positive co-occurrence neighbour counts instead of the configured constants: the query item's for `SIM`, the seed-weighted sum over the context's seeds for `REC`. The vector weight runs from `adaptive_max_vector_weight` for an item with no neighbours down to `adaptive_min_vector_weight` at `adaptive_maturity_threshold` neighbours. Enabled per query with `adaptive=on` or globally with `similarity.adaptive_fusion`. See [Fusion](/docs/fusion).
+A fusion search that chooses its own blend weight per query, according to how much event data the item has. The weight is derived from the number of positive co-occurrence partners instead of the configured constants: the query item's for `SIM`, the seed-weighted sum over the context's [seeds](#seed) for `REC`. The vector weight runs from `adaptive_max_vector_weight` for an item with no partners down to `adaptive_min_vector_weight` at `adaptive_maturity_threshold` partners. Enabled per query with `adaptive=on` or globally with `similarity.adaptive_fusion`. See [Fusion](/docs/fusion).
 
 ### RRF (reciprocal rank fusion)
 
@@ -152,6 +172,10 @@ A share of a `REC` answer reserved for little-engaged items, so that new items g
 ### query cache
 
 The in-memory cache of `SIM` and `SIMV` results. An entry is stored only if the query took at least `cache.min_query_cost_ms`, keys carry generation counters so any write to the underlying store invalidates the affected space, and an unfiltered `SIMV` is not cached under the default policy. See [Caching](/docs/caching).
+
+### runtime variable
+
+A setting of the running server that can be read without a restart. `GET <variable>` reads one, `SHOW VARIABLES` lists them and `SET <variable> <value>` changes one. Every setting is readable, but only eight are mutable: `logging.level`, `logging.json`, `cache.enabled`, `cache.min_query_cost_ms`, `cache.ttl_sec`, `replication.wal_retain_mb`, `replication.max_lag_mb` and `memory.limit_mb`. See [TCP protocol](/docs/protocol#runtime-variables).
 
 ## Persistence and recovery
 
@@ -170,6 +194,28 @@ The write-ahead log. Every accepted write is appended to it before it is applied
 ### recovery
 
 What a server does at startup: load the newest valid snapshot, and, with the WAL enabled, replay the log records after the snapshot's checkpoint before accepting writes. See [Persistence](/docs/persistence).
+
+## Replication
+
+### primary
+
+The node that accepts writes and streams its write-ahead log to one or more replicas. It opens a dedicated replication listener, separate from the client TCP and HTTP ports. A write is answered without waiting for any replica, so replication is asynchronous. There is one primary at a time, with no multi-primary mode and no automatic election. See [Replication](/docs/replication).
+
+### replica
+
+A node that applies the primary's write-ahead log records in the same order, keeps its own WAL and snapshots, and serves reads from its own copy. It refuses writes with `READONLY Replica; writes go to the primary`. It is pointed at a primary with `REPLICATION FOLLOW <host> <port>`, and the source is saved in its state file. See [Replication](/docs/replication).
+
+### full sync
+
+Catching up by replacing a replica's whole dataset with the primary's snapshot. It happens when the replica holds nothing or the records it needs have been truncated. The replica installs the snapshot, then receives the records after its checkpoint. A replica with no data reports `loading` while it installs. See [Replication](/docs/replication#catching-up-continue-or-full-sync).
+
+### handover
+
+A planned move of the primary role that loses no acknowledged write. `REPLICATION HANDOVER <host> <port> <timeout_ms>` is sent to the current primary. It stops admitting writes, waits for the target replica to hold the final sequence, then moves the role, and on success follows the target. See [Replication](/docs/replication#planned-handover).
+
+### promotion
+
+Turning a replica into the primary. `REPLICATION PROMOTE` does it and starts a new history id. It is the step of an unplanned failover after the primary is lost, and a write the primary acknowledged that the replica never received is lost. nvecd does not detect the failure: promotion is an operator's command. See [Replication](/docs/replication#unplanned-failover).
 
 ## See also
 
