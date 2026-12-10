@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 404" role="img">
+  <title>REC seed recency factor with and without a floor</title>
+  <defs>
+    <marker id="sf-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sf-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sf-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <rect class="grp" x="24" y="24" width="572" height="332" rx="8"/>
+  <rect class="grp" x="612" y="24" width="324" height="332" rx="8"/>
+  <path class="ln3" d="M 72 296 H 500"/>
+  <path class="ln3" d="M 512 296 H 572" marker-end="url(#sf-c)"/>
+  <path class="ln3" d="M 496 302 L 504 290 M 508 302 L 516 290"/>
+  <path class="ln3" d="M 72 296 V 70"/>
+  <path class="rule" d="M 72 80.0 H 560 M 72 188.0 H 560"/>
+  <path class="ln3 dash" d="M 72.0 80.0 L 75.0 94.5 L 78.0 108.0 L 81.0 120.6 L 84.0 132.3 L 87.0 143.3 L 90.0 153.5 L 93.0 163.0 L 96.0 171.9 L 99.0 180.2 L 102.0 188.0 L 105.0 195.2 L 108.0 202.0 L 111.0 208.3 L 114.0 214.2 L 117.0 219.6 L 120.0 224.7 L 123.0 229.5 L 126.0 234.0 L 129.0 238.1 L 132.0 242.0 L 135.0 245.6 L 138.0 249.0 L 141.0 252.1 L 144.0 255.1 L 147.0 257.8 L 150.0 260.4 L 153.0 262.8 L 156.0 265.0 L 159.0 267.1 L 162.0 269.0 L 165.0 270.8 L 168.0 272.5 L 171.0 274.1 L 174.0 275.5 L 177.0 276.9 L 180.0 278.2 L 183.0 279.4 L 186.0 280.5 L 189.0 281.5 L 192.0 282.5 L 195.0 283.4 L 198.0 284.2 L 201.0 285.0 L 204.0 285.8 L 207.0 286.5 L 210.0 287.1 L 213.0 287.7 L 216.0 288.2 L 219.0 288.8 L 222.0 289.2 L 225.0 289.7 L 228.0 290.1 L 231.0 290.5 L 234.0 290.9 L 237.0 291.2 L 240.0 291.5 L 243.0 291.8 L 246.0 292.1 L 249.0 292.4 L 252.0 292.6 L 255.0 292.9 L 258.0 293.1 L 261.0 293.3 L 264.0 293.4 L 267.0 293.6 L 270.0 293.8 L 273.0 293.9 L 276.0 294.1 L 279.0 294.2 L 282.0 294.3 L 285.0 294.4 L 288.0 294.5 L 291.0 294.6 L 294.0 294.7 L 297.0 294.8 L 300.0 294.9 L 303.0 295.0 L 306.0 295.0 L 309.0 295.1 L 312.0 295.2 L 315.0 295.2 L 318.0 295.3 L 321.0 295.3 L 324.0 295.4 L 327.0 295.4 L 330.0 295.4 L 333.0 295.5 L 336.0 295.5 L 339.0 295.5 L 342.0 295.6 L 345.0 295.6 L 348.0 295.6 L 351.0 295.7 L 354.0 295.7 L 357.0 295.7 L 360.0 295.7 L 363.0 295.7 L 366.0 295.8 L 369.0 295.8 L 372.0 295.8 L 375.0 295.8 L 378.0 295.8 L 381.0 295.8 L 384.0 295.8 L 387.0 295.9 L 390.0 295.9 L 393.0 295.9 L 396.0 295.9 L 399.0 295.9 L 402.0 295.9 L 405.0 295.9 L 408.0 295.9 L 411.0 295.9 L 414.0 295.9 L 417.0 295.9 L 420.0 295.9 L 423.0 295.9 L 426.0 295.9 L 429.0 295.9 L 432.0 295.9 L 435.0 296.0 L 438.0 296.0 L 441.0 296.0 L 444.0 296.0 L 447.0 296.0 L 450.0 296.0 L 453.0 296.0 L 456.0 296.0 L 459.0 296.0 L 462.0 296.0 L 465.0 296.0 L 468.0 296.0 L 471.0 296.0 L 474.0 296.0 L 477.0 296.0 L 480.0 296.0 L 483.0 296.0 L 486.0 296.0 L 489.0 296.0 L 492.0 296.0"/>
+  <path class="ln2" d="M 72.0 80.0 L 75.0 94.5 L 78.0 108.0 L 81.0 120.6 L 84.0 132.3 L 87.0 143.3 L 90.0 153.5 L 93.0 163.0 L 96.0 171.9 L 99.0 180.2 L 102.0 188.0 L 105.0 195.2 L 108.0 202.0 L 111.0 208.3 L 114.0 214.2 L 117.0 219.6 L 120.0 224.7 L 123.0 229.5 L 126.0 234.0 L 129.0 238.1 L 132.0 242.0 L 135.0 242.0 L 138.0 242.0 L 141.0 242.0 L 144.0 242.0 L 147.0 242.0 L 150.0 242.0 L 153.0 242.0 L 156.0 242.0 L 159.0 242.0 L 162.0 242.0 L 165.0 242.0 L 168.0 242.0 L 171.0 242.0 L 174.0 242.0 L 177.0 242.0 L 180.0 242.0 L 183.0 242.0 L 186.0 242.0 L 189.0 242.0 L 192.0 242.0 L 195.0 242.0 L 198.0 242.0 L 201.0 242.0 L 204.0 242.0 L 207.0 242.0 L 210.0 242.0 L 213.0 242.0 L 216.0 242.0 L 219.0 242.0 L 222.0 242.0 L 225.0 242.0 L 228.0 242.0 L 231.0 242.0 L 234.0 242.0 L 237.0 242.0 L 240.0 242.0 L 243.0 242.0 L 246.0 242.0 L 249.0 242.0 L 252.0 242.0 L 255.0 242.0 L 258.0 242.0 L 261.0 242.0 L 264.0 242.0 L 267.0 242.0 L 270.0 242.0 L 273.0 242.0 L 276.0 242.0 L 279.0 242.0 L 282.0 242.0 L 285.0 242.0 L 288.0 242.0 L 291.0 242.0 L 294.0 242.0 L 297.0 242.0 L 300.0 242.0 L 303.0 242.0 L 306.0 242.0 L 309.0 242.0 L 312.0 242.0 L 315.0 242.0 L 318.0 242.0 L 321.0 242.0 L 324.0 242.0 L 327.0 242.0 L 330.0 242.0 L 333.0 242.0 L 336.0 242.0 L 339.0 242.0 L 342.0 242.0 L 345.0 242.0 L 348.0 242.0 L 351.0 242.0 L 354.0 242.0 L 357.0 242.0 L 360.0 242.0 L 363.0 242.0 L 366.0 242.0 L 369.0 242.0 L 372.0 242.0 L 375.0 242.0 L 378.0 242.0 L 381.0 242.0 L 384.0 242.0 L 387.0 242.0 L 390.0 242.0 L 393.0 242.0 L 396.0 242.0 L 399.0 242.0 L 402.0 242.0 L 405.0 242.0 L 408.0 242.0 L 411.0 242.0 L 414.0 242.0 L 417.0 242.0 L 420.0 242.0 L 423.0 242.0 L 426.0 242.0 L 429.0 242.0 L 432.0 242.0 L 435.0 242.0 L 438.0 242.0 L 441.0 242.0 L 444.0 242.0 L 447.0 242.0 L 450.0 242.0 L 453.0 242.0 L 456.0 242.0 L 459.0 242.0 L 462.0 242.0 L 465.0 242.0 L 468.0 242.0 L 471.0 242.0 L 474.0 242.0 L 477.0 242.0 L 480.0 242.0 L 483.0 242.0 L 486.0 242.0 L 489.0 242.0 L 492.0 242.0 H 500"/>
+  <path class="ln2 dash" d="M 500 242.0 H 512"/>
+  <path class="ln2" d="M 512 242.0 H 566"/>
+  <circle class="card" cx="72" cy="80.0" r="5"/>
+  <circle class="alt" cx="462" cy="242.0" r="5"/>
+  <circle class="alt" cx="548" cy="242.0" r="5"/>
+  <path class="ln3" d="M 72 296 V 300"/>
+  <path class="ln3" d="M 132 296 V 300"/>
+  <path class="ln3" d="M 192 296 V 300"/>
+  <path class="ln3" d="M 252 296 V 300"/>
+  <path class="ln3" d="M 312 296 V 300"/>
+  <path class="ln3" d="M 372 296 V 300"/>
+  <path class="ln3" d="M 432 296 V 300"/>
+  <path class="ln3" d="M 492 296 V 300"/>
+  <path class="ln3" d="M 548 296 V 300"/>
+  <rect class="chip" x="628.0" y="126" width="41.7" height="26"/>
+  <rect class="chip" x="669.7" y="126" width="41.7" height="26"/>
+  <rect class="chip" x="711.4" y="126" width="41.7" height="26"/>
+  <rect class="alt" x="753.1" y="126" width="166.9" height="26"/>
+  <rect class="fill2" x="753.1" y="126" width="166.9" height="26"/>
+  <rect class="chip" x="628" y="232" width="280.7" height="26"/>
+  <rect class="alt" x="908.7" y="232" width="11.3" height="26"/>
+  <rect class="fill2" x="908.7" y="232" width="11.3" height="26"/>
+  <path class="rule" d="M 24 364 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="s" x="64" y="84.0" text-anchor="end">1</text>
+  <text class="s" x="64" y="192.0" text-anchor="end">0.5</text>
+  <text class="s" x="64" y="246.0" text-anchor="end">0.25</text>
+  <text class="s" x="64" y="300" text-anchor="end">0</text>
+  <text class="s" x="72" y="314" text-anchor="middle">0</text>
+  <text class="s" x="132" y="314" text-anchor="middle">2</text>
+  <text class="s" x="192" y="314" text-anchor="middle">4</text>
+  <text class="s" x="252" y="314" text-anchor="middle">6</text>
+  <text class="s" x="312" y="314" text-anchor="middle">8</text>
+  <text class="s" x="372" y="314" text-anchor="middle">10</text>
+  <text class="s" x="432" y="314" text-anchor="middle">12</text>
+  <text class="s" x="492" y="314" text-anchor="middle">14</text>
+  <text class="s" x="548" y="314" text-anchor="middle">60</text>
+  <text class="s" x="648.9" y="143" text-anchor="middle">1/7</text>
+  <text class="s" x="690.6" y="143" text-anchor="middle">1/7</text>
+  <text class="s" x="732.3" y="143" text-anchor="middle">1/7</text>
+  <text class="h" x="836.6" y="144" text-anchor="middle">4/7</text>
+  <text class="s" x="690.6" y="168" text-anchor="middle">25 · 25 · 25</text>
+  <text class="s" x="836.6" y="168" text-anchor="middle">100</text>
+  <text class="s" x="628" y="274">99 × 25 = 2475</text>
+  <text class="s" x="920" y="274" text-anchor="end">100</text>
+  <text class="mono" x="210.0" y="234.0">seed_recency_floor 0.25</text>
+
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">RECENCY FACTOR, HALF-LIFE ONE DAY</text>
+    <text class="s" x="322" y="336" text-anchor="middle">age behind the newest state of the context, days</text>
+    <text class="s" x="86" y="102.0">live action, age 0:</text>
+    <text class="s" x="86" y="118.0">not decayed</text>
+    <text class="s" x="462" y="228.0" text-anchor="middle">imports, 13 days</text>
+    <text class="s" x="548" y="228.0" text-anchor="middle">60 days</text>
+    <text class="s" x="258.0" y="286">default floor 1e−6: keeps halving</text>
+    <text class="lbl" x="628" y="46">SHARE OF THE SEED WEIGHT</text>
+    <text class="s" x="628" y="66">floor 0.25, every state at score 100</text>
+    <text class="h" x="628" y="98">Three imports, one live action</text>
+    <text class="s" x="628" y="116">13 or 60 days apart: the same split</text>
+    <text class="h" x="628" y="204">99 older actions, one new</text>
+    <text class="s" x="628" y="222">the new one gets 100 / 2575 ≈ 3.9%</text>
+    <text class="s" x="628" y="304">At the default floor, the live action</text>
+    <text class="s" x="628" y="320">in the first case takes almost all</text>
+    <text class="s" x="628" y="336">of the weight.</text>
+    <text class="s" x="480" y="388" text-anchor="middle">The floor stops the decay at a fixed fraction, so an import weighs the same against live activity however old it is.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">新しさの係数 (半減期 1 日)</text>
+    <text class="s" x="322" y="336" text-anchor="middle">コンテキストの最新の状態からの経過日数</text>
+    <text class="s" x="86" y="102.0">ライブの操作 (経過 0):</text>
+    <text class="s" x="86" y="118.0">減衰しない</text>
+    <text class="s" x="462" y="228.0" text-anchor="middle">13 日前の取り込み</text>
+    <text class="s" x="548" y="228.0" text-anchor="middle">60 日前</text>
+    <text class="s" x="258.0" y="286">デフォルトの下限 1e−6: 半減を続ける</text>
+    <text class="lbl" x="628" y="46">シードの重みの割合</text>
+    <text class="s" x="628" y="66">下限 0.25、すべての状態がスコア 100</text>
+    <text class="h" x="628" y="98">取り込み 3 件とライブの操作 1 件</text>
+    <text class="s" x="628" y="116">13 日離れても 60 日でも同じ割合</text>
+    <text class="h" x="628" y="204">古い操作 99 件と新しい操作 1 件</text>
+    <text class="s" x="628" y="222">新しい操作は 100 / 2575 ≈ 3.9%</text>
+    <text class="s" x="628" y="304">デフォルトの下限では、1 つ目の例の</text>
+    <text class="s" x="628" y="320">ライブの操作が重みのほぼすべてを</text>
+    <text class="s" x="628" y="336">占めます。</text>
+    <text class="s" x="480" y="388" text-anchor="middle">下限は減衰を一定の割合で止めます。そのため取り込んだ状態は、古さに関係なくライブの操作に対して同じ重みを持ちます。</text>
+  </g>
+</svg>

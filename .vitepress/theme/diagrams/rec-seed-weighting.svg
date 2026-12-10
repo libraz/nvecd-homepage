@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 436" role="img">
+  <title>How REC turns a session into seed weights and candidate scores</title>
+  <defs>
+    <marker id="sw-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sw-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sw-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <rect class="chip" x="24" y="24" width="216" height="68" rx="5"/>
+  <rect class="chip" x="256" y="24" width="216" height="68" rx="5"/>
+  <rect class="chip" x="488" y="24" width="216" height="68" rx="5"/>
+  <rect class="chip" x="720" y="24" width="216" height="68" rx="5"/>
+  <rect class="alt" x="24" y="136" width="168" height="64" rx="5"/>
+  <rect class="chip" x="220" y="136" width="196" height="64" rx="5"/>
+  <rect class="chip" x="444" y="136" width="228" height="64" rx="5"/>
+  <rect class="alt" x="700" y="136" width="236" height="64" rx="5"/>
+  <path class="ln2" d="M 192 168 H 218" marker-end="url(#sw-b)"/>
+  <path class="ln2" d="M 416 168 H 442" marker-end="url(#sw-b)"/>
+  <rect class="alt" x="24" y="216" width="168" height="64" rx="5"/>
+  <rect class="chip" x="220" y="216" width="196" height="64" rx="5"/>
+  <rect class="chip" x="444" y="216" width="228" height="64" rx="5"/>
+  <rect class="alt" x="700" y="216" width="236" height="64" rx="5"/>
+  <path class="ln2" d="M 192 248 H 218" marker-end="url(#sw-b)"/>
+  <path class="ln2" d="M 416 248 H 442" marker-end="url(#sw-b)"/>
+  <path class="ln2" d="M 672 162 H 698" marker-end="url(#sw-b)"/>
+  <path class="ln2" d="M 672 180 H 684 V 236 H 698" marker-end="url(#sw-b)"/>
+  <path class="ln2" d="M 672 260 H 698" marker-end="url(#sw-b)"/>
+  <rect class="seam" x="24" y="300" width="168" height="80" rx="5"/>
+  <rect class="chip" x="220" y="300" width="716" height="80" rx="5"/>
+  <path class="rule" d="M 24 396 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="40" y="46">1</text>
+  <text class="h" x="272" y="46">2</text>
+  <text class="h" x="504" y="46">3</text>
+  <text class="h" x="736" y="46">4</text>
+  <text class="mono" x="40" y="156">tent</text>
+  <text class="mono" x="40" y="236">lantern</text>
+  <text class="h" x="236" y="188">÷ 119.71 → 0.4988</text>
+  <text class="s" x="236" y="242">60 × 1 = 60</text>
+  <text class="h" x="236" y="268">÷ 119.71 → 0.5012</text>
+  <text class="mono" x="460" y="174">sleeping_bag</text>
+  <text class="s" x="656" y="174" text-anchor="end">100 × 100 = 10000</text>
+  <text class="mono" x="460" y="190">stove</text>
+  <text class="s" x="656" y="190" text-anchor="end">60 × 60 = 3600</text>
+  <text class="mono" x="460" y="262">stove</text>
+  <text class="s" x="656" y="262" text-anchor="end">80 × 80 = 6400</text>
+  <text class="mono" x="716" y="156">sleeping_bag</text>
+  <text class="s" x="716" y="174">0.4988 × 10000</text>
+  <text class="h" x="716" y="192">= 4987.97</text>
+  <text class="mono" x="716" y="236">stove</text>
+  <text class="s" x="716" y="254">0.4988 × 3600 + 0.5012 × 6400</text>
+  <text class="h" x="716" y="272">= 5003.37</text>
+  <text class="mono" x="236" y="324">max_seeds=1</text>
+
+  <g data-i18n="en">
+    <text class="h" x="56" y="46">Select seeds</text>
+    <text class="s" x="40" y="66">score above 0;</text>
+    <text class="s" x="40" y="82">a state at score 0 is skipped</text>
+    <text class="h" x="288" y="46">Weight</text>
+    <text class="s" x="272" y="66">score × 2^(−age / half-life),</text>
+    <text class="s" x="272" y="82">never below seed_recency_floor</text>
+    <text class="h" x="520" y="46">Order and cut</text>
+    <text class="s" x="504" y="66">newest timestamp first;</text>
+    <text class="s" x="504" y="82">max_seeds keeps the first n</text>
+    <text class="h" x="752" y="46">Normalize</text>
+    <text class="s" x="736" y="66">the kept weights are divided</text>
+    <text class="s" x="736" y="82">so that they sum to 1</text>
+    <text class="lbl" x="24" y="124">SESS_200 STATES</text>
+    <text class="lbl" x="220" y="124">SEED WEIGHT</text>
+    <text class="lbl" x="444" y="124">PAIR ROWS</text>
+    <text class="lbl" x="700" y="124">CANDIDATE SCORE</text>
+    <text class="s" x="40" y="174">score 60 · t 1788400000</text>
+    <text class="s" x="40" y="190">600 s behind the newest</text>
+    <text class="s" x="40" y="254">score 60 · t 1788400600</text>
+    <text class="s" x="40" y="270">newest state, not decayed</text>
+    <text class="s" x="236" y="162">60 × 2^(−600 s / 1 day) = 59.71</text>
+    <text class="s" x="460" y="156">tent's neighbours</text>
+    <text class="s" x="460" y="236">lantern's neighbours</text>
+    <text class="s" x="40" y="320">a state at score 0, as DEL</text>
+    <text class="s" x="40" y="336">leaves it, is not a seed;</text>
+    <text class="s" x="40" y="352">its timestamp still counts</text>
+    <text class="s" x="40" y="368">toward the newest state</text>
+    <text class="s" x="236" y="346">seeds ordered newest first are lantern, then tent; the cut keeps lantern alone, at weight 1</text>
+    <text class="s" x="236" y="364">stove = 1 × 6400 = 6400; sleeping_bag, reached only through tent, drops out</text>
+    <text class="s" x="480" y="420" text-anchor="middle">A seed's weight is its decayed score, normalized over the seeds kept; a candidate scores the weighted sum of the seeds' pair scores with it.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="h" x="56" y="46">シードを選ぶ</text>
+    <text class="s" x="40" y="66">スコアが 0 より大きい項目。</text>
+    <text class="s" x="40" y="82">スコア 0 の状態は飛ばす</text>
+    <text class="h" x="288" y="46">重みを付ける</text>
+    <text class="s" x="272" y="66">スコア × 2^(−経過 / 半減期)。</text>
+    <text class="s" x="272" y="82">下限は seed_recency_floor</text>
+    <text class="h" x="520" y="46">並べて切る</text>
+    <text class="s" x="504" y="66">タイムスタンプの新しい順。</text>
+    <text class="s" x="504" y="82">max_seeds で先頭 n 件を残す</text>
+    <text class="h" x="752" y="46">正規化する</text>
+    <text class="s" x="736" y="66">残した重みを合計が</text>
+    <text class="s" x="736" y="82">1 になるよう割る</text>
+    <text class="lbl" x="24" y="124">SESS_200 の状態</text>
+    <text class="lbl" x="220" y="124">シードの重み</text>
+    <text class="lbl" x="444" y="124">ペアの行</text>
+    <text class="lbl" x="700" y="124">候補のスコア</text>
+    <text class="s" x="40" y="174">スコア 60 · t 1788400000</text>
+    <text class="s" x="40" y="190">最新より 600 秒前</text>
+    <text class="s" x="40" y="254">スコア 60 · t 1788400600</text>
+    <text class="s" x="40" y="270">最新の状態。減衰しない</text>
+    <text class="s" x="236" y="162">60 × 2^(−600 秒 / 1 日) = 59.71</text>
+    <text class="s" x="460" y="156">tent の近傍</text>
+    <text class="s" x="460" y="236">lantern の近傍</text>
+    <text class="s" x="40" y="320">DEL が残すスコア 0 の</text>
+    <text class="s" x="40" y="336">状態はシードではない。</text>
+    <text class="s" x="40" y="352">ただしタイムスタンプは</text>
+    <text class="s" x="40" y="368">最新の判定に数える</text>
+    <text class="s" x="236" y="346">シードを新しい順に並べると lantern、tent。切り詰めで lantern だけが重み 1 で残る</text>
+    <text class="s" x="236" y="364">stove = 1 × 6400 = 6400。tent からしか届かない sleeping_bag は外れる</text>
+    <text class="s" x="480" y="420" text-anchor="middle">シードの重みは減衰後のスコアを残したシードの間で正規化したものです。候補のスコアは、各シードとのペアスコアを重みで足した値です。</text>
+  </g>
+</svg>
