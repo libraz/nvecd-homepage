@@ -30,6 +30,10 @@ nvecd keeps both indexes in one process, so the merge happens where both score l
 
 One process also means one place to persist, one place to restore and one write path. Events, vectors and metadata go into the same snapshot. With `wal.enabled`, they also go into the same write-ahead log, so a restart brings back both signals at the same point in time. `wal.include_vectors: false` leaves vectors to the snapshot alone. See [Persistence](/docs/persistence).
 
+In a deployment, nvecd sits beside the application as one server. The application sends events and vectors to it, asks it for similar items, and nvecd keeps its snapshots and write-ahead log on local disk.
+
+<DocDiagram name="deployment-topology" alt="The application sends events, vectors and queries to one nvecd process over TCP port 11017, or over HTTP port 8080 when the HTTP API is enabled, and gets ranked item IDs back. nvecd writes snapshots and the write-ahead log to its own disk." />
+
 ## What each signal answers alone
 
 | | Co-occurrence | Vector similarity |
