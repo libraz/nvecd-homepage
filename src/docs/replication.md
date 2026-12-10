@@ -583,6 +583,7 @@ An invalid argument echoes the JSON member as written, so a string port `"80"` i
 |---|---|
 | One primary | Every write goes to the primary. There is no multi-primary mode and no conflict resolution |
 | Asynchronous only | There is no synchronous mode |
+| No read-your-writes on replicas | A replica answers from the records it has applied, so a client that writes to the primary and reads from a replica can miss its own write |
 | No automatic failover | nvecd does not elect a primary or detect a failed one. Promotion is an operator's command; see [Unplanned failover](#unplanned-failover) |
 | No cascading | A replica follows a primary, never another replica |
 | IPv4 only | `HANDOVER` matches its target by IPv4 address, and the address lists admit IPv4 clients only |

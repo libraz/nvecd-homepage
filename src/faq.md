@@ -203,7 +203,7 @@ Each promotion starts a new history ID. A node whose history diverged is refused
 
 ### How stale can a replica be?
 
-There is no bound. The primary acknowledges a write before any replica has it. `INFO` reports `replication_lag_records` and `replication_lag_ms` on a replica, and the lag of each replica on the primary. A replica that holds back more than `replication.max_lag_mb` (default 4096) of WAL is disconnected, and then catches up or takes a full sync. A replica refuses writes with `ERROR READONLY Replica; writes go to the primary`. See [Monitoring](/docs/replication#monitoring).
+There is no bound. The primary acknowledges a write before any replica has it. `INFO` reports `replication_lag_records` and `replication_lag_ms` on a replica, and the lag of each replica on the primary. A replica that holds back more than `replication.max_lag_mb` (default 4096) of WAL is disconnected, and then catches up or takes a full sync. A replica refuses writes with `ERROR READONLY Replica; writes go to the primary`. A client that writes to the primary and then reads from a replica, for example behind one load balancer, can miss its own write. Send a read that must see it to the primary. See [Monitoring](/docs/replication#monitoring).
 
 ## Scale and memory
 

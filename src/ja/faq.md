@@ -203,7 +203,7 @@ WAL を有効にするときは、`snapshot.interval_sec` も設定してくだ�
 
 ### レプリカはどれくらい古くなりえますか？
 
-上限はありません。プライマリは、どのレプリカにも届く前に書き込みへ応答を返します。レプリカでは `INFO` が `replication_lag_records` と `replication_lag_ms` を報告し、プライマリでは各レプリカの遅れを報告します。`replication.max_lag_mb`（既定 4096）を超える WAL を溜めたレプリカは切断され、そのあと追いつくか全体同期を受けます。レプリカへの書き込みは `ERROR READONLY Replica; writes go to the primary` で拒否されます。詳しくは[監視](/ja/docs/replication#監視)を参照してください。
+上限はありません。プライマリは、どのレプリカにも届く前に書き込みへ応答を返します。レプリカでは `INFO` が `replication_lag_records` と `replication_lag_ms` を報告し、プライマリでは各レプリカの遅れを報告します。`replication.max_lag_mb`（既定 4096）を超える WAL を溜めたレプリカは切断され、そのあと追いつくか全体同期を受けます。レプリカへの書き込みは `ERROR READONLY Replica; writes go to the primary` で拒否されます。1 つのロードバランサーの後ろに置いた場合のように、プライマリに書いた直後にレプリカから読むクライアントは、自分の書き込みを見られないことがあります。書き込みを確実に反映させたい読み取りは、プライマリに送ってください。詳しくは[監視](/ja/docs/replication#監視)を参照してください。
 
 ## 規模とメモリ
 

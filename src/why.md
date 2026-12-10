@@ -32,7 +32,7 @@ The same query covers cold start, the period when an item is new and has no inte
 
 ## Online, with no batch job
 
-Every write takes effect on the next query. Nothing is recomputed offline.
+Every write takes effect on the next query to the primary, and on a replica once it has applied the record. Nothing is recomputed offline.
 
 | Need | How nvecd handles it |
 |---|---|
