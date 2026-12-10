@@ -49,15 +49,15 @@ Leave the server running and use a second terminal for everything below. Every c
 
 ## 3. Record events {#record-events}
 
-An event says that an item was acted on inside a context. The context is any grouping key, here three sessions:
+An event says that an item was acted on inside a context. The context is any grouping key, here the sessions of three shoppers:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD gasket 80
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD flange 95
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD gasket 70
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD flange 60
+./build/bin/nvecd-cli -p 11017 EVENT alice ADD camera 100
+./build/bin/nvecd-cli -p 11017 EVENT alice ADD lens 80
+./build/bin/nvecd-cli -p 11017 EVENT bob   ADD camera 100
+./build/bin/nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+./build/bin/nvecd-cli -p 11017 EVENT carol ADD lens 70
+./build/bin/nvecd-cli -p 11017 EVENT carol ADD tripod 60
 ```
 
 Each one answers `EVENT`. The score is an integer weight in the range 0 to 100; it is not a rating, only a relative strength for that interaction.
@@ -67,28 +67,28 @@ Each one answers `EVENT`. The score is an integer weight in the range 0 to 100; 
 ## 4. Search on co-occurrence {#search-on-co-occurrence}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=events
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
-Each shared context contributes the product of the two event weights, and the contributions add up. `widget` shared one context with each neighbour:
+Each shared context contributes the product of the two event weights, and the contributions add up. `camera` shared one context with each neighbour:
 
 | Neighbour | Shared context | Weights | Score |
 |---|---|---|---|
-| `flange` | `bob` | 100 and 95 | 9500 |
-| `gasket` | `alice` | 100 and 80 | 8000 |
+| `tripod` | `bob` | 100 and 95 | 9500 |
+| `lens` | `alice` | 100 and 80 | 8000 |
 
 Co-occurrence scores are unbounded sums, not similarities in [0, 1]. Comparing them across two different query items is meaningless. [Events and co-occurrence](/docs/events-and-co-occurrence) covers the scoring rule, decay and pruning.
 
 An item that has never appeared in an event has no entry in the index at all:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM bolt 10 mode=events
+./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
 ```
 
 ```text
@@ -99,8 +99,8 @@ An item that has never appeared in an event has no entry in the index at all:
 
 ```nvecd
 OK RESULTS 2\r\n
-flange 9500.0000\r\n
-gasket 8000.0000\r\n
+tripod 9500.0000\r\n
+lens 8000.0000\r\n
 END\r\n
 ```
 
@@ -108,13 +108,13 @@ Scores are always rendered with four decimal places on the wire, and the CLI pri
 
 ## 5. Add vectors {#add-vectors}
 
-Vectors come from outside; nvecd stores and compares them but does not produce them. This step stores four items, four dimensions each. `bolt` has no events at all. `widget`, `gasket` and `flange` now carry both signals.
+Vectors come from outside; nvecd stores and compares them but does not produce them. This step stores four items, four dimensions each. `camera_mk2` is a new model that nobody has bought yet, so it has no events at all. `camera`, `lens` and `tripod` now carry both signals.
 
 ```bash
-./build/bin/nvecd-cli -p 11017 VECSET widget 0.10 0.20 0.30 0.40
-./build/bin/nvecd-cli -p 11017 VECSET gasket 0.15 0.18 0.32 0.41
-./build/bin/nvecd-cli -p 11017 VECSET flange 0.90 0.10 0.05 0.02
-./build/bin/nvecd-cli -p 11017 VECSET bolt   0.11 0.21 0.29 0.39
+./build/bin/nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
+./build/bin/nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
+./build/bin/nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
+./build/bin/nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
 ```
 
 Each answers `VECSET`. The first vector stored fixes the dimension for the whole store, and every later vector must have the same length. Four dimensions keep this example readable; `vectors.index_presize_dimension` in the shipped configuration is 768.
@@ -122,68 +122,68 @@ Each answers `VECSET`. The first vector stored fixes the dimension for the whole
 ## 6. Search on vectors {#search-on-vectors}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.9994)
-2) gasket (score: 0.9954)
-3) flange (score: 0.2677)
+1) camera_mk2 (score: 0.9994)
+2) lens (score: 0.9954)
+3) tripod (score: 0.2677)
 ```
 
-The metric is `vectors.distance_metric`, cosine by default, so the score is a cosine similarity. The query item itself is excluded. `bolt` ranks first even though nothing has ever been done with it: its embedding is close to `widget`'s, and that is all this mode looks at. [Vector search](/docs/vector-search) covers the metrics and the ANN index types.
+The metric is `vectors.distance_metric`, cosine by default, so the score is a cosine similarity. The query item itself is excluded. `camera_mk2` ranks first even though nobody has bought it: its embedding is close to `camera`'s, and that is all this mode looks at. [Vector search](/docs/vector-search) covers the metrics and the ANN index types.
 
 ## 7. Blend the two {#blend-the-two}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=fusion
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.6000)
-2) gasket (score: 0.5967)
-3) flange (score: 0.4000)
+1) camera_mk2 (score: 0.6000)
+2) lens (score: 0.5967)
+3) tripod (score: 0.4000)
 ```
 
 Fusion builds the ranking in three steps:
 
-1. The candidate set is the union of both searches. `bolt` (vector only) and `flange` (strong on events, weak on vectors) both survive.
+1. The candidate set is the union of both searches. `camera_mk2` (vector only) and `tripod` (strong on events, weak on vectors) both survive.
 2. Each source's scores are min–max normalized across its own candidate list. This puts the two incomparable scales, a cosine similarity and a co-occurrence sum, onto the same range.
 3. The normalized scores are combined with the configured weights: `similarity.fusion_vector_weight` 0.6 for vectors and `similarity.fusion_event_weight` 0.4 for events.
 
-The normalization is relative, so a short candidate list gives it an edge. With only two co-occurrence candidates, `gasket` is the weaker of the two on the event side. Min–max maps it to 0 there, and its 0.5967 comes entirely from the vector side. The effect fades as the candidate list grows.
+The normalization is relative, so a short candidate list gives it an edge. With only two co-occurrence candidates, `lens` is the weaker of the two on the event side. Min–max maps it to 0 there, and its 0.5967 comes entirely from the vector side. The effect fades as the candidate list grows.
 
 An item with no events at all shows the other half of the behaviour:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM bolt 10 mode=fusion
+./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
 ```
 
 ```text
 (3 results)
-1) widget (score: 0.9994)
-2) gasket (score: 0.9953)
-3) flange (score: 0.2901)
+1) camera (score: 0.9994)
+2) lens (score: 0.9953)
+3) tripod (score: 0.2901)
 ```
 
-`bolt` has no co-occurrence neighbours, so the event source contributes no candidates. The vector source is taken alone at weight one. With nothing to weigh it against, it is not normalized either. The scores are the plain cosine similarities `mode=vectors` would return, so a `min_score=` cuts the same items in both modes.
+`camera_mk2` has no co-occurrence neighbours, so the event source contributes no candidates. The vector source is taken alone at weight one. With nothing to weigh it against, it is not normalized either. The scores are the plain cosine similarities `mode=vectors` would return, so a `min_score=` cuts the same items in both modes.
 
 Adding `adaptive=on` makes the weight follow the query item's own data density instead of the fixed 0.6 / 0.4:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=fusion adaptive=on
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.8720)
-2) gasket (score: 0.8672)
-3) flange (score: 0.1280)
+1) camera_mk2 (score: 0.8720)
+2) lens (score: 0.8672)
+3) tripod (score: 0.1280)
 ```
 
-`widget` has two co-occurrence neighbours against an `adaptive_maturity_threshold` of 50. It counts as a new item, so the vector weight rises to 0.872. As its neighbour count grows towards the threshold, that weight falls towards `adaptive_min_vector_weight`. [Fusion](/docs/fusion) covers the weights and the normalization in full.
+`camera` has two co-occurrence neighbours against an `adaptive_maturity_threshold` of 50. It counts as a new item, so the vector weight rises to 0.872. As its neighbour count grows towards the threshold, that weight falls towards `adaptive_min_vector_weight`. [Fusion](/docs/fusion) covers the weights and the normalization in full.
 
 ## 8. Search with a query vector {#search-with-a-query-vector}
 
@@ -195,46 +195,46 @@ Adding `adaptive=on` makes the weight follow the query item's own data density i
 
 ```text
 (3 results)
-1) flange (score: 0.8685)
-2) gasket (score: 0.6569)
-3) bolt (score: 0.6367)
+1) tripod (score: 0.8685)
+2) lens (score: 0.6569)
+3) camera_mk2 (score: 0.6367)
 ```
 
-The query vector must have the store's dimension. Nothing is excluded from the candidate set: with no query item, there is no self-match to remove. `widget` is therefore a possible result here as well.
+The query vector must have the store's dimension. Nothing is excluded from the candidate set: with no query item, there is no self-match to remove. `camera` is therefore a possible result here as well.
 
 ## 9. Narrow the results {#narrow-the-results}
 
 Metadata is attached per item. The item needs no vector, so an item known only from its events can carry metadata too:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 METASET widget category:tools
-./build/bin/nvecd-cli -p 11017 METASET gasket category:seals
-./build/bin/nvecd-cli -p 11017 METASET flange category:tools
-./build/bin/nvecd-cli -p 11017 METASET bolt   category:tools
+./build/bin/nvecd-cli -p 11017 METASET camera     category:gear
+./build/bin/nvecd-cli -p 11017 METASET lens       category:optics
+./build/bin/nvecd-cli -p 11017 METASET tripod     category:gear
+./build/bin/nvecd-cli -p 11017 METASET camera_mk2 category:gear
 ```
 
 `filter=` drops any candidate whose metadata does not match. It accepts `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` and `nin(a|b|c)`. Several conditions separated by commas are combined with AND.
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors filter=category:tools
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
 ```
 
 ```text
 (2 results)
-1) bolt (score: 0.9994)
-2) flange (score: 0.2677)
+1) camera_mk2 (score: 0.9994)
+2) tripod (score: 0.2677)
 ```
 
 `min_score=` cuts the tail instead, after scoring:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors min_score=0.5
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
 ```
 
 ```text
 (2 results)
-1) bolt (score: 0.9994)
-2) gasket (score: 0.9954)
+1) camera_mk2 (score: 0.9994)
+2) lens (score: 0.9954)
 ```
 
 A threshold means different things in different modes:
@@ -380,7 +380,7 @@ The `# Maintenance` section reports the decay, the background sweep, the evictio
 
 | Field | Value | Why |
 |---|---|---|
-| `tracked_ids` | 3, not 4 | It counts items known to the co-occurrence index, and `bolt` has only a vector |
+| `tracked_ids` | 3, not 4 | It counts items known to the co-occurrence index, and `camera_mk2` has only a vector |
 | `cooccurrence_pairs` | 6 | Each of the three pairs is stored in both directions |
 | `decay_last_timestamp` | The moment the decay schedule started | Nothing has decayed yet |
 | `vector_matrix_bytes` | 64 | The vector matrix alone: four vectors of four floats |
@@ -420,7 +420,7 @@ file_size: 1065
 END
 ```
 
-Restarting the server with the same configuration loads the snapshot. The log writes a `recovery_snapshot_loaded` line whose `filepath` is `/tmp/nvecd-data/nvecd.dmp`, and `SIM widget 10 mode=events` answers as it did before the restart. Automatic snapshots (`snapshot.interval_sec`), the write-ahead log and what a restart replays are covered in [Persistence](/docs/persistence).
+Restarting the server with the same configuration loads the snapshot. The log writes a `recovery_snapshot_loaded` line whose `filepath` is `/tmp/nvecd-data/nvecd.dmp`, and `SIM camera 10 mode=events` answers as it did before the restart. Automatic snapshots (`snapshot.interval_sec`), the write-ahead log and what a restart replays are covered in [Persistence](/docs/persistence).
 
 The same commands are available over HTTP when `api.http.enabled` is on ([HTTP API](/docs/http-api)), and from C and C++ through the client library ([Client library](/docs/client-library)).
 

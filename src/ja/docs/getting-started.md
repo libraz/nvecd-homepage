@@ -9,7 +9,7 @@ description: ビルドからスナップショット保存まで nvecd を 1 セ
 
 以下のコマンドはすべて同じサーバーに対して、この順番で実行してください。各コマンドの網羅的な構文は [TCP プロトコル](/ja/docs/protocol) にあります。このページでは答えの意味を説明します。
 
-<DocDiagram name="deployment-topology" alt="アプリケーションは、nvecd-cli、libnvecdclient、または TCP プロトコルか HTTP API の任意のクライアントを通じて、TCP のポート 11017 か、HTTP API を有効にしている場合は HTTP のポート 8080 に接続します。EVENT で行動を報告し、VECSET で埋め込みを保存し、SIM、SIMV、REC、TOP で近いアイテムを問い合わせます。1 つの nvecd プロセスが両方の信号を保持します。イベントの到着と同時に更新される共起索引、保存した埋め込みを flat・HNSW・IVF のいずれかで引く近似インデックス、イベント・ベクトル・両者の統合のどれかで順位を付けてアイテムとスコアを返す類似度エンジンです。ローカルディスクには、両方の信号を 1 ファイルに収めたスナップショットと、再起動時に再生する任意の先行書き込みログを置きます。任意で、WAL をポート 11019 から読み取りに応答するレプリカへ流せます。どのノードも全データをメモリに保持します。" />
+<DocDiagram name="deployment-topology" alt="アプリケーションは、nvecd-cli、libnvecdclient、または TCP プロトコルか HTTP API の任意のクライアントを通じて、TCP のポート 11017 か、HTTP API を有効にしている場合は HTTP のポート 8080 に接続します。EVENT で行動を報告し、VECSET で埋め込みを保存し、SIM、SIMV、REC、TOP で近いアイテムを問い合わせます。1 つの nvecd プロセスが両方の信号を保持します。イベントの到着と同時に更新される共起索引、保存した埋め込みを flat・HNSW・IVF のいずれかで引くベクトルのインデックス、イベント・ベクトル・両者の統合のどれかで順位を付けてアイテムとスコアを返す類似度エンジンです。ローカルディスクには、両方の信号を 1 ファイルに収めたスナップショットと、再起動時に再生する任意の先行書き込みログを置きます。任意で、WAL をポート 11019 から読み取りに応答するレプリカへ流せます。どのノードも全データをメモリに保持します。" />
 
 ::: tip Docker やパッケージを使う場合
 Docker を使う場合は、ビルドの代わりに [Docker デプロイ](/ja/docs/docker-deployment) の手順でコンテナイメージを実行します。パッケージを使う場合は、ビルドの代わりに [インストール](/ja/docs/installation#%E3%83%8F%E3%82%9A%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B7%E3%82%99%E3%81%8B%E3%82%89%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B) の手順で nvecd を導入します。
@@ -49,15 +49,15 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 
 ## 3. イベントを記録する {#record-events}
 
-イベントは、あるコンテキストの中でユーザーがアイテムに対して取った行動（閲覧・購入・クリックなど）を表します。コンテキストはまとめ方を決めるキーで、ここでは 3 つのセッションを使います。
+イベントは、あるコンテキストの中でユーザーがアイテムに対して取った行動（閲覧・購入・クリックなど）を表します。コンテキストはまとめ方を決めるキーで、ここでは買い物客 3 人のセッションを使います。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD gasket 80
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD flange 95
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD gasket 70
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD flange 60
+./build/bin/nvecd-cli -p 11017 EVENT alice ADD camera 100
+./build/bin/nvecd-cli -p 11017 EVENT alice ADD lens 80
+./build/bin/nvecd-cli -p 11017 EVENT bob   ADD camera 100
+./build/bin/nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+./build/bin/nvecd-cli -p 11017 EVENT carol ADD lens 70
+./build/bin/nvecd-cli -p 11017 EVENT carol ADD tripod 60
 ```
 
 いずれも `EVENT` と応答します。スコアは 0 から 100 の整数の重みで、評価点ではなく、その行動の相対的な強さを表します。
@@ -67,28 +67,28 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 ## 4. 共起で検索する {#search-on-co-occurrence}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=events
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
-共有したコンテキストごとに 2 つのイベントの重みの積が加算され、その合計がスコアになります。`widget` はそれぞれの隣接と 1 つずつコンテキストを共有しています。
+共有したコンテキストごとに 2 つのイベントの重みの積が加算され、その合計がスコアになります。`camera` はそれぞれの隣接と 1 つずつコンテキストを共有しています。
 
 | 隣接 | 共有したコンテキスト | 重み | スコア |
 |---|---|---|---|
-| `flange` | `bob` | 100 と 95 | 9500 |
-| `gasket` | `alice` | 100 と 80 | 8000 |
+| `tripod` | `bob` | 100 と 95 | 9500 |
+| `lens` | `alice` | 100 と 80 | 8000 |
 
 共起スコアは上限のない累積和で、[0, 1] の類似度ではありません。異なるクエリアイテム同士でスコアを比べても意味はありません。スコアの計算規則、減衰、刈り込みは [イベントと共起](/ja/docs/events-and-co-occurrence) で扱います。
 
 一度もイベントに現れていないアイテムは、索引に項目自体がありません。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM bolt 10 mode=events
+./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
 ```
 
 ```text
@@ -99,8 +99,8 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 
 ```nvecd
 OK RESULTS 2\r\n
-flange 9500.0000\r\n
-gasket 8000.0000\r\n
+tripod 9500.0000\r\n
+lens 8000.0000\r\n
 END\r\n
 ```
 
@@ -108,13 +108,13 @@ END\r\n
 
 ## 5. ベクトルを登録する {#add-vectors}
 
-ベクトルは外から与えます。nvecd は保存と比較を行いますが、生成はしません。ここでは 4 アイテムに、それぞれ 4 次元のベクトルを登録します。`bolt` はイベントを 1 件も持ちません。`widget`・`gasket`・`flange` は、ここで両方の信号を持つことになります。
+ベクトルは外から与えます。nvecd は保存と比較を行いますが、生成はしません。ここでは 4 アイテムに、それぞれ 4 次元のベクトルを登録します。`camera_mk2` はまだ誰も買っていない新しい機種なので、イベントを 1 件も持ちません。`camera`・`lens`・`tripod` は、ここで両方の信号を持つことになります。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 VECSET widget 0.10 0.20 0.30 0.40
-./build/bin/nvecd-cli -p 11017 VECSET gasket 0.15 0.18 0.32 0.41
-./build/bin/nvecd-cli -p 11017 VECSET flange 0.90 0.10 0.05 0.02
-./build/bin/nvecd-cli -p 11017 VECSET bolt   0.11 0.21 0.29 0.39
+./build/bin/nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
+./build/bin/nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
+./build/bin/nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
+./build/bin/nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
 ```
 
 いずれも `VECSET` と応答します。最初に保存されたベクトルがストア全体の次元を決め、以降のベクトルは同じ長さでなければなりません。この例では読みやすさのために 4 次元にしていますが、同梱の設定の `vectors.index_presize_dimension` は 768 です。
@@ -122,68 +122,68 @@ END\r\n
 ## 6. ベクトルで検索する {#search-on-vectors}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.9994)
-2) gasket (score: 0.9954)
-3) flange (score: 0.2677)
+1) camera_mk2 (score: 0.9994)
+2) lens (score: 0.9954)
+3) tripod (score: 0.2677)
 ```
 
-尺度は `vectors.distance_metric` で、既定は cosine です。したがってスコアはコサイン類似度です。クエリアイテム自身は結果から除かれます。`bolt` はまだ誰も選んでいないのに 1 位です。埋め込みが `widget` に近く、このモードが見ているのはそれだけだからです。尺度と ANN 索引の種類は [ベクトル検索](/ja/docs/vector-search) で扱います。
+尺度は `vectors.distance_metric` で、既定は cosine です。したがってスコアはコサイン類似度です。クエリアイテム自身は結果から除かれます。`camera_mk2` はまだ誰も買っていないのに 1 位です。埋め込みが `camera` に近く、このモードが見ているのはそれだけだからです。尺度と近似インデックス（ANN）の種類は [ベクトル検索](/ja/docs/vector-search) で扱います。
 
 ## 7. 2 つを統合する {#blend-the-two}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=fusion
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.6000)
-2) gasket (score: 0.5967)
-3) flange (score: 0.4000)
+1) camera_mk2 (score: 0.6000)
+2) lens (score: 0.5967)
+3) tripod (score: 0.4000)
 ```
 
 統合検索は次の 3 段階で順位を作ります。
 
-1. 候補集合を、両方の検索の和集合にします。ベクトルだけの `bolt` と、イベントに強くベクトルに弱い `flange` の双方が残ります。
+1. 候補集合を、両方の検索の和集合にします。ベクトルだけの `camera_mk2` と、イベントに強くベクトルに弱い `tripod` の双方が残ります。
 2. 各ソースのスコアを、そのソース自身の候補一覧の中で min-max 正規化します。コサイン類似度と共起の累積和という比較できない 2 つの尺度を、同じ範囲に揃えるためです。
 3. 正規化したスコアを、設定した配分で足し合わせます。ベクトル側は `similarity.fusion_vector_weight` の 0.6、イベント側は `similarity.fusion_event_weight` の 0.4 です。
 
-この正規化は相対的なので、候補一覧が短いと癖が出ます。今回は共起の候補が 2 件しかなく、`gasket` はイベント側では弱いほうです。そのため min-max で 0 に落ち、0.5967 はすべてベクトル側から来ています。候補一覧が増えれば影響は薄れます。
+この正規化は相対的なので、候補一覧が短いと癖が出ます。今回は共起の候補が 2 件しかなく、`lens` はイベント側では弱いほうです。そのため min-max で 0 に落ち、0.5967 はすべてベクトル側から来ています。候補一覧が増えれば影響は薄れます。
 
 イベントをまったく持たないアイテムでは、もう一方の挙動が見えます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM bolt 10 mode=fusion
+./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
 ```
 
 ```text
 (3 results)
-1) widget (score: 0.9994)
-2) gasket (score: 0.9953)
-3) flange (score: 0.2901)
+1) camera (score: 0.9994)
+2) lens (score: 0.9953)
+3) tripod (score: 0.2901)
 ```
 
-`bolt` には共起の隣接がないため、イベント側は候補を出しません。ベクトル側だけが重み 1 で使われます。比べる相手がないので正規化もされず、スコアは `mode=vectors` が返すのと同じコサイン類似度そのものです。そのため `min_score=` はどちらのモードでも同じアイテムを切ります。
+`camera_mk2` には共起の隣接がないため、イベント側は候補を出しません。ベクトル側だけが重み 1 で使われます。比べる相手がないので正規化もされず、スコアは `mode=vectors` が返すのと同じコサイン類似度そのものです。そのため `min_score=` はどちらのモードでも同じアイテムを切ります。
 
 `adaptive=on` を付けると、配分は固定の 0.6 / 0.4 ではなくクエリアイテム自身のデータ密度に従います。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=fusion adaptive=on
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
 ```
 
 ```text
 (3 results)
-1) bolt (score: 0.8720)
-2) gasket (score: 0.8672)
-3) flange (score: 0.1280)
+1) camera_mk2 (score: 0.8720)
+2) lens (score: 0.8672)
+3) tripod (score: 0.1280)
 ```
 
-`widget` の共起の隣接は 2 件で、`adaptive_maturity_threshold` の 50 に届きません。新しいアイテムとみなされるため、ベクトル側の重みが 0.872 まで上がります。隣接数が閾値へ近づくにつれて、この重みは `adaptive_min_vector_weight` へ下がっていきます。配分と正規化の詳細は [統合検索](/ja/docs/fusion) で扱います。
+`camera` の共起の隣接は 2 件で、`adaptive_maturity_threshold` の 50 に届きません。新しいアイテムとみなされるため、ベクトル側の重みが 0.872 まで上がります。隣接数が閾値へ近づくにつれて、この重みは `adaptive_min_vector_weight` へ下がっていきます。配分と正規化の詳細は [統合検索](/ja/docs/fusion) で扱います。
 
 ## 8. クエリベクトルで検索する {#search-with-a-query-vector}
 
@@ -195,46 +195,46 @@ END\r\n
 
 ```text
 (3 results)
-1) flange (score: 0.8685)
-2) gasket (score: 0.6569)
-3) bolt (score: 0.6367)
+1) tripod (score: 0.8685)
+2) lens (score: 0.6569)
+3) camera_mk2 (score: 0.6367)
 ```
 
-クエリベクトルはストアの次元と一致していなければなりません。候補からは何も除外されません。クエリアイテムがない以上、除くべき自分自身も存在しないからです。したがってここでは `widget` も結果になり得ます。
+クエリベクトルはストアの次元と一致していなければなりません。候補からは何も除外されません。クエリアイテムがない以上、除くべき自分自身も存在しないからです。したがってここでは `camera` も結果になり得ます。
 
 ## 9. 結果を絞り込む {#narrow-the-results}
 
 メタデータはアイテムごとに付与します。ベクトルは要らないので、イベントだけで知られているアイテムにもメタデータを付けられます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 METASET widget category:tools
-./build/bin/nvecd-cli -p 11017 METASET gasket category:seals
-./build/bin/nvecd-cli -p 11017 METASET flange category:tools
-./build/bin/nvecd-cli -p 11017 METASET bolt   category:tools
+./build/bin/nvecd-cli -p 11017 METASET camera     category:gear
+./build/bin/nvecd-cli -p 11017 METASET lens       category:optics
+./build/bin/nvecd-cli -p 11017 METASET tripod     category:gear
+./build/bin/nvecd-cli -p 11017 METASET camera_mk2 category:gear
 ```
 
 `filter=` はメタデータが一致しない候補を落とします。使える演算子は `=`、`:`、`!=`、`>`、`<`、`>=`、`<=`、`in(a|b|c)`、`nin(a|b|c)` です。カンマで区切った複数の条件は AND で結ばれます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors filter=category:tools
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
 ```
 
 ```text
 (2 results)
-1) bolt (score: 0.9994)
-2) flange (score: 0.2677)
+1) camera_mk2 (score: 0.9994)
+2) tripod (score: 0.2677)
 ```
 
 `min_score=` のほうは、スコアを付けたあとで下位を切り落とします。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=vectors min_score=0.5
+./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
 ```
 
 ```text
 (2 results)
-1) bolt (score: 0.9994)
-2) gasket (score: 0.9954)
+1) camera_mk2 (score: 0.9994)
+2) lens (score: 0.9954)
 ```
 
 閾値が指す尺度はモードごとに違います。
@@ -380,7 +380,7 @@ END
 
 | 項目 | 値 | 理由 |
 |---|---|---|
-| `tracked_ids` | 4 ではなく 3 | 共起索引の知っているアイテムを数えています。`bolt` はベクトルしか持ちません |
+| `tracked_ids` | 4 ではなく 3 | 共起索引の知っているアイテムを数えています。`camera_mk2` はベクトルしか持ちません |
 | `cooccurrence_pairs` | 6 | 3 つのペアがそれぞれ両方向に保存されています |
 | `decay_last_timestamp` | 減衰スケジュールが始まった時刻 | まだ何も減衰していません |
 | `vector_matrix_bytes` | 64 | ベクトル行列だけの大きさです。4 次元のベクトル 4 本ぶんです |
@@ -420,7 +420,7 @@ file_size: 1065
 END
 ```
 
-同じ設定でサーバーを起動し直すと、このスナップショットが読み込まれます。ログには `recovery_snapshot_loaded` の行が出て、その `filepath` は `/tmp/nvecd-data/nvecd.dmp` です。`SIM widget 10 mode=events` は再起動前と同じ答えを返します。自動スナップショット（`snapshot.interval_sec`）、先行書き込みログ、再起動時に何が再生されるかは [永続化](/ja/docs/persistence) で扱います。
+同じ設定でサーバーを起動し直すと、このスナップショットが読み込まれます。ログには `recovery_snapshot_loaded` の行が出て、その `filepath` は `/tmp/nvecd-data/nvecd.dmp` です。`SIM camera 10 mode=events` は再起動前と同じ答えを返します。自動スナップショット（`snapshot.interval_sec`）、先行書き込みログ、再起動時に何が再生されるかは [永続化](/ja/docs/persistence) で扱います。
 
 同じコマンドは `api.http.enabled` を有効にすれば HTTP でも使えます（[HTTP API](/ja/docs/http-api)）。C と C++ からはクライアントライブラリを使います（[クライアントライブラリ](/ja/docs/client-library)）。
 
@@ -428,7 +428,7 @@ END
 
 - [TCP プロトコル](/ja/docs/protocol) - ここで使ったコマンドの網羅的な構文。
 - [イベントと共起](/ja/docs/events-and-co-occurrence) - スコアの計算規則、減衰、刈り込み。
-- [ベクトル検索](/ja/docs/vector-search) - 距離尺度と ANN 索引の種類。
+- [ベクトル検索](/ja/docs/vector-search) - 距離尺度と近似インデックスの種類。
 - [統合検索](/ja/docs/fusion) - 配分と正規化の詳細。
 - [永続化](/ja/docs/persistence) - 自動スナップショット、先行書き込みログ、再起動時に再生されるもの。
 - [ユースケース](/ja/docs/use-cases/) - 実際のアプリケーションを 1 つずつ組み立てる 6 本のガイド。
