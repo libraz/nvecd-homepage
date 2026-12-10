@@ -155,7 +155,7 @@
     <text class="lbl" x="500" y="42">ワーカプール</text>
     <text class="s" x="512" y="106">TCP コマンドをすべて実行</text>
 
-    <text class="lbl" x="732" y="42">HTTP サーバ</text>
+    <text class="lbl" x="732" y="42">HTTP サーバー</text>
     <text class="s" x="744" y="91">リスナスレッドと、負荷に</text>
     <text class="s" x="744" y="106">応じて増える専用ワーカ</text>
 

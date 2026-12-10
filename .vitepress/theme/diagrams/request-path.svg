@@ -156,7 +156,7 @@
     <text class="s" x="292" y="276">ワーカ上で DrainRequests</text>
     <text class="s" x="516" y="276">解析・認証・ゲート・ハンドラ</text>
 
-    <text class="lbl" x="744" y="42">HTTP サーバ</text>
+    <text class="lbl" x="744" y="42">HTTP サーバー</text>
     <text class="s" x="744" y="60">独自のリスナとワーカスレッド。</text>
     <text class="s" x="744" y="75">リアクタは経由しない</text>
     <text class="s" x="756" y="124">同じ接続予算と CIDR リスト</text>

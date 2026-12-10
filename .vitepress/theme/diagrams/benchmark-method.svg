@@ -131,6 +131,6 @@
     <text class="s" x="736" y="160">1 コンテキストの削除</text>
     <text class="s" x="736" y="176">retract_on_evict のオフとオン</text>
     <text class="lbl" x="736" y="214">直接呼び出すもの</text>
-    <text class="s" x="480" y="300" text-anchor="middle">どのバイナリもライブラリを直接呼び出します。計測する経路にサーバ、ネットワーク、プロトコルの解析は入りません。</text>
+    <text class="s" x="480" y="300" text-anchor="middle">どのバイナリもライブラリを直接呼び出します。計測する経路にサーバー、ネットワーク、プロトコルの解析は入りません。</text>
   </g>
 </svg>

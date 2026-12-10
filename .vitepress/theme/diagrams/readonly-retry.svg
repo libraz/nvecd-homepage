@@ -120,7 +120,7 @@
   <!-- text: ja -->
   <g data-i18n="ja">
     <text class="h" x="88" y="49">クライアント</text>
-    <text class="h" x="448" y="49">サーバノード</text>
+    <text class="h" x="448" y="49">サーバーノード</text>
     <text class="lbl" x="176" y="108">書き込みが拒否される間、繰り返す</text>
     <text class="s" x="176" y="130">書き込みを送る</text>
     <text class="h" x="100" y="210">待機</text>
