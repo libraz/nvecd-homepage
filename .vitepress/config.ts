@@ -342,10 +342,11 @@ export default defineConfigWithTheme<ThemeConfig>({
     ['link', { rel: 'icon', href: '/favicon.ico', sizes: '32x32' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
-    // Google Fonts: Orbitron (logo wordmark), IBM Plex Sans (body/headings), IBM Plex Mono (metrics/code)
+    // Google Fonts: Orbitron (logo wordmark), M PLUS 2 (body/headings), M PLUS 1 Code (code). Both M PLUS
+    // families are variable; one weight range covers every weight the stylesheets use.
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=M+PLUS+1+Code:wght@400..700&family=M+PLUS+2:wght@400..700&display=swap' }],
 
     ['meta', { property: 'og:site_name', content: BRAND }],
     ['meta', { property: 'og:type', content: 'website' }],

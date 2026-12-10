@@ -1,4 +1,4 @@
-import DefaultTheme from 'vitepress/theme'
+import DefaultTheme from 'vitepress/theme-without-fonts'
 import BenchmarkResults from './components/BenchmarkResults.vue'
 import DocDiagram from './components/DocDiagram.vue'
 import LandingColdStart from './components/landing/LandingColdStart.vue'

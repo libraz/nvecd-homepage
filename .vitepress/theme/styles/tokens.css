@@ -1,15 +1,55 @@
 /* ============================================================================
    nvecd — "Two-signal instrument" design tokens
-   Logo: Orbitron · Body/headings: IBM Plex Sans · Metrics/code: IBM Plex Mono
+   Logo: Orbitron · Body/headings: M PLUS 2 · Metrics/code: M PLUS 1 Code
    Signature contrast: violet (vectors / content) ↔ amber (events / behaviour)
    ========================================================================== */
 
 /* ---------------------------------------------------------------- Typography */
+/* Both languages set in the same faces. While the webfont loads, Latin falls
+   back to a local face scaled to its advance widths (M PLUS 2 averages 0.52 em
+   per Latin glyph against Arial's 0.48; M PLUS 1 Code is 0.5 em per column),
+   so the swap does not reflow lines. Kana and kanji are 1 em in every face. */
+@font-face {
+  font-family: 'M PLUS 2 Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 107%;
+  ascent-override: 108%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'M PLUS 1 Code Fallback';
+  src: local('Menlo'), local('DejaVu Sans Mono');
+  size-adjust: 83%;
+  ascent-override: 120%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'M PLUS 1 Code Fallback';
+  src: local('Consolas');
+  size-adjust: 91%;
+  ascent-override: 110%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --vp-font-family-base: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --vp-font-family-mono: 'IBM Plex Mono', 'JetBrains Mono', 'SF Mono', Consolas, monospace;
-  --nv-font-logo: 'Orbitron', 'IBM Plex Sans', sans-serif;
-  --nv-font-head: 'IBM Plex Sans', sans-serif;
+  --vp-font-family-base: 'M PLUS 2', 'M PLUS 2 Fallback', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic',
+    Meiryo, sans-serif;
+  --vp-font-family-mono: 'M PLUS 1 Code', 'M PLUS 1 Code Fallback', 'Hiragino Sans', 'Yu Gothic', monospace;
+  --nv-font-logo: 'Orbitron', 'M PLUS 2', 'M PLUS 2 Fallback', sans-serif;
+  --nv-font-head: var(--vp-font-family-base);
+  /* the mono column is narrower than the body face's average glyph, so code sets slightly larger */
+  --vp-code-font-size: 0.9em;
+}
+
+/* M PLUS 2 has no halt/chws, so its punctuation is always full width; keep the
+   local fallback's punctuation untrimmed too, or JA lines rewrap on the swap. */
+:root {
+  text-spacing-trim: space-all;
 }
 
 /* ----------------------------------------------------------- Brand palette */

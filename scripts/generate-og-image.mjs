@@ -10,14 +10,14 @@ const fontsDir = join(__dirname, 'fonts')
 // Read SVG
 const svgContent = readFileSync(join(publicDir, 'og-image.svg'), 'utf-8')
 
-// Render with resvg — Orbitron (logo wordmark) + IBM Plex (body/mono)
+// Render with resvg — Orbitron (logo wordmark) + M PLUS 2 / M PLUS 1 Code, as static Latin subsets
 const resvg = new Resvg(svgContent, {
   font: {
     fontFiles: [
       join(fontsDir, 'Orbitron-Bold.ttf'),
-      join(fontsDir, 'IBMPlexSans-VF.ttf'),
-      join(fontsDir, 'IBMPlexMono-Medium.ttf'),
-      join(fontsDir, 'IBMPlexMono-SemiBold.ttf'),
+      join(fontsDir, 'MPLUS2-Medium.ttf'),
+      join(fontsDir, 'MPLUS2-SemiBold.ttf'),
+      join(fontsDir, 'MPLUS1Code-Medium.ttf'),
     ],
     loadSystemFonts: false,
   },

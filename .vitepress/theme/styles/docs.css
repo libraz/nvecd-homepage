@@ -1,7 +1,7 @@
 /* =========================================
    Docs Reading Surface
    Editorial-grade docs styled to match the
-   site's violet / IBM-Plex instrument aesthetic.
+   site's violet / M PLUS instrument aesthetic.
    Works in both light and dark modes via
    VitePress semantic vars (--vp-c-*).
 
@@ -159,12 +159,12 @@ html[lang='ja'] {
 
 /* --- Japanese reading tuning ---
    Japanese sets best with more leading and a touch of tracking than Latin;
-   IBM Plex Sans at the Latin body size reads dense otherwise. Headings and
+   M PLUS 2 at the Latin body size reads dense otherwise. Headings and
    tables enable 'palt' so fullwidth punctuation (、。「」（）) doesn't leave
    large gaps in tight, large type. */
 html[lang='ja'] .VPDoc .vp-doc p,
 html[lang='ja'] .VPDoc .vp-doc li {
-  line-height: 1.9;
+  line-height: 1.8;
   letter-spacing: 0.02em;
 }
 
@@ -185,7 +185,8 @@ html[lang='ja'] .VPDoc .vp-doc .custom-block li {
 /* --- Inline code --- */
 .VPDoc .vp-doc :not(pre) > code {
   font-family: var(--vp-font-family-mono);
-  font-size: 0.84em;
+  /* M PLUS 1 Code is a 0.5 em column; a touch larger keeps inline code as legible as the text around it */
+  font-size: 0.9em;
   padding: 0.14em 0.42em;
   border-radius: 4px;
   background: color-mix(in srgb, var(--vp-c-brand-3) 8%, transparent);
@@ -225,7 +226,7 @@ html[lang='ja'] .VPDoc .vp-doc .custom-block li {
 
 .VPDoc .vp-doc div[class*='language-'] code {
   font-family: var(--vp-font-family-mono);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   line-height: 1.65;
   padding: 0 1.5rem !important;
 }
