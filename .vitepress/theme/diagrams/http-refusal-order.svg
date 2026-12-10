@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 646" role="img">
+  <title>The order in which the HTTP server refuses a request before its handler</title>
+  <defs>
+    <marker id="hr-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="hr-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="hr-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="52" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 94 V 108" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 73 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="58" width="184" height="30" rx="4"/>
+  <circle class="ln3" cx="744" cy="73" r="5"/>
+  <rect class="chip" x="24" y="110" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 152 V 166" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 131 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="116" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="131" r="5"/>
+  <rect class="chip" x="24" y="168" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 210 V 224" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 189 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="174" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="189" r="5"/>
+  <rect class="chip" x="24" y="226" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 268 V 282" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 247 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="232" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="247" r="5"/>
+  <rect class="chip" x="24" y="284" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 326 V 340" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 305 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="290" width="184" height="30" rx="4"/>
+  <circle class="ln3" cx="744" cy="305" r="5"/>
+  <rect class="chip" x="24" y="342" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 384 V 398" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 363 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="348" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="363" r="5"/>
+  <rect class="chip" x="24" y="400" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 442 V 456" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 421 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="406" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="421" r="5"/>
+  <rect class="chip" x="24" y="458" width="456" height="42" rx="5"/>
+  <path class="ln" d="M 48 500 V 514" marker-end="url(#hr-a)"/>
+  <path class="ln2" d="M 480 479 H 526" marker-end="url(#hr-b)"/>
+  <rect class="alt" x="528" y="464" width="184" height="30" rx="4"/>
+  <circle class="ah" cx="744" cy="479" r="5"/>
+  <rect class="card" x="24" y="516" width="456" height="42" rx="5"/>
+  <circle class="ah" cx="30" cy="578" r="5"/>
+  <circle class="ln3" cx="390" cy="578" r="5"/>
+  <path class="rule" d="M 24 606 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="620" y="77" text-anchor="middle">403</text>
+  <text class="mono" x="620" y="135" text-anchor="middle">403</text>
+  <text class="mono" x="620" y="193" text-anchor="middle">429</text>
+  <text class="mono" x="620" y="251" text-anchor="middle">400 · 413 · 415 · 416 · 501</text>
+  <text class="mono" x="620" y="309" text-anchor="middle">404 · 405</text>
+  <text class="mono" x="620" y="367" text-anchor="middle">401</text>
+  <text class="mono" x="620" y="425" text-anchor="middle">415</text>
+  <text class="mono" x="620" y="483" text-anchor="middle">400</text>
+  <text class="lbl" x="52" y="128" text-anchor="middle">1</text>
+  <text class="lbl" x="52" y="186" text-anchor="middle">2</text>
+  <text class="lbl" x="52" y="244" text-anchor="middle">3</text>
+  <text class="lbl" x="52" y="360" text-anchor="middle">4</text>
+  <text class="lbl" x="52" y="418" text-anchor="middle">5</text>
+  <text class="lbl" x="52" y="476" text-anchor="middle">6</text>
+
+  <g data-i18n="en">
+    <text class="lbl" x="24" y="38">IN ORDER</text>
+    <text class="lbl" x="528" y="38">REFUSAL</text>
+    <text class="lbl" x="744" y="38" text-anchor="middle">COUNTED</text>
+    <text class="h" x="70" y="70">Connection accepted</text>
+    <text class="s" x="70" y="86">an address in neither allow-list is refused when it connects</text>
+    <text class="s" x="768" y="77">no request was sent</text>
+    <text class="h" x="70" y="128">Address check</text>
+    <text class="s" x="70" y="144">an address only in monitoring_allow_cidrs, outside its six routes</text>
+    <text class="h" x="70" y="186">Rate limit</text>
+    <text class="s" x="70" y="202">per client address</text>
+    <text class="h" x="70" y="244">Unreadable message</text>
+    <text class="s" x="70" y="260">malformed line, header or framing; too large; Range; Content-Encoding</text>
+    <text class="h" x="70" y="302">Route lookup</text>
+    <text class="s" x="70" y="318">a path outside the route table; a known path with the wrong method</text>
+    <text class="s" x="768" y="309">405 skips authentication</text>
+    <text class="h" x="70" y="360">Authentication</text>
+    <text class="s" x="70" y="376">gated routes only: credentials missing or wrong</text>
+    <text class="s" x="768" y="367">WWW-Authenticate header</text>
+    <text class="h" x="70" y="418">Content-Type</text>
+    <text class="s" x="70" y="434">a POST body whose media type is not application/json</text>
+    <text class="s" x="768" y="425">empty body needs none</text>
+    <text class="h" x="70" y="476">Query string</text>
+    <text class="s" x="70" y="492">any query string on a POST command route</text>
+    <text class="s" x="768" y="483">Unknown field: &lt;key&gt;</text>
+    <text class="h" x="70" y="534">Handler</text>
+    <text class="s" x="70" y="550">the route runs; its own errors map to their status</text>
+    <text class="s" x="40" y="582">one failed command of the route's group, on a command route</text>
+    <text class="s" x="400" y="582">not counted as a command</text>
+    <text class="s" x="480" y="630" text-anchor="middle">Each refusal is answered by the first gate that fails; a request reaches the handler only after passing all of them.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="lbl" x="24" y="38">検査の順</text>
+    <text class="lbl" x="528" y="38">拒否</text>
+    <text class="lbl" x="744" y="38" text-anchor="middle">計上</text>
+    <text class="h" x="70" y="70">接続の受け付け</text>
+    <text class="s" x="70" y="86">どちらの許可リストにもないアドレスは、接続の時点で拒否</text>
+    <text class="s" x="768" y="77">リクエストはまだない</text>
+    <text class="h" x="70" y="128">アドレスの検査</text>
+    <text class="s" x="70" y="144">monitoring_allow_cidrs にだけあるアドレスが、監視用以外のルートへ</text>
+    <text class="h" x="70" y="186">レート制限</text>
+    <text class="s" x="70" y="202">クライアントのアドレスごと</text>
+    <text class="h" x="70" y="244">サーバーが読まないメッセージ</text>
+    <text class="s" x="70" y="260">不正な行やヘッダ、フレーミング、過大なサイズ、Range、Content-Encoding</text>
+    <text class="h" x="70" y="302">ルートの照合</text>
+    <text class="s" x="70" y="318">ルート表にないパス、または既知のパスへの誤ったメソッド</text>
+    <text class="s" x="768" y="309">405 は認証を飛ばす</text>
+    <text class="h" x="70" y="360">認証</text>
+    <text class="s" x="70" y="376">保護されたルートだけ。資格情報がないか誤っている</text>
+    <text class="s" x="768" y="367">WWW-Authenticate ヘッダ付き</text>
+    <text class="h" x="70" y="418">Content-Type</text>
+    <text class="s" x="70" y="434">メディアタイプが application/json でない POST の本文</text>
+    <text class="s" x="768" y="425">空の本文なら不要</text>
+    <text class="h" x="70" y="476">クエリ文字列</text>
+    <text class="s" x="70" y="492">POST のコマンドルートに付いたクエリ文字列</text>
+    <text class="s" x="768" y="483">Unknown field: &lt;key&gt;</text>
+    <text class="h" x="70" y="534">ハンドラ</text>
+    <text class="s" x="70" y="550">ルートの処理を実行。その中のエラーは対応するステータスになる</text>
+    <text class="s" x="40" y="582">コマンドルートでは、そのグループの失敗したコマンド 1 件</text>
+    <text class="s" x="400" y="582">コマンドとして計上しない</text>
+    <text class="s" x="480" y="630" text-anchor="middle">拒否は最初に引っかかった検査が返します。ハンドラに届くのは、すべての検査を通ったリクエストだけです。</text>
+  </g>
+</svg>
