@@ -200,7 +200,7 @@ docker compose exec nvecd nvecd-cli INFO
 
 `memory.limit_mb` は、コンテナのメモリ上限より低く設定してください。`memory.limit_mb` に達すると、サーバーはデータを増やす書き込みを `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`（HTTP では `507`）で拒否します。コンテナの上限より手前で拒否するため、上限超過で強制終了されることはありません。
 
-`fork` モードのスナップショットは、実行中に書き込まれたページをすべてコピーします。書き込みの多いサーバーでは、その分の余裕を残してください。
+`fork` モードのスナップショットは、実行中に書き込まれたページをすべてコピーし、そのコピーもコンテナのメモリ上限に数えられます。書き込みの多いサーバーでは、`memory.limit_mb` とコンテナの上限のあいだにその分の余裕を残してください。余裕がないと、スナップショットの途中で子プロセスかサーバーが OOM で強制終了されることがあります。スナップショットスケジューラと、WAL がオフのときの減衰メンテナンスは、`snapshot.mode` にかかわらず常に fork します。詳しくは[永続化](/ja/docs/persistence#スナップショットのモード)を参照してください。
 
 `docker stop` は `SIGTERM` を送り、正常なシャットダウンを始めます。
 

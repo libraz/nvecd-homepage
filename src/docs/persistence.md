@@ -21,9 +21,11 @@ This page is for operators who configure durability, plan backups or diagnose a 
 | `fork` (default) | The process forks; the child serializes the copy-on-write image while the parent keeps serving | Write traffic during the child's run dirties pages, and each dirtied page is copied |
 | `lock` | The server publishes a read-only flag, drains in-flight writes, and serializes in the calling thread | Every write is refused for the whole serialization; searches keep being served |
 
-Fork is the default because the parent excludes writers only across the sequence capture and the `fork()` call, not across the serialization.
+Fork is the default because the parent excludes writers only across the sequence capture and the `fork()` call, not across the serialization. That pause still grows with resident memory, because `fork()` copies the page tables of the whole process.
 
 Lock mode has no copy-on-write memory cost. During a lock-mode save, a client that sends `EVENT`, `VECSET`, `VECDEL`, `METASET`, `ITEMDEL` or `CTXDEL` receives `ERROR READONLY Snapshot in progress`.
+
+A fork snapshot also depends on how the kernel accounts memory. Under strict overcommit (`vm.overcommit_memory=2`), `fork()` of a large process can fail. Under a cgroup memory limit, such as a container's, the pages copied during the child's run count against the same limit, so the child or the server can be OOM-killed. `snapshot.mode: lock` avoids both for `DUMP SAVE` only; the snapshot scheduler and decay maintenance always fork.
 
 `snapshot.mode` governs `DUMP SAVE` only:
 

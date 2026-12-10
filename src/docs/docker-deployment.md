@@ -200,7 +200,7 @@ The working set lives in memory, so size the container for the data. [Performanc
 
 Set `memory.limit_mb` below the container's memory limit. At `memory.limit_mb`, the server refuses growing writes with `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` (HTTP `507`). It does so before it reaches the container's limit, so it is not killed for exceeding it.
 
-In `fork` mode, a snapshot copies every page written while it runs. Leave headroom for that on a write-heavy server.
+In `fork` mode, a snapshot copies every page written while it runs, and those copies count against the container's memory limit. Leave headroom for them between `memory.limit_mb` and the container's limit on a write-heavy server, or the child or the server can be OOM-killed during a snapshot. The snapshot scheduler, and decay maintenance when the WAL is off, always fork whatever `snapshot.mode` says. See [Persistence](/docs/persistence#snapshot-modes).
 
 `docker stop` sends `SIGTERM`, which starts a graceful shutdown:
 
