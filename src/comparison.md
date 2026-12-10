@@ -96,3 +96,10 @@ Choose it when the interactions are already in a relational database, the counts
 ## Performance
 
 [Benchmarks](/benchmarks) reports search latency, component costs and approximate index recall, with the measurement environment. No other system is measured there.
+
+## Where to go next
+
+- [Why nvecd](/why) - the problem it addresses and what it does not try to do.
+- [Getting started](/docs/getting-started) - one session end to end: events, vectors, the three search modes and a snapshot.
+- [Use cases](/docs/use-cases/) - six guides, each built from one realistic application.
+- [FAQ](/faq) - durability, scale, security and project maturity.
