@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 420" role="img">
+  <title>The blocks of a search reply</title>
+  <defs>
+    <marker id="sl-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sl-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sl-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- reply -->
+  <rect class="grp" x="24" y="24" width="576" height="336" rx="8"/>
+  <rect class="card" x="40" y="56" width="260" height="28" rx="5"/>
+  <rect class="card" x="40" y="92" width="260" height="60" rx="5"/>
+  <rect class="chip dash" x="40" y="160" width="260" height="44" rx="5"/>
+  <rect class="chip dash" x="40" y="212" width="260" height="44" rx="5"/>
+  <rect class="chip dash" x="40" y="264" width="260" height="44" rx="5"/>
+  <rect class="card" x="40" y="316" width="260" height="28" rx="5"/>
+
+  <!-- error and reading -->
+  <rect class="grp" x="624" y="24" width="312" height="336" rx="8"/>
+  <rect class="chip" x="640" y="56" width="280" height="28" rx="5"/>
+
+  <path class="rule" d="M 24 380 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="56" y="74">OK RESULTS &lt;n&gt;</text>
+  <text class="mono" x="56" y="110">&lt;id&gt; &lt;score&gt;</text>
+  <text class="mono" x="56" y="126">&lt;id&gt; &lt;score&gt;</text>
+  <text class="mono" x="56" y="142">…</text>
+  <text class="mono" x="56" y="178"># EXPLAIN &lt;n&gt;</text>
+  <text class="mono" x="56" y="194">&lt;id&gt; event_score=… …</text>
+  <text class="mono" x="56" y="230"># EXPLORE &lt;e&gt;</text>
+  <text class="mono" x="56" y="246">&lt;id&gt; &lt;score&gt;</text>
+  <text class="mono" x="56" y="282"># DEBUG 4</text>
+  <text class="mono" x="56" y="298">mode: fusion …</text>
+  <text class="mono" x="56" y="334">END</text>
+  <text class="mono" x="656" y="74">ERROR &lt;class&gt; &lt;message&gt;</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="44">ONE SEARCH REPLY</text>
+    <text class="s" x="584" y="44" text-anchor="end">dashed: present only when asked for</text>
+    <text class="s" x="316" y="74">first line; &lt;n&gt; counts the main rows</text>
+    <text class="s" x="316" y="126">the &lt;n&gt; main rows</text>
+    <text class="s" x="316" y="178">explain=on on SIM or REC</text>
+    <text class="s" x="316" y="194">one line per main row</text>
+    <text class="s" x="316" y="230">REC with explore=</text>
+    <text class="s" x="316" y="246">exploration rows, not counted in &lt;n&gt;</text>
+    <text class="s" x="316" y="282">a DEBUG ON connection</text>
+    <text class="s" x="316" y="298">four fields, mode to results</text>
+    <text class="s" x="316" y="334">the first line that is exactly END</text>
+
+    <text class="lbl" x="640" y="44">AN ERROR REPLY</text>
+    <text class="s" x="640" y="104">one line on its own: no rows, none of</text>
+    <text class="s" x="640" y="120">these blocks and no END</text>
+    <text class="lbl" x="640" y="156">READING A REPLY</text>
+    <text class="s" x="640" y="178">read up to the first line that is exactly</text>
+    <text class="s" x="640" y="194">END; a row such as END 0.5 does not end it</text>
+    <text class="s" x="640" y="218">a client that does not parse a block</text>
+    <text class="s" x="640" y="234">still finds the end of the reply at END</text>
+    <text class="lbl" x="640" y="270">ORDER</text>
+    <text class="s" x="640" y="292">rows, # EXPLAIN, # EXPLORE, # DEBUG,</text>
+    <text class="s" x="640" y="308">then END; # EXPLAIN covers the main</text>
+    <text class="s" x="640" y="324">rows only</text>
+
+    <text class="s" x="480" y="404" text-anchor="middle">A block appears only when the request or the connection asks for it, and always in this order before END.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="44">検索の応答 1 件</text>
+    <text class="s" x="584" y="44" text-anchor="end">破線: 求めたときだけ付く</text>
+    <text class="s" x="316" y="74">先頭行。&lt;n&gt; は主結果の行の数</text>
+    <text class="s" x="316" y="126">主結果の行が &lt;n&gt; 行</text>
+    <text class="s" x="316" y="178">SIM か REC の explain=on</text>
+    <text class="s" x="316" y="194">主結果の行 1 行につき 1 行</text>
+    <text class="s" x="316" y="230">explore= 付きの REC</text>
+    <text class="s" x="316" y="246">探索行。&lt;n&gt; には数えない</text>
+    <text class="s" x="316" y="282">DEBUG ON の接続</text>
+    <text class="s" x="316" y="298">mode から results までの 4 項目</text>
+    <text class="s" x="316" y="334">ちょうど END だけの最初の行</text>
+
+    <text class="lbl" x="640" y="44">エラー応答</text>
+    <text class="s" x="640" y="104">それだけで 1 行。行もブロックも</text>
+    <text class="s" x="640" y="120">END も付かない</text>
+    <text class="lbl" x="640" y="156">応答の読み方</text>
+    <text class="s" x="640" y="178">ちょうど END だけの最初の行まで読む。</text>
+    <text class="s" x="640" y="194">END 0.5 のような行では終わらない</text>
+    <text class="s" x="640" y="218">ブロックを解析しないクライアントも</text>
+    <text class="s" x="640" y="234">END で応答の終わりを見つけられる</text>
+    <text class="lbl" x="640" y="270">順序</text>
+    <text class="s" x="640" y="292">行、# EXPLAIN、# EXPLORE、# DEBUG、</text>
+    <text class="s" x="640" y="308">END の順。# EXPLAIN が扱うのは</text>
+    <text class="s" x="640" y="324">主結果の行だけ</text>
+
+    <text class="s" x="480" y="404" text-anchor="middle">ブロックは要求か接続の設定が求めたときだけ付き、常にこの順で END の前に並びます。</text>
+  </g>
+</svg>
