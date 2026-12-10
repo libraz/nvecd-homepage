@@ -68,9 +68,22 @@ nvecd-cli -p 11017 EVENT carol ADD lens 70
 nvecd-cli -p 11017 EVENT carol ADD tripod 60
 ```
 
-Each one answers `EVENT`. The score is an integer weight in the range 0 to 100; it is not a rating, only a relative strength for that interaction.
+`nvecd-cli` prints `EVENT` for each one. The reply on the wire is `OK EVENT`; `nvecd-cli` prints it without the leading `OK `. The score is an integer weight in the range 0 to 100; it is not a rating, only a relative strength for that interaction.
 
-`CTXGET alice` lists what a context holds now: one line per item with its score and the timestamp of its last change, oldest change first. It is a read command, so it needs no authentication.
+`CTXGET alice` lists what a context holds now: one line per item with its score and the timestamp of its last change, oldest change first. This per-item score is what the docs call the item's *state* in the context.
+
+```bash
+nvecd-cli -p 11017 CTXGET alice
+```
+
+```text
+CTXGET 2
+camera 100 1796874540
+lens 80 1796874540
+END
+```
+
+The timestamps are the server's clock when the events arrived, so yours differ. Even when a password is set with `security.requirepass`, read commands such as `CTXGET` need no `AUTH`; the password guards writes.
 
 ## 4. Search on co-occurrence {#search-on-co-occurrence}
 
