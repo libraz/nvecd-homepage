@@ -87,7 +87,7 @@
     <text class="s" x="40" y="154">a vector is stored, replaced or removed</text>
     <text class="s" x="40" y="216">or a <tspan class="mono">VECSET</tspan> that carries metadata</text>
     <text class="s" x="40" y="278">that removed anything</text>
-    <text class="s" x="40" y="340">the data set is replaced</text>
+    <text class="s" x="40" y="340">or a replica full sync</text>
 
     <text class="s" x="352" y="92">events and fusion SIM keys; also on decay</text>
     <text class="s" x="352" y="154">every SIMV key, vectors and fusion SIM keys</text>
@@ -120,7 +120,7 @@
     <text class="s" x="40" y="154">ベクトルの保存、置換、削除</text>
     <text class="s" x="40" y="216">またはメタデータ付きの <tspan class="mono">VECSET</tspan></text>
     <text class="s" x="40" y="278">実際に何かを削除した場合</text>
-    <text class="s" x="40" y="340">データセットを入れ替える</text>
+    <text class="s" x="40" y="340">またはレプリカの全体同期</text>
 
     <text class="s" x="352" y="92">events と fusion の SIM キー。減衰でも進む</text>
     <text class="s" x="352" y="154">SIMV の全キー、vectors・fusion の SIM キー</text>
