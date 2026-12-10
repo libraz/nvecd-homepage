@@ -8,10 +8,11 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { tmpdir } from 'node:os'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const dir = join(root, '.vitepress/theme/diagrams')
-const outDir = process.argv[2] ?? join(root, '.claude/scratch/diagrams')
+const outDir = process.argv[2] ?? join(tmpdir(), 'nvecd-diagrams')
 
 mkdirSync(outDir, { recursive: true })
 
