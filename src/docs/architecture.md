@@ -1,6 +1,6 @@
 ---
 title: "Architecture - nvecd Layers, Request Path and Locks"
-description: "How nvecd is built: the network, dispatch, domain and storage layers, the path of a request and of a read, the concurrency model, ownership, and the error model."
+description: "How nvecd is built: the network, dispatch, domain and storage layers, the request and read paths, the concurrency model, ownership, and the error model."
 ---
 
 # Architecture
