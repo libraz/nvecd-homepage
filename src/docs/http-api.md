@@ -976,7 +976,7 @@ Returns server status and counters as JSON, one object per section.
   },
   "server": {
     "uptime_seconds": 0,
-    "version": "0.9.0"
+    "version": "0.9.1"
   },
   "stats": {
     "active_connections": 0,

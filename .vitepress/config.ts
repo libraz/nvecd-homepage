@@ -8,7 +8,7 @@ const githubUrl = 'https://github.com/libraz/nvecd'
 // The version the core repo's sources carry (NVECDCLIENT_VERSION_STRING in
 // src/client/export.h). scripts/check-facts.mjs compares the two on every
 // build, so a release cannot leave the site pointing at the previous one.
-const latestVersion = '0.9.0'
+const latestVersion = '0.9.1'
 const BRAND = 'nvecd'
 
 /**

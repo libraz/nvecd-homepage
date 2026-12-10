@@ -32,21 +32,21 @@ pageClass: nv-landing-page
 
 ```bash [EL 9]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
 sudo systemctl enable --now nvecd   # 以下の手順で使う nvecd-cli も PATH に入る
 ```
 
 ```bash [Ubuntu 24.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_amd64.deb
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
 sudo systemctl enable --now nvecd   # 以下の手順で使う nvecd-cli も PATH に入る
 ```
 
 ```bash [Docker]
-docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
+docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.1
 # イメージはコンテナ内からの接続だけを受け付けるので、以下の手順はコンテナ内で実行する:
 # docker exec nvecd nvecd-cli -p 11017 EVENT user_a ADD camera 100
 ```

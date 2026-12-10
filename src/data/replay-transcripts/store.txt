@@ -1,4 +1,4 @@
-# nvecd 0.9.0 development tree at 6d062b8; fresh server per transcript, nvecd-cli output verbatim
+# nvecd 0.9.1 release image ghcr.io/libraz/nvecd:0.9.1; fresh server per transcript, nvecd-cli output verbatim
 $ nvecd-cli -p 11017 EVENT alice ADD camera 100
 EVENT
 $ nvecd-cli -p 11017 EVENT alice ADD lens 80

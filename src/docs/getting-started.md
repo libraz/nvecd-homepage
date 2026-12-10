@@ -276,7 +276,7 @@ nvecd-cli -p 11017 INFO
 INFO
 
 # Server
-version: 0.9.0
+version: 0.9.1
 uptime_seconds: 0
 
 # Stats

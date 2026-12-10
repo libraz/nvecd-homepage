@@ -34,34 +34,34 @@ nvecd は Linux と macOS の x86_64 および 64 ビット ARM でビルドし�
 
 ```bash [EL 9]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 # aarch64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.aarch64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.aarch64.rpm
 ```
 
 ```bash [EL 10]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el10.x86_64.rpm
 # aarch64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.aarch64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el10.aarch64.rpm
 ```
 
 ```bash [Ubuntu 22.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.jammy_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.jammy_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.jammy_amd64.deb
 # arm64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_arm64.deb
-sudo apt install ./nvecd_0.9.0-1.jammy_arm64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.jammy_arm64.deb
+sudo apt install ./nvecd_0.9.1-1.jammy_arm64.deb
 ```
 
 ```bash [Ubuntu 24.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_amd64.deb
 # arm64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_arm64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_arm64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_arm64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_arm64.deb
 ```
 
 :::
@@ -69,10 +69,10 @@ sudo apt install ./nvecd_0.9.0-1.noble_arm64.deb
 インストールする前にパッケージを `SHA256SUMS` と照合するには、同じリリースから両方をダウンロードし、ローカルのファイルをインストールします。
 
 ```bash
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/SHA256SUMS
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/SHA256SUMS
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 sha256sum --check --ignore-missing SHA256SUMS
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install ./nvecd-0.9.1-1.el9.x86_64.rpm
 ```
 
 DEB の場合は、`curl` と `apt install` のあいだで同じ `sha256sum` の行を実行します。
@@ -159,7 +159,7 @@ docker run -d --name nvecd \
   -p 11017:11017 -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 イメージが公開するポートは `11017` と `8080` です。レプリケーション用のポートは既定では公開しません。
@@ -169,7 +169,7 @@ docker run -d --name nvecd \
 | パスワード | `-e NVECD_SECURITY_REQUIREPASS=<value>` と `-e NVECD_REPLICATION_PASSWORD=<value>` は、サーバー自身が読むため、コンテナの外と同じように使えます |
 | データボリューム | `/var/lib/nvecd` にマウントした名前付きボリュームは、イメージが設定した所有者を引き継ぎます。バインドマウントは uid 1000 の所有で、グループとその他に書き込み権限がない必要があります。満たさないとサーバーは起動時に終了します |
 | CLI | `docker exec -it nvecd nvecd-cli` を実行します |
-| 引数 | イメージ名の後ろの引数はサーバーに渡ります。たとえば `docker run ghcr.io/libraz/nvecd:0.9.0 --version` はサーバーのバージョンを表示します |
+| 引数 | イメージ名の後ろの引数はサーバーに渡ります。たとえば `docker run ghcr.io/libraz/nvecd:0.9.1 --version` はサーバーのバージョンを表示します |
 
 イメージのヘルスチェックは、ループバックからポート `8080` の HTTP API を確認します。差し替えた設定が次のいずれかに当たると、コンテナは unhealthy になります。
 

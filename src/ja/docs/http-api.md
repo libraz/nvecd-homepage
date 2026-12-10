@@ -978,7 +978,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
   },
   "server": {
     "uptime_seconds": 0,
-    "version": "0.9.0"
+    "version": "0.9.1"
   },
   "stats": {
     "active_connections": 0,

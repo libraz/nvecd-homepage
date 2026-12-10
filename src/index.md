@@ -32,21 +32,21 @@ RPM packages (Enterprise Linux 9 and 10) and DEB packages (Ubuntu 22.04 and 24.0
 
 ```bash [EL 9]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
 sudo systemctl enable --now nvecd   # nvecd-cli is now on PATH for the steps below
 ```
 
 ```bash [Ubuntu 24.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_amd64.deb
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
 sudo systemctl enable --now nvecd   # nvecd-cli is now on PATH for the steps below
 ```
 
 ```bash [Docker]
-docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
+docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.1
 # The image admits only clients inside the container, so run the steps below there:
 # docker exec nvecd nvecd-cli -p 11017 EVENT alice ADD camera 100
 ```

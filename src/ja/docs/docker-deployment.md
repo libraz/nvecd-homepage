@@ -63,7 +63,7 @@ network:
 
 ```bash
 docker run --rm -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
-  ghcr.io/libraz/nvecd:0.9.0 -t -c /etc/nvecd/config.yaml
+  ghcr.io/libraz/nvecd:0.9.1 -t -c /etc/nvecd/config.yaml
 ```
 
 イメージ名のあとに書いた引数はサーバーに渡されるため、このコマンドは `nvecd -t` を実行します。`Configuration file is valid` と解決済みの設定を出力して終了します。
@@ -75,7 +75,7 @@ docker run -d --name nvecd \
   -p 11017:11017 -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 ホストから動作を確認します。
@@ -150,7 +150,7 @@ docker run -d --name nvecd \
   -e NVECD_SECURITY_REQUIREPASS='replace-me' \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 `NVECD_SECURITY_REQUIREPASS` と `NVECD_REPLICATION_PASSWORD` は、サーバー自身が読むため、コンテナの外と同じように働きます。未設定か空の変数はファイルの値を変えません。起動ログには変数名だけが記録され、値は記録されません。
@@ -173,7 +173,7 @@ TCP プロトコル、HTTP API、レプリケーションストリームには T
 ```yaml
 services:
   nvecd:
-    image: ghcr.io/libraz/nvecd:0.9.0
+    image: ghcr.io/libraz/nvecd:0.9.1
     restart: unless-stopped
     ports:
       - "11017:11017"
@@ -218,7 +218,7 @@ docker compose exec nvecd nvecd-cli INFO
 ```bash
 git clone https://github.com/libraz/nvecd.git
 cd nvecd
-docker build --build-arg NVECD_VERSION=0.9.0 -t nvecd:0.9.0 .
+docker build --build-arg NVECD_VERSION=0.9.1 -t nvecd:0.9.1 .
 ```
 
 | ビルド引数 | デフォルト | 効果 |

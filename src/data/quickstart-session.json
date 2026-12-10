@@ -102,5 +102,5 @@
       "bob": "user_b"
     }
   },
-  "scenariosMeasuredWith": "nvecd 0.9.0 development tree at 6d062b8"
+  "scenariosMeasuredWith": "nvecd 0.9.1 release image ghcr.io/libraz/nvecd:0.9.1"
 }

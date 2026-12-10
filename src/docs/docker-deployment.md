@@ -63,7 +63,7 @@ Validate the file with the image before deploying it:
 
 ```bash
 docker run --rm -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
-  ghcr.io/libraz/nvecd:0.9.0 -t -c /etc/nvecd/config.yaml
+  ghcr.io/libraz/nvecd:0.9.1 -t -c /etc/nvecd/config.yaml
 ```
 
 Arguments after the image name go to the server, so this runs `nvecd -t`. It prints `Configuration file is valid` and the resolved configuration, then exits.
@@ -75,7 +75,7 @@ docker run -d --name nvecd \
   -p 11017:11017 -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 Then check it from the host:
@@ -150,7 +150,7 @@ docker run -d --name nvecd \
   -e NVECD_SECURITY_REQUIREPASS='replace-me' \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 `NVECD_SECURITY_REQUIREPASS` and `NVECD_REPLICATION_PASSWORD` work as they do outside a container, because the server reads them itself. An unset or empty variable leaves the file value in force. The startup log names the variable, never its value.
@@ -173,7 +173,7 @@ The repository ships no Compose file. This one runs the same container as step 2
 ```yaml
 services:
   nvecd:
-    image: ghcr.io/libraz/nvecd:0.9.0
+    image: ghcr.io/libraz/nvecd:0.9.1
     restart: unless-stopped
     ports:
       - "11017:11017"
@@ -218,7 +218,7 @@ The repository's `Dockerfile` builds a portable release binary in an Ubuntu stag
 ```bash
 git clone https://github.com/libraz/nvecd.git
 cd nvecd
-docker build --build-arg NVECD_VERSION=0.9.0 -t nvecd:0.9.0 .
+docker build --build-arg NVECD_VERSION=0.9.1 -t nvecd:0.9.1 .
 ```
 
 | Build argument | Default | Effect |

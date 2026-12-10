@@ -34,34 +34,34 @@ Install the package for the host straight from the release. `dnf` installs from 
 
 ```bash [EL 9]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 # aarch64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.aarch64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.aarch64.rpm
 ```
 
 ```bash [EL 10]
 # x86_64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.x86_64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el10.x86_64.rpm
 # aarch64
-sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.aarch64.rpm
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el10.aarch64.rpm
 ```
 
 ```bash [Ubuntu 22.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.jammy_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.jammy_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.jammy_amd64.deb
 # arm64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_arm64.deb
-sudo apt install ./nvecd_0.9.0-1.jammy_arm64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.jammy_arm64.deb
+sudo apt install ./nvecd_0.9.1-1.jammy_arm64.deb
 ```
 
 ```bash [Ubuntu 24.04]
 # amd64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_amd64.deb
 # arm64
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_arm64.deb
-sudo apt install ./nvecd_0.9.0-1.noble_arm64.deb
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd_0.9.1-1.noble_arm64.deb
+sudo apt install ./nvecd_0.9.1-1.noble_arm64.deb
 ```
 
 :::
@@ -69,10 +69,10 @@ sudo apt install ./nvecd_0.9.0-1.noble_arm64.deb
 To check a package against `SHA256SUMS` before installing it, download both from the same release and install the local file:
 
 ```bash
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/SHA256SUMS
-curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/SHA256SUMS
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.1/nvecd-0.9.1-1.el9.x86_64.rpm
 sha256sum --check --ignore-missing SHA256SUMS
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm
+sudo dnf install ./nvecd-0.9.1-1.el9.x86_64.rpm
 ```
 
 For a DEB, run the same `sha256sum` line between the `curl` and the `apt install`.
@@ -159,7 +159,7 @@ docker run -d --name nvecd \
   -p 11017:11017 -p 8080:8080 \
   -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" \
   -v nvecd-data:/var/lib/nvecd \
-  ghcr.io/libraz/nvecd:0.9.0
+  ghcr.io/libraz/nvecd:0.9.1
 ```
 
 The image exposes `11017` and `8080`. The replication port is not exposed by default.
@@ -169,7 +169,7 @@ The image exposes `11017` and `8080`. The replication port is not exposed by def
 | Passwords | `-e NVECD_SECURITY_REQUIREPASS=<value>` and `-e NVECD_REPLICATION_PASSWORD=<value>` work as they do outside a container, because the server reads them itself |
 | Data volume | A named volume mounted at `/var/lib/nvecd` inherits the owner the image sets. A bind mount must be owned by uid 1000 and not writable by group or others, or the server exits at startup |
 | CLI | Run `docker exec -it nvecd nvecd-cli` |
-| Arguments | Arguments after the image name go to the server, so `docker run ghcr.io/libraz/nvecd:0.9.0 --version` prints the server's version |
+| Arguments | Arguments after the image name go to the server, so `docker run ghcr.io/libraz/nvecd:0.9.1 --version` prints the server's version |
 
 The image's health check probes the HTTP API on port `8080` from loopback. The container reports unhealthy when a replaced configuration does any of these:
 
