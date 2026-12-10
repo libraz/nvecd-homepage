@@ -177,6 +177,8 @@ While a rebuild or an IVF training run leaves the index inconsistent with the st
 
 `tests/benchmark/ann_recall_benchmark.cpp` measures recall against exact brute force. It scores each index's top-k against an exhaustive scan of the same corpus. See [benchmarks](/benchmarks) for how to run it and what it reports.
 
+Recall is not fixed for a given corpus and configuration. The `hnsw` build draws each node's level, and the `ivf` training draws its sample and its initial centroids, from a seed taken at random when the index is built. Two builds over the same vectors therefore differ, and so does their recall. The index is rebuilt at every start, on `DUMP LOAD` and on a replica's full sync, so after any of these an approximate search can return a slightly different list for the same query, and a replica can differ from its primary. `flat` is exact and is not affected.
+
 ## Deletion and fragmentation
 
 `VECDEL` does not move any other row. It does three things:

@@ -385,7 +385,7 @@ They are not a comparison. No other system is measured, and the baseline is nvec
 
 ### Approximate-index recall looks fine on synthetic data. What about real embeddings?
 
-Not measured on real embeddings. The benchmark reports recall on two synthetic corpora: uniformly random vectors, the hard case for any graph or partition index, and clustered vectors, closer in shape to real embeddings. [Approximate index recall](/benchmarks#approximate-index-recall) shows both and what each one stands for. Measure recall on a sample of your own vectors against `flat` before choosing `hnsw` or `ivf`.
+Not measured on real embeddings. The benchmark reports recall on two synthetic corpora: uniformly random vectors, the hard case for any graph or partition index, and clustered vectors, closer in shape to real embeddings. [Approximate index recall](/benchmarks#approximate-index-recall) shows both and what each one stands for. Recall also varies between runs on the same corpus, because the `hnsw` and `ivf` builds are seeded at random, so that page gives the median of all runs with the lowest and highest. Measure recall on a sample of your own vectors against `flat` before choosing `hnsw` or `ivf`, over more than one build.
 
 ### Can a cached result be stale after a write?
 
