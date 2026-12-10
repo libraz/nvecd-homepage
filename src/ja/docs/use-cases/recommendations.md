@@ -274,10 +274,10 @@ nvecd-cli -p 11017 TOP 5
 
 ## 関連ページ
 
-- [イベントと共起](/ja/docs/events-and-co-occurrence): スコアの計算規則、減衰、刈り込みの詳細。
-- [プロトコル](/ja/docs/protocol): `EVENT`、`SIM`、`REC` のオプション一覧。
-- [EC サイト](/ja/docs/use-cases/e-commerce): 商品ベクトルと統合検索の追加。
-- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed): 書き込みの多いワークロードを抑える設定。
-- [セッション内のレコメンド](/ja/docs/use-cases/sessions): セッション ID をキーにした訪問者への `REC`。
-- [設定](/ja/docs/configuration#events): `events.*` のすべてのキーと、その既定値と範囲。
-- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
+- [イベントと共起](/ja/docs/events-and-co-occurrence) - スコアの計算規則、減衰、刈り込みの詳細
+- [プロトコル](/ja/docs/protocol) - `EVENT`、`SIM`、`REC` のオプション一覧
+- [EC サイト](/ja/docs/use-cases/e-commerce) - 商品ベクトルと統合検索の追加
+- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) - 書き込みの多いワークロードを抑える設定
+- [セッション内のレコメンド](/ja/docs/use-cases/sessions) - セッション ID をキーにした訪問者への `REC`
+- [設定](/ja/docs/configuration#events) - `events.*` のすべてのキーと、その既定値と範囲
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式

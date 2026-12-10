@@ -274,10 +274,10 @@ The scoring rules, decay and pruning are described in full in [Events and co-occ
 
 ## See also
 
-- [Events and co-occurrence](/docs/events-and-co-occurrence): scoring rules, decay and pruning in full.
-- [Protocol](/docs/protocol): the full option list for `EVENT`, `SIM` and `REC`.
-- [E-commerce](/docs/use-cases/e-commerce): adding product vectors and fusion.
-- [Real-time feed](/docs/use-cases/real-time-feed): settings that bound a high-write workload.
-- [Within a session](/docs/use-cases/sessions): `REC` for visitors keyed by a session ID.
-- [Configuration](/docs/configuration#events): every `events.*` key with its default and range.
-- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
+- [Events and co-occurrence](/docs/events-and-co-occurrence) - scoring rules, decay and pruning in full
+- [Protocol](/docs/protocol) - the full option list for `EVENT`, `SIM` and `REC`
+- [E-commerce](/docs/use-cases/e-commerce) - adding product vectors and fusion
+- [Real-time feed](/docs/use-cases/real-time-feed) - settings that bound a high-write workload
+- [Within a session](/docs/use-cases/sessions) - `REC` for visitors keyed by a session ID
+- [Configuration](/docs/configuration#events) - every `events.*` key with its default and range
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
