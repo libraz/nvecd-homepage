@@ -1,6 +1,6 @@
 ---
 title: "nvecd 用語集 - イベント・ベクトル・統合検索の用語"
-description: "nvecd のドキュメントで使う用語の定義です。コンテキスト、状態、共起、減衰、ANN 索引、距離尺度、統合検索、RRF、スナップショット、WAL などを説明します。"
+description: "nvecd のドキュメントで使う用語の定義です。コンテキスト、状態、共起、減衰、近似インデックス、距離尺度、統合検索、RRF、スナップショット、WAL などを説明します。"
 ---
 
 # 用語集
@@ -53,7 +53,7 @@ nvecd での用語の意味です。一般的な機械学習の用法より狭�
 
 `events.temporal_cooccurrence` を有効にすると、各ペアの寄与に、2 つの状態のタイムスタンプの間隔と `events.temporal_half_life_sec` から求めた減衰係数が掛かります。時間的に離れた状態ほどアイテム同士を弱く結び付けます。係数はペアだけで決まるため、逐次更新でも一括再構築と同じ索引になります。[イベントと共起](/ja/docs/events-and-co-occurrence) を参照してください。
 
-## ベクトルと索引
+## ベクトルとインデックス
 
 ### ベクトル検索 (vector search)
 
@@ -61,7 +61,7 @@ nvecd での用語の意味です。一般的な機械学習の用法より狭�
 
 ### 次元 (dimension)
 
-ストア内のすべてのベクトルが持つ成分数です。最初に保存されたベクトルで確定し、以降のベクトルはそれに一致する必要があります。最初の書き込みより前は `vectors.index_presize_dimension` が ANN 索引の大きさを決めます。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+ストア内のすべてのベクトルが持つ成分数です。最初に保存されたベクトルで確定し、以降のベクトルはそれに一致する必要があります。最初の書き込みより前は `vectors.index_presize_dimension` が近似インデックス（ANN）の大きさを決めます。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
 ### 距離尺度 (distance metric)
 
@@ -83,25 +83,25 @@ nvecd での用語の意味です。一般的な機械学習の用法より狭�
 
 ベクトルを長さ 1 に揃えることです。サーバーは送られたままの値を保存し、正規化しません。cosine の尺度は、書き込み時に記録したノルムで割ることで対応します。単位ベクトルを使いたいクライアントは、単位ベクトルを送ります。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
-### flat 索引 (flat index)
+### flat インデックス (flat index)
 
-`similarity.index_type` の既定値です。索引構造を持たず、クエリは保存済みのベクトルを直接走査します。サンプリングが働かない限り厳密解です。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+`similarity.index_type` の既定値です。インデックス構造を持たず、クエリは保存済みのベクトルを直接走査します。サンプリングが働かない限り厳密解です。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
 ### サンプリング (sampling)
 
-`similarity.sample_size` で制御する、任意に有効にする近似的な走査です。既定値は 0（無効）で、正の値を設定すると、生存しているベクトルがこの値の 2 倍を超えたとき、フィルタのない flat の走査は全件ではなく無作為な標本を採点します。`filter=` 付きの flat の走査はすべての行を対象にします。0 のとき flat の経路は厳密ですが、準備の整った `hnsw` や `ivf` の索引は近似のままです。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+`similarity.sample_size` で制御する、任意に有効にする近似的な走査です。既定値は 0（無効）で、正の値を設定すると、生存しているベクトルがこの値の 2 倍を超えたとき、フィルタのない flat の走査は全件ではなく無作為な標本を採点します。`filter=` 付きの flat の走査はすべての行を対象にします。0 のとき flat の経路は厳密ですが、準備の整った `hnsw` や `ivf` のインデックスは近似のままです。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
-### ANN 索引 (ANN index)
+### 近似インデックス (ANN index)
 
-ベクトル検索が使う近似最近傍の構造です。類似検索エンジンが所有し、`similarity.index_type` で `hnsw` か `ivf` を選びます。既定の `flat` は索引を作らず、保存されたベクトルを走査します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+ベクトル検索が使う近似最近傍の構造です。類似検索エンジンが所有し、`similarity.index_type` で `hnsw` か `ivf` を選びます。既定の `flat` はインデックスを作らず、保存されたベクトルを走査します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
 ### HNSW
 
-グラフ構造の ANN 索引です。`index_type: hnsw` で選び、`hnsw_m`・`hnsw_ef_construction`・`hnsw_ef_search` で調整します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+グラフ構造の近似インデックスです。`index_type: hnsw` で選び、`hnsw_m`・`hnsw_ef_construction`・`hnsw_ef_search` で調整します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
 ### IVF
 
-転置ファイル型の ANN 索引です。ベクトルを `ivf_nlist` 個のクラスタに分割し、クエリ時に `ivf_nprobe` 個を探索します。`ivf_train_threshold` 件のベクトルが揃うと学習し、それ以降の書き込みは `ivf_seal_threshold` に達するまで書き込みバッファに溜めてから転置リストへ公開します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
+転置ファイル型の近似インデックスです。ベクトルを `ivf_nlist` 個のクラスタに分割し、クエリ時に `ivf_nprobe` 個を探索します。`ivf_train_threshold` 件のベクトルが揃うと学習し、それ以降の書き込みは `ivf_seal_threshold` に達するまで書き込みバッファに溜めてから転置リストへ公開します。[ベクトル検索](/ja/docs/vector-search) を参照してください。
 
 ## 検索と統合
 
@@ -174,7 +174,7 @@ nvecd での用語の意味です。一般的な機械学習の用法より狭�
 ## 関連ページ
 
 - [イベントと共起](/ja/docs/events-and-co-occurrence) - コンテキスト、スコア付け、減衰、人気
-- [ベクトル検索](/ja/docs/vector-search) - 距離尺度と ANN 索引
+- [ベクトル検索](/ja/docs/vector-search) - 距離尺度と近似インデックス
 - [統合検索](/ja/docs/fusion) - 2 つの信号の配分、適応的な統合、RRF
 - [クエリキャッシュ](/ja/docs/caching) - キャッシュキー、世代カウンタ、無効化
 - [永続化](/ja/docs/persistence) - スナップショット、WAL、復旧

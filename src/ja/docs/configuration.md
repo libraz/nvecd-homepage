@@ -177,7 +177,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `distance_metric` | string | "cosine" | 類似検索に用いる距離メトリック (`cosine` `dot` `l2`) |
 <!-- END GENERATED: options vectors -->
 
-`index_presize_dimension` は 0 より大きい必要があります。この値は ANN 索引の事前サイズを決めるだけです。
+`index_presize_dimension` は 0 より大きい必要があります。この値は近似インデックス（ANN）の事前サイズを決めるだけです。
 
 ストアが受け付ける次元は、データから決まります。
 
@@ -188,7 +188,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `similarity`
 
-検索の挙動、統合の配分、ANN 索引の設定です。[ベクトル検索](/ja/docs/vector-search) と [統合検索](/ja/docs/fusion) を参照してください。
+検索の挙動、統合の配分、近似インデックスの設定です。[ベクトル検索](/ja/docs/vector-search) と [統合検索](/ja/docs/fusion) を参照してください。
 
 <!-- BEGIN GENERATED: options similarity -->
 | オプション | 型 | 既定値 | 説明 |
@@ -217,7 +217,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 - `default_top_k` は 0 より大きく、`max_top_k` は `default_top_k` 以上である必要があります。
 - `adaptive_min_vector_weight` は `adaptive_max_vector_weight` 以下、`adaptive_maturity_threshold` は 0 より大きい必要があります。この 3 つは、`adaptive_fusion` が true のとき、またはリクエストが `adaptive=on` を渡したときにだけ効きます。
-- IVF 系のキーは、索引が IVF のとき、つまり `index_type: ivf` のときにだけ検証されます。`ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。`ivf_nprobe` は `ivf_nlist` 以下である必要がありますが、`ivf_nlist` が `0` のときは除きます。`ivf_nlist: 0` のセル数はベクトル数の平方根で、上限は 1024 です。学習に使うのは、サンプリングした最大 10,000 個のベクトルです。
+- IVF 系のキーは、インデックスが IVF のとき、つまり `index_type: ivf` のときにだけ検証されます。`ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。`ivf_nprobe` は `ivf_nlist` 以下である必要がありますが、`ivf_nlist` が `0` のときは除きます。`ivf_nlist: 0` のセル数はベクトル数の平方根で、上限は 1024 です。学習に使うのは、サンプリングした最大 10,000 個のベクトルです。
 - HNSW 系のキーは、`index_type: hnsw` のときにだけ検証されます。`hnsw_m` は 2 以上、2 つの `ef` はどちらも 0 より大きい必要があります。
 - `fusion_vector_weight` と `fusion_event_weight` は独立した 2 つの数値で、1 つの配分を分け合う関係ではありません。合計が 1 になる必要はありません。ただし、両方が 0 だと検証で拒否されます。統合検索に順位付けの根拠がなくなるためです。
 
@@ -226,16 +226,16 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 - 走査にフィルタがない。
 - 生存しているベクトル（削除済みの行は数えません）が、その値の 2 倍を超えている。
 
-`filter=` 付きのクエリは、サンプリングされません。実行のされ方は索引で決まります。
+`filter=` 付きのクエリは、サンプリングされません。実行のされ方はインデックスで決まります。
 
-| 索引 | `filter=` 付きのクエリ |
+| インデックス | `filter=` 付きのクエリ |
 |---|---|
 | flat | 全行を走査する |
-| 準備のできた ANN 索引 | 索引から答える |
+| 準備のできた近似インデックス | インデックスから答える |
 
 [ベクトル検索](/ja/docs/vector-search) を参照してください。
 
-`hnsw_max_elements` は起動時に確保されます。上限の 10,000,000 は単純な容量の上限です。索引はスナップショットから読むのではなく、読み込み時にベクトルストアから再構築されるため、ローダーによる制約はありません。
+`hnsw_max_elements` は起動時に確保されます。上限の 10,000,000 は単純な容量の上限です。インデックスはスナップショットから読むのではなく、読み込み時にベクトルストアから再構築されるため、ローダーによる制約はありません。
 
 ## `snapshot`
 

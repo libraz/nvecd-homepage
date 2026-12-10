@@ -33,9 +33,9 @@ nvecd は単一のプロセスで、すべてのデータをメモリに保持�
 - `CoOccurrenceIndex` は、その状態から導かれた項目間の関連とアイテムの人気を保持します。状態の変化は差分として適用します。
 - `VectorStore` は、ベクトルを保持します。
 - `MetadataStore` は、フィルタが照合する項目ごとの属性を保持します。
-- `SimilarityEngine` は、4 つすべてを読み、共起検索・ベクトル検索・統合検索に答えます。ANN 索引を所有するのもこのクラスです。
+- `SimilarityEngine` は、4 つすべてを読み、共起検索・ベクトル検索・統合検索に答えます。近似インデックス（ANN）を所有するのもこのクラスです。
 
-**ANN 索引**。インタフェースが `AnnIndex` で、その背後に `HnswIndex` と `IvfIndex` があります。`similarity.index_type`（`flat`、`hnsw`、`ivf`）に従って、`ann_index_factory` が選びます。索引を所有するのは **`VectorStore` ではなく `SimilarityEngine`** です。ストアはベクトルを持ち、エンジンはそれを検索する構造を持ちます。
+**近似インデックス**。インタフェースが `AnnIndex` で、その背後に `HnswIndex` と `IvfIndex` があります。`similarity.index_type`（`flat`、`hnsw`、`ivf`）に従って、`ann_index_factory` が選びます。インデックスを所有するのは **`VectorStore` ではなく `SimilarityEngine`** です。ストアはベクトルを持ち、エンジンはそれを検索する構造を持ちます。
 
 **キャッシュ**。`SimilarityCacheController` が、プロセスの生存期間を通じてキャッシュの実体を所有します。有効化・無効化・公開・調整を引き受けるのは、このクラスだけです。LRU 本体が `SimilarityCache` で、次のものを持ちます。
 
@@ -192,7 +192,7 @@ HTTP サーフェスは、独自のリスナーと独自のワーカースレッ
 - `SnapshotScheduler` と `DecayScheduler` は、操作対象への生ポインタを持ちます。
 - `HandlerContext` は、非所有ポインタと、サーバーの統計およびライフサイクルフラグへの参照からなる構造体です。ハンドラはこのコンテキストを受け取ることで、何も所有せずにすべてへ到達できます。
 
-例外は ANN 索引ひとつで、これは `SimilarityEngine` が完全に所有します。
+例外は近似インデックスひとつで、これは `SimilarityEngine` が完全に所有します。
 
 **構築の順序**は、これらのポインタによって決まります。
 

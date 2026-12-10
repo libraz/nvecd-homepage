@@ -1626,8 +1626,8 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_queued_connections` | gauge | `queued_connections` | リクエストがワーカースレッドを待っている TCP と Unix ソケットの接続の数 |
 | `nvecd_http_busy_workers` | gauge | `http_busy_workers` | HTTP のリクエストを処理中のワーカースレッドの数。`/metrics` を読んでいるリクエスト自身も含みます。HTTP のリクエストは待ち行列で待たないので、HTTP の飽和はこの数で見ます |
 | `nvecd_wal_replay_records_skipped_total` | counter | `wal_replay_records_skipped` | 起動時のリプレイが想定された欠落として読み飛ばした WAL レコードの数 |
-| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起索引の合計で、`used_memory_bytes` と同じ値です。キャッシュ、ANN 索引、メタデータストアは含みません |
-| `nvecd_ann_index_bytes` | gauge | `ann_index_bytes` | ANN 索引のメモリ。索引が無ければ 0 |
+| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起索引の合計で、`used_memory_bytes` と同じ値です。キャッシュ、近似インデックス（ANN）、メタデータストアは含みません |
+| `nvecd_ann_index_bytes` | gauge | `ann_index_bytes` | 近似インデックスのメモリ。インデックスが無ければ 0 |
 | `nvecd_ann_stash_bytes` | gauge | `ann_stash_bytes` | そのうち、置き換えられたベクトルの古い行を次の再構築まで持っている部分 |
 | `nvecd_memory_limit_bytes` | gauge | `memory_limit_bytes` | `memory.limit_mb` をバイトにした値。上限が無ければ 0 |
 | `nvecd_memory_limited` | gauge | `memory_limited` | メモリ上限でデータを増やす書き込みを拒否している間は 1 |
