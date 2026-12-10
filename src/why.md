@@ -5,7 +5,7 @@ description: The problem nvecd solves, how co-occurrence and vector similarity c
 
 # Why nvecd
 
-nvecd answers one question online: given an item, which other items belong next to it. It answers from two kinds of evidence at once, what users did with the items and what the items contain. Both are held in memory in one process.
+nvecd answers one question online: given an item, which other items belong next to it. Products bought together, similar products, a "for you" feed and related articles are all this question. It answers from two kinds of evidence at once, what users did with the items and what the items contain. Both are held in memory in one process.
 
 ## The problem
 
