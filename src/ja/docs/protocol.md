@@ -351,7 +351,7 @@ ITEMDEL <id>
 ほかのアイテムを持たなかったコンテキストは一緒に消えます。削除後の ID は削除済みリストに残り、元に戻す手段はありません。
 
 ```nvecd
-> ITEMDEL flange
+> ITEMDEL tripod
 OK ITEMDEL
 ```
 
@@ -647,32 +647,32 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 - `off` では、それらのアイテムも返りえます。あるシードが、別のシードの近傍として戻ってくることもあります。
 
 ```nvecd
-> EVENT dave ADD widget 100 timestamp=1767225600
+> EVENT dave ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT dave ADD flange 95 timestamp=1767225600
+> EVENT dave ADD tripod 95 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD widget 100 timestamp=1767225600
+> EVENT carol ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD gasket 100 timestamp=1767225600
+> EVENT carol ADD lens 100 timestamp=1767225600
 OK EVENT
 
 > REC carol 10 mode=events
 OK RESULTS 1
-flange 4750.0000
+tripod 4750.0000
 END
 
 > REC carol 10 mode=events exclude_seen=off
 OK RESULTS 3
-gasket 5000.0000
-widget 5000.0000
-flange 4750.0000
+camera 5000.0000
+lens 5000.0000
+tripod 4750.0000
 END
 ```
 
-carol の 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`flange` は dave のコンテキストで `widget` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは carol のコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の近傍として 0.5 × 10000 = 5000 で返ります。
+carol の 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`tripod` は dave のコンテキストで `camera` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは carol のコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の近傍として 0.5 × 10000 = 5000 で返ります。
 
 次の場合は、エラーではなく `OK RESULTS 0` を返します。
 
@@ -708,8 +708,8 @@ TOP <top_k> [filter=<expr>] [exclude=<id>|<id>...] [diversify=<field>:<n>]
 ```nvecd
 > TOP 2
 OK RESULTS 2
-widget 300.0000
-gasket 180.0000
+camera 300.0000
+lens 180.0000
 END
 ```
 
@@ -799,7 +799,7 @@ END
 ```nvecd
 > REC carol 4 mode=events explore=0.5:0
 OK RESULTS 1
-flange 4750.0000
+tripod 4750.0000
 # EXPLORE 2
 cold1 0.6100
 cold2 0.5800
@@ -1849,7 +1849,7 @@ readline が利用できる環境でビルドした場合、対話モードに�
 ```bash
 $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
 (1 results)
-1) flange (score: 4750.0000)
+1) tripod (score: 4750.0000)
 # EXPLORE 2
 1) cold1 (score: 0.6100)
 2) cold2 (score: 0.5800)

@@ -351,7 +351,7 @@ Permanently deletes an item from every store:
 A context that held no other item disappears with it. The ID then stays on a deleted list with no way back.
 
 ```nvecd
-> ITEMDEL flange
+> ITEMDEL tripod
 OK ITEMDEL
 ```
 
@@ -647,32 +647,32 @@ Each mode then scores candidates as follows:
 - With `off`, those items can be returned, and a seed can come back as the neighbour of another seed.
 
 ```nvecd
-> EVENT dave ADD widget 100 timestamp=1767225600
+> EVENT dave ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT dave ADD flange 95 timestamp=1767225600
+> EVENT dave ADD tripod 95 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD widget 100 timestamp=1767225600
+> EVENT carol ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD gasket 100 timestamp=1767225600
+> EVENT carol ADD lens 100 timestamp=1767225600
 OK EVENT
 
 > REC carol 10 mode=events
 OK RESULTS 1
-flange 4750.0000
+tripod 4750.0000
 END
 
 > REC carol 10 mode=events exclude_seen=off
 OK RESULTS 3
-gasket 5000.0000
-widget 5000.0000
-flange 4750.0000
+camera 5000.0000
+lens 5000.0000
+tripod 4750.0000
 END
 ```
 
-Both of carol's items have weight 100 at the same timestamp, so each is a seed of weight 0.5. `flange` co-occurs with `widget` at 100 × 95 = 9500 in dave's context and scores 0.5 × 9500 = 4750. The two seeds co-occur with each other at 100 × 100 = 10000 in carol's context, so with `exclude_seen=off` each comes back as the other's neighbour at 0.5 × 10000 = 5000.
+Both of carol's items have weight 100 at the same timestamp, so each is a seed of weight 0.5. `tripod` co-occurs with `camera` at 100 × 95 = 9500 in dave's context and scores 0.5 × 9500 = 4750. The two seeds co-occur with each other at 100 × 100 = 10000 in carol's context, so with `exclude_seen=off` each comes back as the other's neighbour at 0.5 × 10000 = 5000.
 
 These cases answer `OK RESULTS 0`, never an error:
 
@@ -702,8 +702,8 @@ An item's popularity is the sum, across all contexts, of the score each context 
 ```nvecd
 > TOP 2
 OK RESULTS 2
-widget 300.0000
-gasket 180.0000
+camera 300.0000
+lens 180.0000
 END
 ```
 
@@ -793,7 +793,7 @@ The exploration rows come back in their own block:
 ```nvecd
 > REC carol 4 mode=events explore=0.5:0
 OK RESULTS 1
-flange 4750.0000
+tripod 4750.0000
 # EXPLORE 2
 cold1 0.6100
 cold2 0.5800
@@ -1843,7 +1843,7 @@ Search replies are printed as a count and numbered rows. A `# EXPLAIN` or `# DEB
 ```bash
 $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
 (1 results)
-1) flange (score: 4750.0000)
+1) tripod (score: 4750.0000)
 # EXPLORE 2
 1) cold1 (score: 0.6100)
 2) cold2 (score: 0.5800)

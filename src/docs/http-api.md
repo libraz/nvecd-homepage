@@ -552,7 +552,7 @@ The ID is read from the JSON body only. A missing `id`, or one that is empty or 
 ### `POST /itemdel`
 
 ```json
-{"id": "flange"}
+{"id": "tripod"}
 ```
 
 ```json
@@ -764,7 +764,7 @@ This route always searches vectors and has no score breakdown to report, so the 
 | `explore` | object `{"ratio": number, "max_popularity": number}` | no | no exploration rows |
 
 ```json
-{"count":1,"mode":"events","results":[{"id":"flange","score":4750.0}],"status":"ok"}
+{"count":1,"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
 The HTTP form of `REC`; [TCP protocol](/docs/protocol) describes how seeds are chosen and weighted. An unknown context, a context with no seeds, and a search with no candidates all answer `200` with `"count":0`, never an error.
@@ -787,7 +787,7 @@ With `explore`, the response adds `explored`, the exploration rows the TCP `# EX
 ```
 
 ```json
-{"count":1,"explored":[{"id":"cold1","score":0.61},{"id":"cold2","score":0.58}],"mode":"events","results":[{"id":"flange","score":4750.0}],"status":"ok"}
+{"count":1,"explored":[{"id":"cold1","score":0.61},{"id":"cold2","score":0.58}],"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
 | Request | `explored` |
@@ -814,7 +814,7 @@ The slots are filled from items that have a vector, by similarity to the context
 ### `POST /top`
 
 ```json
-{"top_k": 2, "filter": "in_stock:true", "exclude": ["widget"]}
+{"top_k": 2, "filter": "in_stock:true", "exclude": ["camera"]}
 ```
 
 | Field | Type | Required | Default |
@@ -825,7 +825,7 @@ The slots are filled from items that have a vector, by similarity to the context
 | `diversify` | object `{"field": string, "limit": integer}` | no | no cap |
 
 ```json
-{"count":1,"mode":"popularity","results":[{"id":"gasket","score":180.0}],"status":"ok"}
+{"count":1,"mode":"popularity","results":[{"id":"lens","score":180.0}],"status":"ok"}
 ```
 
 The HTTP form of `TOP`. Results are ordered by score descending, a tie going to the lower item ID, so the same data gives the same order every time.

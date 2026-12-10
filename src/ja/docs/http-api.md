@@ -552,7 +552,7 @@ ID は JSON ボディだけから読みます。`id` がない場合、または
 ### `POST /itemdel`
 
 ```json
-{"id": "flange"}
+{"id": "tripod"}
 ```
 
 ```json
@@ -766,7 +766,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | `explore` | オブジェクト `{"ratio": 数値, "max_popularity": 数値}` | いいえ | 探索行なし |
 
 ```json
-{"count":1,"mode":"events","results":[{"id":"flange","score":4750.0}],"status":"ok"}
+{"count":1,"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
 `REC` の HTTP の形です。シードの選び方と重み付けは [TCP プロトコル](/ja/docs/protocol) で説明します。未知のコンテキスト、シードのないコンテキスト、候補のない検索は、いずれもエラーではなく `200` と `"count":0` を返します。
@@ -789,7 +789,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 ```
 
 ```json
-{"count":1,"explored":[{"id":"cold1","score":0.61},{"id":"cold2","score":0.58}],"mode":"events","results":[{"id":"flange","score":4750.0}],"status":"ok"}
+{"count":1,"explored":[{"id":"cold1","score":0.61},{"id":"cold2","score":0.58}],"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
 | リクエスト | `explored` |
@@ -816,7 +816,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 ### `POST /top`
 
 ```json
-{"top_k": 2, "filter": "in_stock:true", "exclude": ["widget"]}
+{"top_k": 2, "filter": "in_stock:true", "exclude": ["camera"]}
 ```
 
 | フィールド | 型 | 必須 | 既定値 |
@@ -827,7 +827,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | `diversify` | オブジェクト `{"field": 文字列, "limit": 整数}` | いいえ | 上限なし |
 
 ```json
-{"count":1,"mode":"popularity","results":[{"id":"gasket","score":180.0}],"status":"ok"}
+{"count":1,"mode":"popularity","results":[{"id":"lens","score":180.0}],"status":"ok"}
 ```
 
 `TOP` の HTTP の形です。結果はスコアの降順で、同点ならアイテム ID の小さい方が先なので、同じデータなら毎回同じ順序になります。
