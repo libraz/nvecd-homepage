@@ -168,6 +168,10 @@ Normally an index is updated incrementally. It is rebuilt from the whole store i
 |---|---|
 | a `VECDEL` that triggers a defragment | the defragment re-keys every row, so the index no longer corresponds to the store |
 | a write that finds the store's generation advanced by more than the one write it just made | the index missed changes |
+| server start | snapshots and the WAL hold the vectors but not the index, so recovery builds it again from the restored store |
+| `DUMP LOAD`, or a replica installing a full sync | the whole store is replaced |
+
+For `hnsw` and `ivf`, the build at start is part of every restart and grows with the number of vectors. The listeners open only after it finishes.
 
 While a rebuild or an IVF training run leaves the index inconsistent with the store, queries do not return stale rows. They fall back to the brute-force path against a fresh snapshot. A result is correct whether or not the index is current; only its cost depends on the index.
 
