@@ -132,7 +132,7 @@ Two mechanisms work together, and neither is a full clear:
 | generation counters in the key | make entries computed before a write unreachable | correctness |
 | reverse index from item IDs to entries | erases the entries that reference a written item at once | memory is reclaimed without waiting for entries to age out |
 
-<DocDiagram name="cache-invalidation" alt="The generation counters in the key make entries computed before a write unreachable, and a reverse index from item IDs to entries erases the entries that reference a written item at once. EVENT, VECSET and VECDEL invalidate on the mutated ID, and CTXDEL on every item of the removed context. METASET, a VECSET that carries metadata, and an ITEMDEL that removed anything clear the whole cache." />
+<DocDiagram name="cache-invalidation" alt="The generation counters in the key make entries computed before a write unreachable, and a reverse index from item IDs to entries erases the entries that reference a written item at once. EVENT, VECSET and VECDEL invalidate on the mutated ID, and CTXDEL on every item of the removed context. METASET, a VECSET that carries metadata, an ITEMDEL that removed anything, and DUMP LOAD or a replica full sync clear the whole cache." />
 
 The generation counters make stale entries unreachable. Any `VECSET` advances `vector_gen`, which every `SIMV` key and every vectors or fusion `SIM` key records. No such query issued afterwards can hash to an entry computed before it. This guarantees correctness, including for a brand-new item: no existing entry references it, so a per-item scheme would miss it.
 
