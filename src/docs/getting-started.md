@@ -9,7 +9,7 @@ By the end of this page, a running nvecd server answers three questions about a 
 
 Run every command below against the same running server, in order. The exhaustive syntax for each command is in [TCP protocol](/docs/protocol); this page explains what the answers mean.
 
-<DocDiagram name="deployment-topology" alt="The application sends events, vectors and queries to a single nvecd process over TCP, and over HTTP as well when the HTTP API is enabled. The process holds the event and vector data in memory and answers the queries." />
+<DocDiagram name="deployment-topology" alt="The application, through nvecd-cli, libnvecdclient or any client of the TCP protocol or the HTTP API, reports interactions with EVENT, stores embeddings with VECSET and asks for neighbours with SIM, SIMV, REC and TOP, over TCP port 11017, or over HTTP port 8080 when the HTTP API is enabled. One nvecd process holds both signals: a co-occurrence index built from the event stream as it arrives, a vector index that is flat, HNSW or IVF over the stored embeddings, and a similarity engine that ranks by events, by vectors or by both fused and returns ranked items and scores. On local disk it keeps a snapshot holding both signals and an optional write-ahead log replayed on restart. Optionally, the WAL streams over port 11019 to replicas that serve reads, and every node holds the whole data set in memory." />
 
 ::: tip Using Docker or a package?
 Docker users run the container image as described in [Docker deployment](/docs/docker-deployment) instead of building. Package users install nvecd as described in [Installation](/docs/installation#install-from-a-package) instead of building.
