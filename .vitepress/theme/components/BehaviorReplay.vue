@@ -59,7 +59,7 @@ const COPY: Record<'en' | 'ja', {
     msPerChar: 55
   },
   ja: {
-    cases: '用途を選んで読み替える',
+    cases: '例を切り替える',
     toCase: 'コマンドとガイド',
     note: '実際のセッションです。各ステップの下のコマンドと応答は、サーバーが出力したものです。',
     steps: ['行動を記録', '一緒に選ばれたもの', '内容を渡す', '両方で聞く'],
@@ -72,7 +72,7 @@ const COPY: Record<'en' | 'ja', {
     play: '再生',
     pause: '一時停止',
     upFrom: (n) => `${n} 位から上昇`,
-    downFrom: (n) => `${n} 位から後退`,
+    downFrom: (n) => `${n} 位から下降`,
     msPerChar: 120
   }
 }
