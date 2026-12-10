@@ -22,7 +22,7 @@
   },
   "author": "libraz <libraz@libraz.net>",
   "license": "MIT",
-  "packageManager": "yarn@4.18.0",
+  "packageManager": "yarn@4.19.0",
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "gray-matter": "^4.0.3",
