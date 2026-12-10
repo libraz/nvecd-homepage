@@ -126,8 +126,8 @@ nvecd-cli -p 11017 REC new_session 5
 
 ## 関連ページ
 
-- [プロトコル](/ja/docs/protocol#top): `TOP` のすべてのオプションとエラーメッセージ。
-- [イベントと共起](/ja/docs/events-and-co-occurrence#減衰): 減衰のスケジュールの詳細。
-- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed): 個人向けフィードでの人気の正規化。
-- [設定](/ja/docs/configuration#events): `events.*` のすべてのキーと、その既定値と範囲。
-- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
+- [プロトコル](/ja/docs/protocol#top) - `TOP` のすべてのオプションとエラーメッセージ
+- [イベントと共起](/ja/docs/events-and-co-occurrence#減衰) - 減衰のスケジュールの詳細
+- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) - 個人向けフィードでの人気の正規化
+- [設定](/ja/docs/configuration#events) - `events.*` のすべてのキーと、その既定値と範囲
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式

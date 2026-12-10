@@ -126,8 +126,8 @@ Exclusion and filtering happen while candidates are collected, so the answer sti
 
 ## See also
 
-- [Protocol](/docs/protocol#top): every `TOP` option and its error messages.
-- [Events and co-occurrence](/docs/events-and-co-occurrence#decay): the decay schedule in full.
-- [Real-time feed](/docs/use-cases/real-time-feed): popularity normalization in personal feeds.
-- [Configuration](/docs/configuration#events): every `events.*` key with its default and range.
-- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
+- [Protocol](/docs/protocol#top) - every `TOP` option and its error messages
+- [Events and co-occurrence](/docs/events-and-co-occurrence#decay) - the decay schedule in full
+- [Real-time feed](/docs/use-cases/real-time-feed) - popularity normalization in personal feeds
+- [Configuration](/docs/configuration#events) - every `events.*` key with its default and range
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
