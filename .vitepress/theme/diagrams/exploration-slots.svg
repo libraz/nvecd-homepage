@@ -77,7 +77,6 @@
   <path class="rule" d="M 24 352 H 936"/>
 
   <!-- language-neutral text -->
-  <text class="mono" x="40" y="40">REC u_alice 20 explore=0.1:5</text>
   <text class="lbl" x="40" y="96">1</text>
   <text class="lbl" x="40" y="176">2</text>
   <text class="lbl" x="40" y="256">3</text>
@@ -86,6 +85,7 @@
 
   <!-- text: en -->
   <g data-i18n="en">
+    <text class="mono" x="40" y="40">REC u_alice 20 explore=0.1:5</text>
     <text class="h" x="56" y="96">Compute the main result</text>
     <text class="s" x="56" y="116">exactly as without explore=, in whatever mode= the request names</text>
     <text class="h" x="56" y="176">Reserve exploration slots</text>
@@ -105,6 +105,7 @@
 
   <!-- text: ja -->
   <g data-i18n="ja">
+    <text class="mono" x="40" y="40">REC user_a 20 explore=0.1:5</text>
     <text class="h" x="56" y="96">主結果を計算</text>
     <text class="s" x="56" y="116">explore= なしと同じ計算。リクエストの mode= に従う</text>
     <text class="h" x="56" y="176">探索枠を確保</text>

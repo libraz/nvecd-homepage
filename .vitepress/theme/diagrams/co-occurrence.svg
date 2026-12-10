@@ -60,7 +60,6 @@
   <path class="rule" d="M 24 356 H 936"/>
 
   <!-- language-neutral text -->
-  <text class="mono" x="54" y="74">user:1</text>
   <text class="mono" x="54" y="92">itemA</text>
   <text class="mono" x="176" y="92" text-anchor="end">2</text>
   <text class="mono" x="218" y="92" text-anchor="end">0s</text>
@@ -71,7 +70,6 @@
   <text class="mono" x="176" y="124" text-anchor="end">1</text>
   <text class="mono" x="218" y="124" text-anchor="end">0s</text>
 
-  <text class="mono" x="54" y="162">user:2</text>
   <text class="mono" x="54" y="180">itemA</text>
   <text class="mono" x="176" y="180" text-anchor="end">2</text>
   <text class="mono" x="218" y="180" text-anchor="end">0s</text>
@@ -79,7 +77,6 @@
   <text class="mono" x="176" y="196" text-anchor="end">2</text>
   <text class="mono" x="218" y="196" text-anchor="end">+1d</text>
 
-  <text class="mono" x="54" y="234">user:3</text>
   <text class="mono" x="54" y="252">itemB</text>
   <text class="mono" x="176" y="252" text-anchor="end">1</text>
   <text class="mono" x="218" y="252" text-anchor="end">0s</text>
@@ -89,15 +86,12 @@
 
   <text class="mono" x="312" y="68">score(i, j) = Σ s_i × s_j</text>
   <text class="mono" x="312" y="142">itemA – itemB</text>
-  <text class="mono" x="408" y="142">user:1, user:2</text>
   <text class="mono" x="512" y="142">2×3 + 2×2</text>
   <text class="mono" x="648" y="142" text-anchor="end">10</text>
   <text class="mono" x="312" y="162">itemB – itemC</text>
-  <text class="mono" x="408" y="162">user:1, user:3</text>
   <text class="mono" x="512" y="162">3×1 + 1×2</text>
   <text class="mono" x="648" y="162" text-anchor="end">5</text>
   <text class="mono" x="312" y="182">itemA – itemC</text>
-  <text class="mono" x="408" y="182">user:1</text>
   <text class="mono" x="512" y="182">2×1</text>
   <text class="mono" x="648" y="182" text-anchor="end">2</text>
 
@@ -111,6 +105,12 @@
 
   <!-- text: en -->
   <g data-i18n="en">
+    <text class="mono" x="54" y="74">user:1</text>
+    <text class="mono" x="54" y="162">user:2</text>
+    <text class="mono" x="54" y="234">user:3</text>
+    <text class="mono" x="408" y="142">user:1, user:2</text>
+    <text class="mono" x="408" y="162">user:1, user:3</text>
+    <text class="mono" x="408" y="182">user:1</text>
     <text class="lbl" x="40" y="46">CONTEXTS</text>
     <text class="s" x="176" y="74" text-anchor="end">score</text>
     <text class="s" x="218" y="74" text-anchor="end">time</text>
@@ -148,6 +148,12 @@
 
   <!-- text: ja -->
   <g data-i18n="ja">
+    <text class="mono" x="54" y="74">user_a</text>
+    <text class="mono" x="54" y="162">user_b</text>
+    <text class="mono" x="54" y="234">user_c</text>
+    <text class="mono" x="408" y="142">user_a, user_b</text>
+    <text class="mono" x="408" y="162">user_a, user_c</text>
+    <text class="mono" x="408" y="182">user_a</text>
     <text class="lbl" x="40" y="46">コンテキスト</text>
     <text class="s" x="176" y="74" text-anchor="end">スコア</text>
     <text class="s" x="218" y="74" text-anchor="end">時刻</text>
@@ -172,7 +178,7 @@
 
     <text class="lbl" x="728" y="46">時間減衰</text>
     <text class="s" x="728" y="109">Δt = 2 つの状態の時刻差</text>
-    <text class="s" x="728" y="148">user:2 のペアは 1 日差のため</text>
+    <text class="s" x="728" y="148">user_b のペアは 1 日差のため</text>
     <text class="s" x="728" y="163">4 → 2、itemA–itemB は合計 8</text>
 
     <text class="lbl" x="728" y="218">上限</text>
