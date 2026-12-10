@@ -131,8 +131,8 @@ nvecd-cli -p 11017 REC sess_200 5 mode=events max_seeds=1
 
 ## 関連ページ
 
-- [プロトコル](/ja/docs/protocol#rec): `max_seeds` と `exclude_seen` を含む、`REC` のすべてのオプション。
-- [いま人気のアイテム](/ja/docs/use-cases/trending): `TOP` で出す代わりのリスト。
-- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed): 負のシグナルと探索枠。
-- [設定](/ja/docs/configuration#events): `events.*` のすべてのキーと、その既定値と範囲。
-- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
+- [プロトコル](/ja/docs/protocol#rec) - `max_seeds` と `exclude_seen` を含む、`REC` のすべてのオプション
+- [いま人気のアイテム](/ja/docs/use-cases/trending) - `TOP` で出す代わりのリスト
+- [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) - 負のシグナルと探索枠
+- [設定](/ja/docs/configuration#events) - `events.*` のすべてのキーと、その既定値と範囲
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式

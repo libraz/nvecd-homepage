@@ -131,8 +131,8 @@ Do not end visits with `CTXDEL`. It subtracts the session's contribution from th
 
 ## See also
 
-- [Protocol](/docs/protocol#rec): every `REC` option, including `max_seeds` and `exclude_seen`.
-- [Trending now](/docs/use-cases/trending): the `TOP` fallback list.
-- [Real-time feed](/docs/use-cases/real-time-feed): negative signals and exploration slots.
-- [Configuration](/docs/configuration#events): every `events.*` key with its default and range.
-- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
+- [Protocol](/docs/protocol#rec) - every `REC` option, including `max_seeds` and `exclude_seen`
+- [Trending now](/docs/use-cases/trending) - the `TOP` fallback list
+- [Real-time feed](/docs/use-cases/real-time-feed) - negative signals and exploration slots
+- [Configuration](/docs/configuration#events) - every `events.*` key with its default and range
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
