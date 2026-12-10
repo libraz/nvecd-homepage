@@ -584,7 +584,6 @@ html[lang='ja'] .vp-doc .nv-replay__say {
   font-size: 20px;
   line-height: 1.6;
   letter-spacing: 0;
-  font-feature-settings: 'palt';
 }
 
 .vp-doc .nv-replay__say.is-on {
@@ -1289,8 +1288,30 @@ html[lang='ja'] .vp-doc .nv-replay__say {
     gap: 2px;
   }
 
-  /* numbers only on screen (the sentence names the current step); the label stays for screen readers */
-  .nv-replay__label {
+  /* the current step keeps its name; the others show only their number (the label stays for screen readers) */
+  .vp-doc .nv-replay__steps {
+    display: flex;
+    min-width: 0;
+  }
+
+  .vp-doc .nv-replay__steps > li {
+    flex: 0 0 48px;
+  }
+
+  .vp-doc .nv-replay__steps > li:has(.is-current) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* a long name wraps to a second line rather than being cut */
+  .nv-replay__step.is-current .nv-replay__label {
+    line-height: 1.25;
+    text-align: left;
+    white-space: normal;
+    word-break: auto-phrase;
+  }
+
+  .nv-replay__step:not(.is-current) .nv-replay__label {
     position: absolute;
     width: 1px;
     height: 1px;
