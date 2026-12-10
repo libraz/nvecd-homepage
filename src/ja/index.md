@@ -84,7 +84,7 @@ nvecd-cli -p 11017 SIM camera 10 mode=fusion
 # 2) tripod (score: 0.4000)
 ```
 
-`lens` が 1 位に上がるのは、`camera` に近いベクトルを持ったからです。`tripod` にはベクトルがありません。もう少し長いセッションと各スコアの読み方は[クイックスタート](/ja/docs/getting-started)にあります。
+`lens` が 1 位に上がるのは、`camera` に近いベクトルを持ったからです。`tripod` にはベクトルがありません。共起の候補が 2 件しかないので、min-max 正規化で弱いほうの `lens` はイベント側が 0 になります。`lens` の 0.5972 はすべてベクトル側（0.6 × `camera` とのコサイン類似度）、`tripod` の 0.4000 はイベント側の重みそのものです。もう少し長いセッションと各スコアの読み方は[クイックスタート](/ja/docs/getting-started)にあります。
 
 </section>
 

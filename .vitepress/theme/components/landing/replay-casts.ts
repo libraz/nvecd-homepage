@@ -42,14 +42,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'Alice buys a camera and a lens. Bob buys a camera and a tripod.',
           'Ask nvecd what goes with the camera. By purchases alone, the tripod comes first.',
-          'Now give nvecd a vector for what each product is. The lens comes out close to the camera.',
-          'Ask with both, and the lens moves up: it is bought with the camera and similar to it.'
+          'Now give nvecd a vector for the camera and one for the lens. The lens comes out close to the camera.',
+          'Ask with both, and the lens moves up: its similarity to the camera outweighs the tripod\'s stronger purchase record.'
         ],
         why: {
           eventsTogether: 'bought with it, higher recorded score',
           eventsSimilar: 'bought with it',
-          bothSimilar: 'bought with it and similar to it',
-          bothTogether: 'only bought with it'
+          bothSimilar: 'similar to it',
+          bothTogether: 'bought with it, no vector'
         }
       },
       ja: {
@@ -61,14 +61,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'アリスはカメラとレンズを、ボブはカメラと三脚を買いました。',
           'nvecd にカメラと一緒に選ばれるものを聞きます。購入の記録だけなら、三脚が 1 位です。',
-          '次に、商品の内容をベクトルで渡します。レンズはカメラに近い内容です。',
-          '両方で聞くと、レンズが 1 位に上がります。一緒に買われ、内容も似ているからです。'
+          '次に、カメラとレンズの内容をベクトルで渡します。レンズはカメラに近い内容です。',
+          '両方で聞くと、レンズが 1 位に上がります。購入の記録は三脚のほうが強くても、カメラと内容が似ていることが上回ります。'
         ],
         why: {
           eventsTogether: 'カメラと一緒に購入（記録したスコアが高い）',
           eventsSimilar: 'カメラと一緒に購入',
-          bothSimilar: '一緒に購入され、内容も似ている',
-          bothTogether: '一緒に購入されただけ'
+          bothSimilar: '内容が似ている',
+          bothTogether: '一緒に購入（ベクトルなし）'
         }
       }
     }
@@ -85,14 +85,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'Ana reads Sourdough basics and Making a starter. Ben reads Sourdough basics and Choosing a bread knife.',
           'Ask nvecd what readers of Sourdough basics read next. By reading history alone, the bread knife guide comes first.',
-          'Now give nvecd a vector for what each article is about. Making a starter comes out close to Sourdough basics.',
-          'Ask with both, and Making a starter moves up: it is read with Sourdough basics and on the same topic.'
+          'Now give nvecd a vector for each of the two sourdough articles. Making a starter comes out close to Sourdough basics.',
+          'Ask with both, and Making a starter moves up: being on the same topic outweighs the bread knife guide\'s stronger reading record.'
         ],
         why: {
           eventsTogether: 'read with it, higher recorded score',
           eventsSimilar: 'read with it',
-          bothSimilar: 'read with it and on the same topic',
-          bothTogether: 'only read with it'
+          bothSimilar: 'on the same topic',
+          bothTogether: 'read with it, no vector'
         }
       },
       ja: {
@@ -104,14 +104,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'アナは『サワードウの基本』と『サワードウ種の起こし方』を、ベンは『サワードウの基本』と『パン切りナイフの選び方』を読みました。',
           'nvecd に『サワードウの基本』の次に読まれる記事を聞きます。閲覧の記録だけなら、パン切りナイフの記事が 1 位です。',
-          '次に、記事の内容をベクトルで渡します。種の起こし方の記事は、基本の記事に近い内容です。',
-          '両方で聞くと、種の起こし方が 1 位に上がります。一緒に読まれ、内容も似ているからです。'
+          '次に、サワードウの 2 記事の内容をベクトルで渡します。種の起こし方の記事は、基本の記事に近い内容です。',
+          '両方で聞くと、種の起こし方が 1 位に上がります。閲覧の記録はパン切りナイフの記事のほうが強くても、内容の近さが上回ります。'
         ],
         why: {
           eventsTogether: '一緒に読まれた（記録したスコアが高い）',
           eventsSimilar: '一緒に読まれた',
-          bothSimilar: '一緒に読まれ、内容も似ている',
-          bothTogether: '一緒に読まれただけ'
+          bothSimilar: '内容が似ている',
+          bothTogether: '一緒に読まれた（ベクトルなし）'
         }
       }
     }
@@ -128,14 +128,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'Kai watches First wave and Paddling out. Mio watches First wave and Beach from above.',
           'Ask nvecd what First wave viewers watch next. By viewing history alone, Beach from above comes first.',
-          'Now give nvecd a vector for what each clip shows. Paddling out comes out close to First wave.',
-          'Ask with both, and Paddling out moves up: it is watched with First wave and also about surfing.'
+          'Now give nvecd a vector for each of the two surfing clips. Paddling out comes out close to First wave.',
+          'Ask with both, and Paddling out moves up: being about surfing too outweighs the stronger viewing record of Beach from above.'
         ],
         why: {
           eventsTogether: 'watched with it, higher recorded score',
           eventsSimilar: 'watched with it',
-          bothSimilar: 'watched with it and also about surfing',
-          bothTogether: 'only watched with it'
+          bothSimilar: 'also about surfing',
+          bothTogether: 'watched with it, no vector'
         }
       },
       ja: {
@@ -147,14 +147,14 @@ export const CASTS: Record<Scenario, Cast> = {
         steps: [
           'カイは「はじめての波乗り」と「パドリングのコツ」を、ミオは「はじめての波乗り」と「空から見た海辺」を見ました。',
           'nvecd に「はじめての波乗り」の次に見られる動画を聞きます。視聴の記録だけなら、「空から見た海辺」が 1 位です。',
-          '次に、動画の内容をベクトルで渡します。「パドリングのコツ」は「はじめての波乗り」に近い内容です。',
-          '両方で聞くと、「パドリングのコツ」が 1 位に上がります。一緒に見られ、どちらも波乗りの動画だからです。'
+          '次に、波乗りの 2 本の内容をベクトルで渡します。「パドリングのコツ」は「はじめての波乗り」に近い内容です。',
+          '両方で聞くと、「パドリングのコツ」が 1 位に上がります。視聴の記録は「空から見た海辺」のほうが強くても、どちらも波乗りの動画であることが上回ります。'
         ],
         why: {
           eventsTogether: '一緒に視聴された（記録したスコアが高い）',
           eventsSimilar: '一緒に視聴された',
-          bothSimilar: '一緒に視聴され、どちらも波乗り',
-          bothTogether: '一緒に視聴されただけ'
+          bothSimilar: 'どちらも波乗り',
+          bothTogether: '一緒に視聴された（ベクトルなし）'
         }
       }
     }

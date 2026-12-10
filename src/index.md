@@ -84,7 +84,7 @@ nvecd-cli -p 11017 SIM camera 10 mode=fusion
 # 2) tripod (score: 0.4000)
 ```
 
-`lens` moves to the top because it gained a vector close to `camera`'s, and `tripod` has none. [Getting started](/docs/getting-started) walks through a longer session and explains each score.
+`lens` moves to the top because it gained a vector close to `camera`'s, and `tripod` has none. With only two events candidates, min-max scaling sets the weaker one to 0, so `lens`'s 0.5972 comes entirely from its vector (0.6 × its cosine with `camera`) and `tripod`'s 0.4000 is the full events weight. [Getting started](/docs/getting-started) walks through a longer session and explains each score.
 
 </section>
 
