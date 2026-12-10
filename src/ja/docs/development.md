@@ -5,7 +5,7 @@ description: "nvecd 本体に手を入れるための情報です。リポジト
 
 # 開発
 
-このページでは nvecd 自体に手を入れる際の情報、すなわちコードの配置、ビルドと反復のループ、テストの層、サニタイザーとカバレッジのビルド、フォーマットと lint、継続的インテグレーションの実際の内容、そして変更が従うべき取り決めを扱います。
+nvecd に変更を加えるときは、`make` でビルドし、`make test` でテストを実行し、提出前に `make format` と `make lint` を実行します。このページでは、コードの配置、ビルドと反復のループ、テストの層、サニタイザーとカバレッジのビルド、フォーマットと lint、継続的インテグレーションの実際の内容、そして変更が従うべき取り決めを扱います。
 
 初回のビルド手順は [インストール](/ja/docs/installation) にあります。以下は configure 済みの `build/` ディレクトリがある前提です。
 
@@ -63,6 +63,8 @@ make test TEST_DEBUG=1                 # CTest に --debug を渡す
 | `TEST_DEBUG` | 0 | `--debug` を追加する |
 
 ## Makefile のターゲット
+
+`make help` でターゲット一覧とテスト用変数を表示できます。全ターゲットは次のとおりです。
 
 | ターゲット | 内容 |
 |---|---|
@@ -225,12 +227,14 @@ cmake --build build-coverage --target coverage
 
 ## フォーマット
 
-フォーマットはリポジトリ直下の `.clang-format` に従う `clang-format` です。Google スタイル、C++17、1 行 120 桁、インデント 2 スペース、ポインタは型側に寄せ、インクルードはソートして再グループ化します。
+ツリー全体を整形するには `make format`、変更せずに検査するだけなら `make format-check` を実行します。
 
 ```bash
 make format
 make format-check
 ```
+
+フォーマットはリポジトリ直下の `.clang-format` に従う `clang-format` です。Google スタイル、C++17、1 行 120 桁、インデント 2 スペース、ポインタは型側に寄せ、インクルードはソートして再グループ化します。
 
 `format` は、ファイルをその場で書き換えます。`format-check` は検査専用の対になるターゲットで、同じファイル群を `--dry-run --Werror` で確認します。`develop` への push ごとに、develop 用のワークフローがこれを実行します。
 
@@ -278,6 +282,8 @@ make lint-diff-main
 `LLVM_BIN` にディレクトリを指定すると、両方をそこから取ります。`PATH` 上のものより新しいリリースを SDK が必要とするマシン向けです。
 
 ## 生成されるドキュメント
+
+設定オプションを変更するには、スキーマを編集して `python3 support/generate_config_docs.py` を実行します。生成された表を手で編集してはいけません。
 
 ドキュメントの一部は書かれたものではなく生成されたものです。`src/config/config-schema.json` が設定オプションのすべて、すなわち型、既定値、受け付ける範囲、両言語の説明文についての唯一の権威であり、`support/generate_config_docs.py` がそれを 3 つの成果物へ描画します。
 
@@ -341,7 +347,7 @@ python3 support/generate_config_docs.py --check
 
 ## 取り決め
 
-コミットの件名は Conventional Commits に従い、上で述べた領域に対応する 6 つのスコープのいずれかを使います。`cache`、`server`、`events`、`vectors`、`similarity`、`client` です。
+コミットの件名は Conventional Commits に従い、上で述べた領域に対応する 6 つのスコープのいずれかを使います。`cache`、`server`、`events`、`vectors`、`similarity`、`client` です。コメントと識別子は英語で、失敗は例外ではなく `Expected<T, Error>` で伝播します。
 
 エラーコードはモジュールごとに帯で分割されており、新しいモジュールは他のモジュールの帯を延長せずに未使用の帯を取ります。
 
@@ -359,7 +365,7 @@ python3 support/generate_config_docs.py --check
 
 列挙に加える新しいコードには、少なくとも 1 つの生成箇所が必要です。`docs_contract_test` は、何も生成できないコードで失敗します。ただし、縮小のみが許される固定の一覧を同テストが保持しており、そこに載っているコードは例外です。そのため、送出するコードパスより先にコードだけを追加すると、スイートが壊れます。
 
-コメントと識別子は英語です。失敗は例外ではなく `Expected<T, Error>` で伝播します。失敗しうる新しい関数は、これを返し、別経路では通知しません。
+失敗しうる新しい関数は `Expected<T, Error>` を返し、別経路では通知しません。
 
 ## 関連ページ
 

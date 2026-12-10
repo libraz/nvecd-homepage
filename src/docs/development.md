@@ -5,7 +5,7 @@ description: "Working on nvecd itself: repository layout, the build loop, Makefi
 
 # Development
 
-This page covers working on nvecd itself: where code lives, the build-and-iterate loop, the test tiers, the sanitizer and coverage builds, formatting and linting, what continuous integration does, and the conventions a change has to follow.
+To change nvecd, build with `make`, run the tests with `make test`, and run `make format` and `make lint` before submitting. This page covers where code lives, the build-and-iterate loop, the test tiers, the sanitizer and coverage builds, formatting and linting, what continuous integration does, and the conventions a change has to follow.
 
 Building the project for the first time is covered in [Installation](/docs/installation); everything below assumes a configured `build/` directory.
 
@@ -63,6 +63,8 @@ make test TEST_DEBUG=1                 # pass --debug to CTest
 | `TEST_DEBUG` | 0 | Adds `--debug` |
 
 ## Makefile targets
+
+`make help` prints the target list and the test variables. The full set:
 
 | Target | What it does |
 |---|---|
@@ -223,12 +225,14 @@ The `coverage` target zeroes the counters, runs the whole suite in parallel, cap
 
 ## Formatting
 
-Formatting is `clang-format` driven by a repository-root `.clang-format`: Google style, C++17, 120-column lines, two-space indent, pointers bound to the type, includes sorted and regrouped.
+Run `make format` to format the tree and `make format-check` to check it without changing anything.
 
 ```bash
 make format
 make format-check
 ```
+
+Formatting is `clang-format` driven by a repository-root `.clang-format`: Google style, C++17, 120-column lines, two-space indent, pointers bound to the type, includes sorted and regrouped.
 
 `format` rewrites files in place. `format-check` is its check-only counterpart, running the same file set with `--dry-run --Werror`, and is what the develop workflow runs on every push to `develop`.
 
@@ -276,6 +280,8 @@ Warnings are advisory. The script prints them and reports a count without failin
 `LLVM_BIN` names a directory to take both from instead, for a machine whose SDK needs a newer release than the one on `PATH`.
 
 ## Generated documentation
+
+To change a configuration option, edit `src/config/config-schema.json` and run `python3 support/generate_config_docs.py`; never edit a generated table by hand.
 
 Part of the documentation is rendered rather than written. `src/config/config-schema.json` is the single authority for every configuration option — its type, default, accepted range, and its prose description in both languages — and `support/generate_config_docs.py` renders that authority into three artefacts:
 
@@ -339,7 +345,7 @@ What follows from that:
 
 ## Conventions
 
-Commit subjects use Conventional Commits with one of six scopes, matching the areas above: `cache`, `server`, `events`, `vectors`, `similarity`, `client`.
+Commit subjects use Conventional Commits with one of six scopes, matching the areas above: `cache`, `server`, `events`, `vectors`, `similarity`, `client`. Comments and identifiers are English, and failures propagate as `Expected<T, Error>` rather than exceptions.
 
 Error codes are partitioned by module, and a new module takes an unused band rather than extending someone else's:
 
@@ -357,7 +363,7 @@ Error codes are partitioned by module, and a new module takes an unused band rat
 
 Every new code in the enumeration must have at least one construction site. `docs_contract_test` fails on a code that nothing can produce, apart from a fixed list of codes it carries that may only shrink, so a code added ahead of the code path that raises it breaks the suite.
 
-Comments and identifiers are English. Failures propagate as `Expected<T, Error>` rather than exceptions, so a new function that can fail returns one rather than signalling out of band.
+A new function that can fail returns `Expected<T, Error>` rather than signalling out of band.
 
 ## See also
 

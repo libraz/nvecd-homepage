@@ -11,11 +11,11 @@ Terms as nvecd uses them. Where general machine-learning usage is broader, the d
 
 ### event
 
-One reported interaction: `EVENT <context> <ADD|SET> <item> <score> [timestamp=<epoch_sec>]` or `EVENT <context> DEL <item> [timestamp=<epoch_sec>]`. Each form changes the item's state in the context: `ADD` adds to the score up to 100, `SET` replaces it and `DEL` sets it to 0, taking back the item's contribution. An event for an item `ITEMDEL` deleted is dropped, and an event that leaves the state unchanged is acknowledged without being stored or logged. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A record that a user did something with an item, such as viewing, buying or clicking it. It is sent as `EVENT <context> <ADD|SET> <item> <score> [timestamp=<epoch_sec>]` or `EVENT <context> DEL <item> [timestamp=<epoch_sec>]`. Each form changes the item's state in the context: `ADD` adds to the score up to 100, `SET` replaces it and `DEL` sets it to 0, taking back the item's contribution. An event for an item `ITEMDEL` deleted is dropped, and an event that leaves the state unchanged is acknowledged without being stored or logged. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### context
 
-The grouping key of an `EVENT` command: a session, a user, a basket, or anything else that makes two interactions belong together. Items in the same context co-occur. A context is forgotten with `CTXDEL` and read with `CTXGET`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A group that interactions are collected under, such as a session, a user or a basket. It is the grouping key of an `EVENT` command: anything that makes two interactions belong together can be a context. Items in the same context co-occur. A context is forgotten with `CTXDEL` and read with `CTXGET`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### state
 
@@ -27,45 +27,45 @@ The association between two items that were acted on in the same context. Each c
 
 ### co-occurrence search
 
-`SIM <item> <k> mode=events`. Returns the query item's highest-scoring co-occurrence neighbours, with their raw summed scores, or with popularity-normalized scores under `events_norm=popularity`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A search that finds the items chosen together with a given item most often. It is `SIM <item> <k> mode=events` and returns the query item's highest-scoring co-occurrence neighbours, with their raw summed scores, or with popularity-normalized scores under `events_norm=popularity`. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### decay
 
-The periodic reduction of every co-occurrence score by the factor `events.decay_factor`, applied every `events.decay_interval_sec` seconds by a background scheduler. The reduction is lazy and constant-time, a background sweep removes what falls under the threshold, and the schedule continues across restarts. It is what keeps old behaviour from dominating and what bounds the growth of the scores. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+The gradual fading of old behaviour, so that recent interactions count more than old ones. Every co-occurrence score is reduced periodically by the factor `events.decay_factor`, applied every `events.decay_interval_sec` seconds by a background scheduler. The reduction is lazy and constant-time, a background sweep removes what falls under the threshold, and the schedule continues across restarts. It is what keeps old behaviour from dominating and what bounds the growth of the scores. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### dedup window
 
-`events.dedup_window_sec`. An `ADD` event repeating the same context, item and score inside the window is acknowledged but not applied, so a client retry does not inflate a co-occurrence score. `SET` and `DEL` need no window: a repeat leaves the stored state unchanged. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A short period during which a repeated identical event is ignored, set by `events.dedup_window_sec`. An `ADD` event repeating the same context, item and score inside the window is acknowledged but not applied, so a client retry does not inflate a co-occurrence score. `SET` and `DEL` need no window: a repeat leaves the stored state unchanged. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### negative signal
 
-With `events.negative_signals` enabled, a `DEL` event subtracts from the removed item's co-occurrence scores against the other items in the context, by each of their scores times `events.negative_weight`, in addition to taking the item's own contribution back. A pair driven to zero or below stops appearing in results. Disabled by default, in which case a `DEL` only takes its own contribution back. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A way to make a removal count against an item, not only erase it. With `events.negative_signals` enabled, a `DEL` event subtracts from the removed item's co-occurrence scores against the other items in the context, by each of their scores times `events.negative_weight`, in addition to taking the item's own contribution back. A pair driven to zero or below stops appearing in results. Disabled by default, in which case a `DEL` only takes its own contribution back. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### popularity normalization
 
-`events_norm=popularity` on `SIM` and `REC`. Each co-occurrence edge is divided by `sqrt(max(P_i, 1) × max(P_j, 1))`, where `P` is an item's popularity, so an item that appears in most contexts no longer outranks one that co-occurs with the query item more consistently. The default `events_norm=none` returns raw sums. See [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization).
+A correction that stops very common items from dominating co-occurrence results. It is `events_norm=popularity` on `SIM` and `REC`. Each co-occurrence edge is divided by `sqrt(max(P_i, 1) × max(P_j, 1))`, where `P` is an item's popularity, so an item that appears in most contexts no longer outranks one that co-occurs with the query item more consistently. The default `events_norm=none` returns raw sums. See [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization).
 
 ### support (minimum support)
 
-`events.min_support`. Co-occurrence edges whose absolute score is below it are removed on writes and by the background sweep, which bounds memory in a long-running index whose scores decay. Zero disables it. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A cutoff that drops weak co-occurrence pairs, set by `events.min_support`. Co-occurrence edges whose absolute score is below it are removed on writes and by the background sweep, which bounds memory in a long-running index whose scores decay. Zero disables it. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### temporal co-occurrence
 
-With `events.temporal_cooccurrence` enabled, each pair's contribution is multiplied by a decay factor derived from the gap between the timestamps of the two states against `events.temporal_half_life_sec`, so states far apart in time associate their items less strongly. The factor depends on the pair alone, so a streaming update produces the same index as a batch rebuild. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+Co-occurrence that counts interactions close in time more than interactions far apart. With `events.temporal_cooccurrence` enabled, each pair's contribution is multiplied by a decay factor derived from the gap between the timestamps of the two states against `events.temporal_half_life_sec`, so states far apart in time associate their items less strongly. The factor depends on the pair alone, so a streaming update produces the same index as a batch rebuild. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ## Vectors and indexes
 
 ### vector search
 
-`SIM <item> <k> mode=vectors`, or `SIMV <k> <floats>` for a query vector that need not belong to a stored item. Ranks by the configured distance metric and ignores events entirely. See [Vector search](/docs/vector-search).
+A search that finds the items whose vectors are closest to the query. It is `SIM <item> <k> mode=vectors`, or `SIMV <k> <floats>` for a query vector that need not belong to a stored item. It ranks by the configured distance metric and ignores events entirely. See [Vector search](/docs/vector-search).
 
 ### dimension
 
-The component count of every vector in the store. It is fixed by the first vector stored and every later vector must match it; `vectors.index_presize_dimension` sizes the ANN index before that first write. See [Vector search](/docs/vector-search).
+The number of components in a vector; every vector in the store has the same number. It is fixed by the first vector stored and every later vector must match it; `vectors.index_presize_dimension` sizes the ANN index before that first write. See [Vector search](/docs/vector-search).
 
 ### distance metric
 
-`vectors.distance_metric`, one of `cosine`, `dot` and `l2`. It applies to every vector comparison the server makes. See [Vector search](/docs/vector-search).
+The rule that measures how close two vectors are. It is set by `vectors.distance_metric`, one of `cosine`, `dot` and `l2`, and applies to every vector comparison the server makes. See [Vector search](/docs/vector-search).
 
 ### cosine
 
@@ -85,15 +85,15 @@ Scaling a vector to unit length. The server stores vectors exactly as sent and d
 
 ### flat index
 
-The default `similarity.index_type`. No index structure exists; a query scans the stored vectors directly, which is exact unless sampling engages. See [Vector search](/docs/vector-search).
+Search with no index structure, the default `similarity.index_type`. A query scans the stored vectors directly, which is exact unless sampling engages. See [Vector search](/docs/vector-search).
 
 ### sampling
 
-Opt-in approximate scanning controlled by `similarity.sample_size`, which is 0 (off) by default: with a positive value, once the live vectors exceed twice that value, an unfiltered flat scan scores a random sample rather than every vector; a flat scan with `filter=` covers every row. At 0 the flat path is exact; a ready `hnsw` or `ivf` index stays approximate. See [Vector search](/docs/vector-search).
+An opt-in shortcut that scores a random sample of vectors instead of all of them. It is controlled by `similarity.sample_size`, which is 0 (off) by default: with a positive value, once the live vectors exceed twice that value, an unfiltered flat scan scores a random sample rather than every vector; a flat scan with `filter=` covers every row. At 0 the flat path is exact; a ready `hnsw` or `ivf` index stays approximate. See [Vector search](/docs/vector-search).
 
 ### ANN index
 
-The approximate-nearest-neighbour structure a vector search runs against, owned by the similarity engine and selected by `similarity.index_type`: `hnsw` or `ivf`. The default `flat` builds none and scans the stored vectors. See [Vector search](/docs/vector-search).
+A data structure that finds close vectors quickly by giving up exactness (approximate nearest neighbour). A vector search runs against it; it is owned by the similarity engine and selected by `similarity.index_type`: `hnsw` or `ivf`. The default `flat` builds none and scans the stored vectors. See [Vector search](/docs/vector-search).
 
 ### HNSW
 
@@ -119,15 +119,15 @@ The number of results a search is asked for, the second argument of `SIM` and th
 
 ### min score
 
-The `min_score=` option. Results scoring below it are dropped after scoring; when it is omitted nothing is dropped, negative scores included. The scale it refers to differs per mode: a similarity in `mode=vectors`, a normalized blend in `mode=fusion`, a raw co-occurrence sum in `mode=events`, or a popularity-normalized value with `events_norm=popularity`. See [TCP protocol](/docs/protocol).
+A floor on result scores, set with the `min_score=` option. Results scoring below it are dropped after scoring; when it is omitted nothing is dropped, negative scores included. The scale it refers to differs per mode: a similarity in `mode=vectors`, a normalized blend in `mode=fusion`, a raw co-occurrence sum in `mode=events`, or a popularity-normalized value with `events_norm=popularity`. See [TCP protocol](/docs/protocol).
 
 ### metadata filter
 
-The `filter=` option on `SIM`, `SIMV`, `REC` and `TOP`. Conditions are `key<op>value` with `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` or `nin(a|b|c)`; several conditions separated by commas must all match. Values are typed as bool, integer, float or string by their form. See [TCP protocol](/docs/protocol).
+A condition on item metadata that limits which items a command returns. It is the `filter=` option on `SIM`, `SIMV`, `REC` and `TOP`. Conditions are `key<op>value` with `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` or `nin(a|b|c)`; several conditions separated by commas must all match. Values are typed as bool, integer, float or string by their form. See [TCP protocol](/docs/protocol).
 
 ### fusion search
 
-`SIM <item> <k> mode=fusion`, the default mode. Both searches run, their candidate sets are unioned, each source's scores are normalized separately, and the two are combined with the blend weight. See [Fusion](/docs/fusion).
+A search that blends the vector signal and the event signal into one ranking. It is `SIM <item> <k> mode=fusion`, the default mode. Both searches run, their candidate sets are unioned, each source's scores are normalized separately, and the two are combined with the blend weight. See [Fusion](/docs/fusion).
 
 ### blend weight
 
@@ -135,19 +135,19 @@ The pair of weights a fusion search applies to the two normalized score lists: `
 
 ### normalization (scores)
 
-The min–max rescaling a fusion search applies to each source's candidate list before blending under `fusion_method=linear`, the default, which puts an unbounded co-occurrence sum and a bounded similarity on the same range. It is relative to the candidates at hand: the weakest candidate of a source contributes zero from that source. A single candidate, or a list whose scores are all within 1e-4 of each other, is clamped into [0, 1] instead. See [Fusion](/docs/fusion).
+Rescaling each signal's scores to a common range so they can be added. This is the min–max rescaling a fusion search applies to each source's candidate list before blending under `fusion_method=linear`, the default, which puts an unbounded co-occurrence sum and a bounded similarity on the same range. It is relative to the candidates at hand: the weakest candidate of a source contributes zero from that source. A single candidate, or a list whose scores are all within 1e-4 of each other, is clamped into [0, 1] instead. See [Fusion](/docs/fusion).
 
 ### adaptive fusion
 
-A fusion search whose blend weight is derived from positive co-occurrence neighbour counts instead of the configured constants: the query item's for `SIM`, the seed-weighted sum over the context's seeds for `REC`. The vector weight runs from `adaptive_max_vector_weight` for an item with no neighbours down to `adaptive_min_vector_weight` at `adaptive_maturity_threshold` neighbours. Enabled per query with `adaptive=on` or globally with `similarity.adaptive_fusion`. See [Fusion](/docs/fusion).
+A fusion search that chooses its own blend weight per query, according to how much event data the item has. The weight is derived from positive co-occurrence neighbour counts instead of the configured constants: the query item's for `SIM`, the seed-weighted sum over the context's seeds for `REC`. The vector weight runs from `adaptive_max_vector_weight` for an item with no neighbours down to `adaptive_min_vector_weight` at `adaptive_maturity_threshold` neighbours. Enabled per query with `adaptive=on` or globally with `similarity.adaptive_fusion`. See [Fusion](/docs/fusion).
 
 ### RRF (reciprocal rank fusion)
 
-`fusion_method=rrf` on `SIM` and `REC`. A fusion search that replaces each candidate's min–max value with `61 / (60 + r)`, where `r` is its competition rank in its own list, so only order and not score magnitude enters the blend. The top of each list maps to 1. See [Fusion](/docs/fusion#rank-based-fusion).
+A way to blend the two rankings using only each candidate's rank, not its score. It is `fusion_method=rrf` on `SIM` and `REC`: a fusion search that replaces each candidate's min–max value with `61 / (60 + r)`, where `r` is its competition rank in its own list, so only order and not score magnitude enters the blend. The top of each list maps to 1. See [Fusion](/docs/fusion#rank-based-fusion).
 
 ### exploration slot
 
-`explore=<ratio>:<max_popularity>` on `REC`. Up to `top_k × ratio` (rounded half up) of the answer's rows are given to items that have a vector and an effective popularity at or below `max_popularity`, chosen by similarity to the context and returned in a separate block. The main result keeps the leading rows of the answer without the option. Popularity counts engagement, not impressions. See [Real-time feed](/docs/use-cases/real-time-feed#exploration-slots).
+A share of a `REC` answer reserved for little-engaged items, so that new items get shown. It is `explore=<ratio>:<max_popularity>` on `REC`. Up to `top_k × ratio` (rounded half up) of the answer's rows are given to items that have a vector and an effective popularity at or below `max_popularity`, chosen by similarity to the context and returned in a separate block. The main result keeps the leading rows of the answer without the option. Popularity counts engagement, not impressions. See [Real-time feed](/docs/use-cases/real-time-feed#exploration-slots).
 
 ### query cache
 
