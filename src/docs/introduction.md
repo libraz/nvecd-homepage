@@ -5,7 +5,9 @@ description: Learn how nvecd keeps co-occurrence from events and vector similari
 
 # Introduction
 
-nvecd is an in-memory search engine. It keeps two independent signals about the same items and answers a query from either one, or from both blended into a single ranking. This page describes the model the engine is built on and the shape of problem it fits. Read it before deciding whether nvecd suits a workload, or before the guides that assume the model.
+nvecd is a server for "related items": products bought together, similar products, a "for you" feed, articles close in meaning to the one being read. The application sends it what users do and, if it has them, embeddings of the items. It then asks nvecd for the items that go with one item, or for one user. [Use cases](/docs/use-cases/) shows each of these with the commands it takes.
+
+Inside, nvecd is an in-memory search engine. It keeps two independent signals about the same items and answers a query from either one, or from both blended into a single ranking. This page describes the model the engine is built on and the shape of problem it fits. Read it before deciding whether nvecd suits a workload, or before the guides that assume the model.
 
 <DocDiagram name="overview" alt="An application writes events and vectors to nvecd and then asks for the neighbours of one item. The event signal feeds a co-occurrence index, the vector signal feeds a vector store and an ANN index, and the similarity engine merges both into one ranking in events, vectors or fusion mode." />
 
