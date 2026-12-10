@@ -278,9 +278,9 @@ The weighting rules, the normalisation and the single-source fallback are descri
 
 ## See also
 
-- [Fusion](/docs/fusion): the weighting rules, the normalisation and the single-source fallback.
-- [Replication](/docs/replication): spreading recommendation reads across replicas.
-- [Protocol](/docs/protocol): the full option list for `EVENT`, `VECSET`, `METASET` and `SIM`.
-- [Configuration](/docs/configuration): every key used above, with its default and range.
-- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
-- [Benchmarks](/benchmarks): what has been measured, and on what hardware.
+- [Fusion](/docs/fusion) - the weighting rules, the normalisation and the single-source fallback
+- [Replication](/docs/replication) - spreading recommendation reads across replicas
+- [Protocol](/docs/protocol) - the full option list for `EVENT`, `VECSET`, `METASET` and `SIM`
+- [Configuration](/docs/configuration) - every key used above, with its default and range
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
+- [Benchmarks](/benchmarks) - what has been measured, and on what hardware
