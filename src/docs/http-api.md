@@ -106,7 +106,7 @@ The replication routes, their request bodies and their reply objects are describ
 
 :::
 
-Each route declares the TCP command it is the HTTP form of. That single declaration decides both its privilege and which per-command counter the request lands in, so the two surfaces cannot drift apart on either.
+Each route declares the TCP command it is the HTTP form of. That single declaration decides both its privilege and which per-command counter the request lands in, so HTTP and TCP always agree on a route's privilege and on the counter it increments.
 
 How a refused or unrouted request is counted:
 
@@ -127,7 +127,7 @@ Whether a route needs credentials depends on `security.requirepass` and on the r
 | read | open | open |
 | none (probes, `/metrics`) | open | open |
 
-`GET /ctxget` is a read route and is served without credentials. So is `POST /rec`, whose `explain` names the seed items drawn from the same states.
+`GET /ctxget` is a read route and is served without credentials. So is `POST /rec`; with `explain`, its reply names seed items taken from the same context states, so an open read route exposes them too.
 
 These routes are gated:
 
@@ -263,7 +263,7 @@ A successful request is answered `200`. A refused request gets an error status a
 | `204` | CORS preflight (`OPTIONS`) |
 | `400` | body shape: malformed JSON, a body that is not a JSON object, an unknown field, missing or mistyped field |
 | `400` | query string: an unknown, repeated or missing query parameter, a malformed query string |
-| `400` | values: `top_k` outside 1–`similarity.max_top_k` (however large), `min_score` or a vector component beyond the float range, dimension mismatch, invalid filter, invalid event score, an item or context ID that is empty or carries whitespace or a control character, snapshot path traversal, an `events` batch longer than 1000 items, an `exclude`, `diversify`, `max_seeds`, `explain`, `events_norm`, `fusion_method` or `explore` value the matching TCP option rejects |
+| `400` | a value the handler rejects; the cases are listed below the table |
 | `400` | a message the HTTP layer cannot read: a malformed request line or header, an invalid `Content-Length`, a `Transfer-Encoding` alongside a non-zero `Content-Length` or whose last coding is not `chunked`, a missing, repeated or invalid `Host`, an unparsable `Accept`, a body that ends early or whose chunked framing does not parse. Answered `{"code":"SYNTAX","error":"Bad Request"}` |
 | `401` | credentials missing (`NOAUTH`) or wrong (`WRONGPASS`) on a gated route, with `WWW-Authenticate: Bearer realm="nvecd"` |
 | `403` | source address outside `network.allow_cidrs` and `network.monitoring_allow_cidrs` (answered on connect), source address only in `network.monitoring_allow_cidrs` on a route other than `GET /health`, `/health/live`, `/health/ready`, `/health/detail`, `/health/primary` and `/metrics`, or a permission-denied error from a handler |
@@ -283,6 +283,12 @@ A successful request is answered `200`. A refused request gets an error status a
 | `504` | `/replication/handover` timed out or ended unresolved |
 | `507` | a write that grows the data while the node is at `memory.limit_mb` (`NOMEMORY`) |
 
+Values answered `400`:
+
+- Search arguments: `top_k` outside 1–`similarity.max_top_k` (however large); `min_score` or a vector component beyond the float range; a dimension mismatch; an invalid filter.
+- IDs and paths: an item or context ID that is empty or carries whitespace or a control character; snapshot path traversal.
+- Batch and option values: an `events` batch longer than 1000 items; an invalid event score; an `exclude`, `diversify`, `max_seeds`, `explain`, `events_norm`, `fusion_method` or `explore` value the matching TCP option rejects.
+
 Several refusals are answered before the route's handler runs. Their known order:
 
 1. The address check: on connect for an address in neither allow-list, per route for an address only in `network.monitoring_allow_cidrs`.
@@ -294,7 +300,7 @@ Several refusals are answered before the route's handler runs. Their known order
 
 A `404` or `405` comes from the route lookup, which runs after steps 1 to 3 and before authentication, so a `405` skips authentication. Neither counts as a command.
 
-Handler errors are mapped from the typed error code rather than sniffed from a message, so the same failure produces the same status on every route. Domain errors map as follows:
+Handler errors map to a status by their error code, so the same failure gets the same status on every route. Domain errors map as follows:
 
 | Domain error | Status |
 |---|---|
@@ -1004,11 +1010,19 @@ Returns server status and counters as JSON, one object per section.
 | `server` | `version` and `uptime_seconds` |
 | `stats` | the counters of the `# Stats` section |
 | `commandstats` | the same per-group calls and failures as the `# Commandstats` section of TCP `INFO` |
-| `memory` | `memory.used_memory_bytes` is the memory held by the three stores, the sum of `events_bytes`, `vectors_bytes` and `cooccurrence_bytes`. `vector_matrix_bytes` is the vector matrix alone. `memory.ann_index_bytes`, `ann_stash_bytes`, `memory_limit_bytes` and `memory_limited` are the TCP `INFO` rows of the same names. The `process_rss*` rows appear only when process memory information is readable, and the `*_system_memory*` rows and `system_memory_usage_ratio` only when system memory information is |
+| `memory` | the memory figures; the keys are explained in the list below the table |
 | `cache` | always has its rows; with no cache attached they are all zero and `cache_enabled` is `false` |
 | `data` | the store figures: `total_events` counts the events that changed a state, `tracked_ids` the items known to the co-occurrence index, and `deleted_items` and `deleted_item_events_dropped` carry the TCP `INFO` rows of the same names |
 | `maintenance` | `decay_last_duration_ms` is the time the newest decay held the co-occurrence index exclusively, `cooccurrence_pairs` counts directed edges, and `snapshot_last_size_bytes` and `snapshot_last_duration_ms` describe the newest successful snapshot (0 before the first) |
 | `replication` | the body of `GET /replication/status` without its `status` member: the keys of the `# Replication` section, with the per-replica lines as the `replicas` array; see [Replication](/docs/replication#monitoring) |
+
+The `memory` keys:
+
+- `memory.used_memory_bytes`: the memory held by the three stores, the sum of `events_bytes`, `vectors_bytes` and `cooccurrence_bytes`.
+- `vector_matrix_bytes`: the vector matrix alone.
+- `memory.ann_index_bytes`, `ann_stash_bytes`, `memory_limit_bytes` and `memory_limited`: the TCP `INFO` rows of the same names.
+- `process_rss*`: present only when process memory information is readable.
+- `*_system_memory*` and `system_memory_usage_ratio`: present only when system memory information is readable.
 
 ### `GET /config`
 
@@ -1242,7 +1256,7 @@ Like every route, the probes draw on the connection budget, so a connection limi
 
 <DocDiagram name="health-endpoints" alt="Which client probes which health route, and when /health/live, /health/ready and /health/primary answer 200 or 503" />
 
-`GET /health` — a plain liveness answer. A source address outside `network.allow_cidrs` and outside `network.monitoring_allow_cidrs` is answered `403` when it connects, before any request is read. It therefore reaches none of the probes or `/metrics`:
+`GET /health` — a plain liveness answer. A source address on neither allow list is answered `403` when it connects (see [Enabling the server](#enabling-the-server)):
 
 ```json
 {"status":"ok","timestamp":1788427653}
@@ -1315,7 +1329,7 @@ Point a virtual IP or a load balancer for writes at this probe; see [Replication
 
 `GET /metrics` serves the counters and gauges for a Prometheus scrape, in the text exposition format with content type `text/plain; version=0.0.4; charset=utf-8`.
 
-A request is admitted when its source address is in `network.allow_cidrs`. For `GET /health`, `/health/live`, `/health/ready`, `/health/detail`, `/health/primary` and `/metrics`, an address in `network.monitoring_allow_cidrs` is admitted as well. A monitoring host can therefore scrape without being allowed to search or read. An address in neither list is answered `403` when it connects, before any request is read.
+A request is admitted when its source address is in `network.allow_cidrs`. An address in `network.monitoring_allow_cidrs` is also admitted to the six monitoring routes (the five probes and `/metrics`), so a monitoring host can scrape without being allowed to search or read.
 
 `network.monitoring_allow_cidrs` in detail:
 
@@ -1735,7 +1749,7 @@ curl -X POST http://127.0.0.1:8080/event \
 curl -X POST http://127.0.0.1:8080/sim \
   -H 'Content-Type: application/json' \
   -d '{"id":"item1","top_k":5,"mode":"vectors","filter":"price>10"}'
-# {"count":1,"mode":"vectors","results":[{"id":"item2","score":0.9940}],"status":"ok"}
+# {"count":1,"mode":"vectors","results":[{"id":"item2","score":0.994}],"status":"ok"}
 ```
 
 Search by a query vector and drop weak matches:
@@ -1744,7 +1758,7 @@ Search by a query vector and drop weak matches:
 curl -X POST http://127.0.0.1:8080/simv \
   -H 'Content-Type: application/json' \
   -d '{"vector":[0.1,0.2,0.3,0.4],"top_k":5,"min_score":0.99}'
-# {"count":2,"dimension":4,"results":[{"id":"item1","score":1.0},{"id":"item2","score":0.994}],"status":"ok"}
+# {"count":2,"dimension":4,"mode":"vectors","results":[{"id":"item1","score":1.0},{"id":"item2","score":0.994}],"status":"ok"}
 ```
 
 Take a snapshot and wait for the background writer to finish:

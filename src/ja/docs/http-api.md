@@ -43,18 +43,18 @@ network:
 
 接続は、受け付けた時点から閉じるまで、リクエストの合間に待機している間も含めて、2 つの接続数の上限の枠を使います。HTTP の接続は TCP と Unix ソケットの接続と同じ枠を使い、同じアドレスの TCP と HTTP の接続はアドレスごとの数を共有します。
 
-`/health/*` と `/metrics` もこの枠を使います。どちらかのポートで接続を開いたままにする呼び手がいると、これらも `503` を返すことがあります。`performance.max_connections` は、監視の接続の分も見込んで決めます。
+`/health/*` と `/metrics` もこの枠を使います。どちらかのポートで接続を開いたままにするクライアントがいると、これらも `503` を返すことがあります。`performance.max_connections` は、監視の接続の分も見込んで決めます。
 
-1 本の接続で送れるリクエストの数に上限はありません。待機中の keep-alive 接続はワーカースレッドを使わず、`performance.connection_timeout_sec` が過ぎると閉じられます。読み取りを送り続ける接続を、サーバーが閉じることはありません。L4 のロードバランサーの背後や役割の交代のあとで読み取りを別のノードに移す呼び手は、自分で接続を張り直します。
+1 本の接続で送れるリクエストの数に上限はありません。待機中の keep-alive 接続はワーカースレッドを使わず、`performance.connection_timeout_sec` が過ぎると閉じられます。読み取りを送り続ける接続を、サーバーが閉じることはありません。L4 のロードバランサーの背後や役割の変更のあとで読み取りを別のノードに移すクライアントは、自分で接続を張り直します。
 
 リクエストボディはすべて JSON です。ボディを持つ `POST` は `Content-Type: application/json` を宣言する必要があります（[Content-Type](#content-type)を参照）。`/metrics` を除くすべての JSON 応答は `application/json` として返します。
 
 ::: warning タイムアウトと再送
 
-クライアント側でタイムアウトしたリクエストは、適用されていることがあります。サーバーはリクエストを読み終えた時点で処理し、クライアントが待つのをやめた場合や、応答が届く前に接続が切れた場合でも、書き込みを取り消しません。したがってタイムアウトは、結果が不明であることを意味します。
+クライアント側でタイムアウトしたリクエストは、適用されていることがあります。サーバーはリクエストを読み終えた時点で処理し、クライアントが待つのをやめた場合や、応答が届く前に接続が切れた場合でも、書き込みを取り消しません。タイムアウトしたら、結果は不明として扱ってください。
 
 - `SET` や `DEL` の `POST /event` は、同じ `timestamp` を付ければ送り直せます。
-- `ADD` を送り直すと、最初の 1 件が `events.dedup_window_sec` の時間窓の中にある場合を除き、二重に数えられます。判断する前に `GET /ctxget` でコンテキストを読んでください。
+- `ADD` を送り直すと、最初の 1 件が `events.dedup_window_sec` の重複除去ウィンドウの中にある場合を除き、二重に数えられます。判断する前に `GET /ctxget` でコンテキストを読んでください。
 
 TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/docs/protocol) を参照してください。
 
@@ -98,7 +98,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 | `GET` | `/health/primary` | — | なし |
 | `GET` | `/metrics` | — | なし |
 
-この表にないパスは `404` を返します。表にあるパスに別のメソッドで到達した場合は `405` を返します（[メソッド](#%E3%83%A1%E3%82%BD%E3%83%83%E3%83%88%E3%82%99)を参照）。`DEBUG ON` と `DEBUG OFF` は 1 本の接続の性質なので、TCP だけにあります。
+この表にないパスは `404` を返します。表にあるパスに別のメソッドで到達した場合は `405` を返します（[メソッド](#%E3%83%A1%E3%82%BD%E3%83%83%E3%83%88%E3%82%99)を参照）。`DEBUG ON` と `DEBUG OFF` は接続ごとの設定なので、TCP にしかありません。
 
 ::: info レプリケーションのルート
 
@@ -106,7 +106,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 
 :::
 
-各ルートは、自分がどの TCP コマンドの HTTP 形であるかを宣言します。この 1 つの宣言が、権限と、リクエストを計上するコマンドごとのカウンタの両方を決めます。そのため、2 つの面が権限でもカウンタでも食い違うことはありません。
+各ルートは対応する TCP コマンドを 1 つ宣言し、権限とコマンドごとのカウンタはこの宣言で決まります。そのため、HTTP と TCP で権限やカウンタが食い違うことはありません。
 
 拒否されたリクエストと、ルートのないリクエストは次のように計上します。
 
@@ -127,7 +127,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 | 読み取り | 開放 | 開放 |
 | なし（プローブ、`/metrics`） | 開放 | 開放 |
 
-`GET /ctxget` は読み取りルートなので、資格情報なしで利用できます。`POST /rec` も同じで、その `explain` は、同じ状態から選ばれたシードのアイテムを示します。
+`GET /ctxget` は読み取りルートなので、資格情報なしで利用できます。`POST /rec` も同じです。`explain` を付けると、同じコンテキストの状態から選んだシードのアイテムが応答に出ます。そのため、認証なしの読み取りルートでもシードのアイテムが見えます。
 
 資格情報が必要なルートは次のとおりです。
 
@@ -136,7 +136,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 - スナップショット: `POST /dump/save`、`POST /dump/load`、`GET /dump/verify`、`GET /dump/info`、`GET /dump/status`
 - レプリケーション: `POST /replication/follow`、`POST /replication/promote`、`POST /replication/handover`
 
-資格情報の形は 2 つ受け付けます。
+資格情報は 2 つの形式で受け付けます。
 
 ```bash
 curl -X POST http://127.0.0.1:8080/vecset \
@@ -168,7 +168,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 {"code":"WRONGPASS","error":"Invalid password"}
 ```
 
-どちらもステータスは `401` で、ヘッダ `WWW-Authenticate: Bearer realm="nvecd"` が付きます。この検査は、ハンドラが状態を読む前、応答本文を組み立てる前に走ります。
+どちらもステータスは `401` で、ヘッダ `WWW-Authenticate: Bearer realm="nvecd"` が付きます。この検査は、ハンドラが状態を読む前、応答本文を組み立てる前に行われます。
 
 この拒否は、そのトークンを `code` に入れた `request_rejected_auth` としてログに出します。拒否をログに出す頻度は [性能](/ja/docs/performance#info) を参照してください。
 
@@ -202,7 +202,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 表にないパスは、メソッドにかかわらず `{"code":"NOTFOUND","error":"Not Found"}` で `404` です。
 
-アドレスの検査はメソッドの検査より先に走ります。どちらの許可リストにも入っていないアドレスは、接続の時点で `403` になります。`network.monitoring_allow_cidrs` にだけ入っているアドレスは、許可されていないルートに誤ったメソッドで到達した場合も、`405` ではなく `403` になります。`405` は認証の検査なしで返され、コマンドとしては計上されません。
+アドレスの検査はメソッドの検査より先に行われます。どちらの許可リストにも入っていないアドレスは、接続の時点で `403` になります。`network.monitoring_allow_cidrs` にだけ入っているアドレスは、許可されていないルートに誤ったメソッドで到達した場合も、`405` ではなく `403` になります。`405` は認証の検査なしで返され、コマンドとしては計上されません。
 
 ### Content-Type
 
@@ -212,7 +212,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 {"code":"SYNTAX","error":"Content-Type must be application/json"}
 ```
 
-検査は認証のあと、ハンドラの前に走り、`415` は失敗したコマンド 1 件として計上されます。
+検査は認証のあと、ハンドラの前に行われ、`415` は失敗したコマンド 1 件として計上されます。
 
 | リクエスト | 結果 |
 |---|---|
@@ -233,7 +233,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 | `/ctxget` | `ctx` |
 | `/dump/info`、`/dump/verify` | `filepath` |
 | `/info`、`/config`、`/cache/stats`、`/dump/status`、`/replication/status` | なし。どのキーも拒否する |
-| `POST` のコマンドルート | なし。クエリ文字列があると `400` と `Unknown field: <key>` で拒否し、名指しするのはリクエスト内で最初のキー。この検査は `415` の検査のあとに走る |
+| `POST` のコマンドルート | なし。クエリ文字列があると `400` と `Unknown field: <key>` で拒否し、名指しするのはリクエスト内で最初のキー。この検査は `415` の検査のあとに行われる |
 | 監視ルート（`/health`、`/health/live`、`/health/ready`、`/health/detail`、`/health/primary`、`/metrics`） | クエリ文字列を無視する |
 
 キーと値はパーセントデコードされます。`+` は `+` のままで、空白にはなりません。キーはリクエストの順に検査し、次のエラーはどれも `SYNTAX` クラスです。
@@ -261,9 +261,9 @@ curl -X POST http://127.0.0.1:8080/vecset \
 |---|---|
 | `200` | 成功 |
 | `204` | CORS プリフライト（`OPTIONS`） |
-| `400` | ボディの形: JSON の不正、JSON オブジェクトでないボディ、未知のフィールド、フィールドの欠落や型違い |
+| `400` | ボディの構造: JSON の不正、JSON オブジェクトでないボディ、未知のフィールド、フィールドの欠落や型違い |
 | `400` | クエリ文字列: 未知・重複・欠落したクエリパラメータ、クエリ文字列の不正 |
-| `400` | 値: 1〜`similarity.max_top_k` の外にある `top_k`（値の大きさを問わない）、浮動小数点の範囲を超える `min_score` やベクトル成分、次元不一致、フィルタの不正、イベントスコアの不正、空または空白や制御文字を含むアイテム ID やコンテキスト ID、スナップショットパスのトラバーサル、1000 要素を超える `events` のバッチ、対応する TCP オプションが拒否する `exclude`・`diversify`・`max_seeds`・`explain`・`events_norm`・`fusion_method`・`explore` の値 |
+| `400` | ハンドラが拒否する値。該当するケースは表の下の一覧にある |
 | `400` | HTTP 層が読めないメッセージ: 不正なリクエスト行やヘッダ、不正な `Content-Length`、0 でない `Content-Length` と同時の、または最後のコーディングが `chunked` でない `Transfer-Encoding`、欠落・重複・不正な `Host`、解釈できない `Accept`、途中で終わるボディや chunked の区切りを解釈できないボディ。本文は `{"code":"SYNTAX","error":"Bad Request"}` |
 | `401` | 対象ルートで資格情報がない（`NOAUTH`）、または誤っている（`WRONGPASS`）。`WWW-Authenticate: Bearer realm="nvecd"` が付く |
 | `403` | 送信元アドレスが `network.allow_cidrs` と `network.monitoring_allow_cidrs` のどちらにも入っていない場合（接続の時点で返す）、`network.monitoring_allow_cidrs` にだけ入っているアドレスから `GET /health`、`/health/live`、`/health/ready`、`/health/detail`、`/health/primary`、`/metrics` 以外のルートへのリクエスト、またはハンドラからの権限エラー |
@@ -283,7 +283,13 @@ curl -X POST http://127.0.0.1:8080/vecset \
 | `504` | `/replication/handover` がタイムアウトしたか、unresolved で終わった |
 | `507` | ノードが `memory.limit_mb` に達している間の、データを増やす書き込み（`NOMEMORY`） |
 
-いくつかの拒否は、ルートのハンドラが走る前に返されます。その順序は次のとおりです。
+`400` になる値は次のとおりです。
+
+- 検索の引数: 1〜`similarity.max_top_k` の外にある `top_k`（値の大きさを問わない）、浮動小数点の範囲を超える `min_score` やベクトル成分、次元不一致、フィルタの不正。
+- ID とパス: 空、または空白や制御文字を含むアイテム ID やコンテキスト ID、スナップショットパスのトラバーサル。
+- バッチとオプションの値: 1000 要素を超える `events` のバッチ、イベントスコアの不正、対応する TCP オプションが拒否する `exclude`・`diversify`・`max_seeds`・`explain`・`events_norm`・`fusion_method`・`explore` の値。
+
+いくつかの拒否は、ルートのハンドラが実行される前に返されます。その順序は次のとおりです。
 
 1. アドレスの検査。どちらの許可リストにも入っていないアドレスは接続の時点で、`network.monitoring_allow_cidrs` にだけ入っているアドレスはルートごとに検査します。
 2. レート制限。
@@ -294,7 +300,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 `404` と `405` はルートの照合で返します。照合は手順 1〜3 のあと、認証の前に行うので、`405` は認証を経ません。どちらもコマンドとしては計上しません。
 
-ハンドラのエラーは、メッセージ文字列を見るのではなく、型付きのエラーコードから対応付けます。そのため、同じ失敗はどのルートでも同じステータスになります。ドメインのエラーは次のように対応します。
+ハンドラのエラーはエラーコードでステータスに対応するので、同じ失敗はどのルートでも同じステータスになります。ドメインのエラーは次のように対応します。
 
 | ドメインのエラー | ステータス |
 |---|---|
@@ -307,7 +313,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 | WAL の書き込み、ローテーション、未オープンのエラー。シャットダウン中に拒否されたスナップショット操作 | `503` |
 | それ以外 | `500` |
 
-ルートが受け取らないボディのフィールドは、無視されず `400` で拒否されます。検索ルートを含むすべてのルートで同じです。形は正しく値が不正なフィールドは `ARG` クラスで、形のエラーは `SYNTAX` クラスです。
+ルートが受け取らないボディのフィールドは、無視されず `400` で拒否されます。検索ルートを含むすべてのルートで同じです。構造は正しく値が不正なフィールドは `ARG` クラスで、構造のエラーは `SYNTAX` クラスです。
 
 | 条件 | `error` |
 |---|---|
@@ -350,12 +356,12 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 ### エラーコード
 
-トークンの集合は閉じています。TCP では同じトークンが `ERROR <TOKEN> <text>` の行の先頭に付きます（[エラー応答](/ja/docs/protocol#エラー応答)を参照）。
+`code` に入るのは次の表のトークンだけです。TCP では同じトークンが `ERROR <TOKEN> <text>` の行の先頭に付きます（[エラー応答](/ja/docs/protocol#エラー応答)を参照）。
 
 | `code` | ステータス | 意味 |
 |---|---|---|
 | `ARG` | `400` | 値が不正 |
-| `SYNTAX` | `400` | リクエストの形が不正。未知のコマンド・オプション・フィールド、引数の数の誤りや必須部分の欠落、重複、効果のないオプション、空のリスト要素、引用符の誤りなど。HTTP では、サーバーが受け付けないメソッド（`405`）、メディアタイプまたはコンテンツコーディング（`415`）、バイト範囲（`416`）、転送コーディング（`501`）も `SYNTAX` で、括弧内のステータスを返す |
+| `SYNTAX` | `400` | リクエストの構造が不正。未知のコマンド・オプション・フィールド、引数の数の誤りや必須部分の欠落、重複、効果のないオプション、空のリスト要素、引用符の誤りなど。HTTP では、サーバーが受け付けないメソッド（`405`）、メディアタイプまたはコンテンツコーディング（`415`）、バイト範囲（`416`）、転送コーディング（`501`）も `SYNTAX` で、括弧内のステータスを返す |
 | `NOTFOUND` | `404` | 指定したものが存在しない |
 | `GONE` | `410` | 恒久的に削除された ID への書き込み |
 | `NOAUTH` | `401` | 認証が必要 |
@@ -378,7 +384,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 ### サーバーの状態ごとの拒否
 
-各状態は 1 つの `code` と 1 つの `error` テキストで拒否され、その内容は TCP の行（[サーバーの状態ごとの拒否](/ja/docs/protocol#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6)）と同じです。ステータスと `Retry-After` ヘッダは `code` から決まります。拒否はどれもエラーのステータスです。サーバーは拒否のあとに接続を閉じるので、どれにも `Connection: close` が付きます。
+状態ごとに `code` と `error` の文言が 1 つずつ決まっていて、TCP の行（[サーバーの状態ごとの拒否](/ja/docs/protocol#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6)）と同じです。ステータスと `Retry-After` ヘッダは `code` から決まります。拒否はどれもエラーのステータスです。サーバーは拒否のあとに接続を閉じるので、どれにも `Connection: close` が付きます。
 
 | 状態 | ステータス | `code` | `error` | ヘッダ |
 |---|---|---|---|---|
@@ -446,7 +452,7 @@ Connection: close
 
 ### `POST /event`
 
-コンテキスト内のアイテムに対するイベントを 1 件記録します。種別は `ADD`、`SET`、`DEL` のいずれかです。`EVENT` の HTTP の形です。
+コンテキスト内のアイテムに対するイベントを 1 件記録します。種別は `ADD`、`SET`、`DEL` のいずれかです。`EVENT` に対応するルートです。
 
 ```json
 {"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100, "timestamp": 1730000000}
@@ -464,7 +470,7 @@ Connection: close
 {"status":"ok"}
 ```
 
-浮動小数点数の `score` は切り詰められずに拒否されます。整数という契約は TCP と同じです。
+浮動小数点数の `score` は切り詰められずに拒否されます。整数しか受け付けない点は TCP と同じです。
 
 ### `POST /events`
 
@@ -484,7 +490,7 @@ Connection: close
 
 リクエストは 2 段階で処理します。
 
-**1. 外側の形。** 要素を 1 件も適用しないうちに検査します。ここで失敗すると、イベントは 1 件も適用されません。
+**1. 外側の構造。** 要素を 1 件も適用しないうちに検査します。ここで失敗すると、イベントは 1 件も適用されません。
 
 | 条件 | 応答 |
 |---|---|
@@ -493,7 +499,7 @@ Connection: close
 | `events` がない | `400` `Missing field: events` |
 | `events` が配列でない | `400` `Field 'events' must be an array` |
 | `events` が 1000 要素を超える | `400` `events accepts at most 1000 items, got <n>` |
-| サーバーが読み込み中、lock モードの保存中、または永続化の失敗で固定された状態 | ボディを読む前に `503` |
+| サーバーが読み込み中、lock モードの保存中、または永続化に失敗して書き込みを拒否し続けている状態 | ボディを読む前に `503` |
 | `events` が空の配列 | `200`。`accepted` と `rejected` は 0、`results` は空 |
 
 空の配列は有効なバッチです。送り手が「送るものがなければ送らない」という分岐を持つ必要はありません。
@@ -503,16 +509,16 @@ Connection: close
 - 各要素はちょうど 1 回の `POST /event` にあたります。状態の検査とスナップショットへのアクセスを要素ごとに行い、イベントストアを変更した要素は、それぞれ独立した WAL レコードとして記録されます。
 - `results` は要素ごとに 1 エントリを同じ順序で持ちます。各エントリは `{"status":"ok"}` か、`POST /event` が返したはずのメッセージとトークンを持つ `{"code":"<TOKEN>","error":"<message>","status":"error"}` です。
 - オブジェクトでない要素は、`results` のその要素のエントリで `Request body must be a JSON object` になります。
-- 重複排除の窓が捨てたイベントも、状態を何も変えないイベントも、削除済みアイテムへのイベントも `ok` に数えます。
+- 重複除去ウィンドウで捨てられたイベントも、状態を何も変えないイベントも、削除済みアイテムへのイベントも `ok` に数えます。
 - 失敗した要素があっても、後続の要素は止まりません。
-- バッチの途中で lock モードの保存や永続化の固定が始まると、残りの要素は 1 件ずつ失敗します。それぞれのエントリに、その拒否のメッセージとトークンが入ります（保存なら `READONLY`、永続化の固定なら `PERSISTENCE`）。それより前の要素は適用されたままです。
-- バッチは不可分ではありません。同時に走る検索が、バッチの一部だけ適用された状態を見ることがあります。
+- バッチの途中で lock モードの保存や永続化の失敗による書き込み拒否が始まると、残りの要素は 1 件ずつ失敗します。それぞれのエントリに、その拒否のメッセージとトークンが入ります（保存なら `READONLY`、永続化の失敗による拒否なら `PERSISTENCE`）。それより前の要素は適用されたままです。
+- バッチは不可分ではありません。同時に実行される検索が、バッチの一部だけ適用された状態を見ることがあります。
 
 レート制限は、このリクエストを 1 回と数えます。統計は各要素を 1 回の `EVENT` と数えるので、`commandstats` の `event` はバッチの要素数だけ増えます。全体として拒否されたリクエストは、資格情報のないものも含めて、失敗した `EVENT` 1 回と数えます。
 
 ### `POST /vecset`
 
-アイテムのベクトルを保存します。リクエストにメタデータがあれば、それも保存します。`VECSET` の HTTP の形です。
+アイテムのベクトルを保存します。リクエストにメタデータがあれば、それも保存します。`VECSET` に対応するルートです。
 
 ```json
 {"id": "item1", "vector": [0.1, 0.2, 0.3, 0.4], "metadata": {"category": "books", "price": 19, "active": true}}
@@ -540,7 +546,7 @@ Connection: close
 {"status":"ok"}
 ```
 
-`VECDEL` の HTTP の形です。アイテムのメタデータは残ります。すべてを削除するのは `POST /itemdel` です。
+`VECDEL` に対応するルートです。アイテムのメタデータは残ります。すべてを削除するのは `POST /itemdel` です。
 
 ID は JSON ボディだけから読みます。`id` がない場合、または空や空白・制御文字を含む場合は `400` です。未知の ID には `200` と `{"status":"ok"}` を返し、WAL には何も書きません。そのため、削除は冪等です。
 
@@ -587,7 +593,7 @@ TCP の `ITEMDEL` と同じく、アイテムをすべてのストアから恒�
 {"status":"ok"}
 ```
 
-TCP の `CTXDEL` と同じく、コンテキストを忘れます。コンテキストの状態が共起と人気に与えた寄与を引き、そのあと状態を消します。コストはコンテキストの状態数の 2 乗で増えます。引き算が何を対象にし、何に届かないかは [イベントと共起](/ja/docs/events-and-co-occurrence#取り消し) に記載しています。
+TCP の `CTXDEL` と同じく、コンテキストを忘れます。コンテキストの状態が共起と人気に与えた寄与を引き、そのあと状態を消します。コストはコンテキストの状態数の 2 乗で増えます。引き算が何を差し引き、何を差し引けないかは [イベントと共起](/ja/docs/events-and-co-occurrence#取り消し) に記載しています。
 
 既知のコンテキストは先に WAL に記録されます。応答は、nvecd が知らなかったコンテキストでも、すでに消したコンテキストでも同じです。未知のコンテキストは WAL に書かれないので、繰り返し呼んでも安全です。
 
@@ -599,7 +605,7 @@ TCP の `CTXDEL` と同じく、コンテキストを忘れます。コンテキ
 
 ### `GET /ctxget`
 
-コンテキストが持つ状態を返します。`CTXGET` の HTTP の形です。
+コンテキストが持つ状態を返します。`CTXGET` に対応するルートです。
 
 ```bash
 curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
@@ -677,7 +683,7 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 {"count":1,"mode":"vectors","results":[{"id":"item3","score":0.9333}],"status":"ok"}
 ```
 
-`count` は `min_score` 適用後の `results` の要素数です。スコアは小数点以下 4 桁に丸められます。TCP の面が出力する精度と同じです。
+`count` は `min_score` 適用後の `results` の要素数です。スコアは小数点以下 4 桁に丸められます。TCP が出力する精度と同じです。
 
 `"explain": true` では、各結果が `explain` オブジェクトを持ちます。中身は、TCP の `# EXPLAIN` ブロックがその行に出す成分と同じです。ソースが出さなかった成分は含まれません。数値の成分はどれも、`score` と同じく小数点以下 4 桁に丸められます。
 
@@ -692,8 +698,8 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 フィールドごとの規則は次のとおりです。
 
 - nvecd が一度も見ていない `id` や削除済みの `id` は、どのモードでも `200` と `"count":0` を返します。空または空白や制御文字を含む `id` は `400` です。
-- ベクトルを持たない配備では、すべての `/sim` と `/rec` のリクエストに `"mode": "events"` を指定します。
-- `top_k` は正で、かつ `similarity.max_top_k` 以下でなければなりません。どちらの違反も、同じ値に対して TCP が返すのと同じメッセージで `400` になります。整数の範囲を超える値は、折り返されずに拒否されます。
+- ベクトルを使わない構成では、すべての `/sim` と `/rec` のリクエストに `"mode": "events"` を指定します。
+- `top_k` は正で、かつ `similarity.max_top_k` 以下でなければなりません。どちらの違反も、同じ値に対して TCP が返すのと同じメッセージで `400` になります。整数の範囲を超える値は、別の値に桁あふれさせず拒否します。
 - `min_score` を省略するとどの行も削らず、スコアが負の行も返ります。`"min_score":0.0` ならスコアが 0 以上の行を残します。浮動小数点の範囲を超える `min_score` は `400` です。
 - `filter` の文字列は、TCP の `filter=` と同じ文法（`=`、`:`、`!=`、`>`、`<`、`>=`、`<=`、`in(a|b|c)`、`nin(a|b|c)`）と同じ [引用符](/ja/docs/protocol#引用符) を使います。文法は [TCP プロトコル](/ja/docs/protocol) に記載しています。空白は、フィールドや値の一部としてそのまま扱われます。`filter` にはオブジェクトも書けます。詳しくは [型付きフィルタ](#型付きフィルタ) にあります。
 - `exclude`、`diversify`、`explain`、`events_norm`、`fusion_method` は、同じ名前の TCP オプションに従います。`explore` は `POST /rec` のフィールドで、ここでは `Unknown field: explore` で `400` になります。
@@ -716,14 +722,14 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 #### 型付きフィルタ
 
-`filter` は文字列かオブジェクトです。オブジェクトの形は型付きの値を運ぶので、数値や真偽値に綴りの規則は要らず、数値に見える文字列も文字列のままです。
+`filter` は文字列かオブジェクトです。オブジェクト形式では値の型をそのまま書けるので、数値や真偽値に綴りの規則は要らず、数値に見える文字列も文字列のままです。
 
 たとえば `{"code":"007","price":{"gt":10,"lt":20},"category":{"in":["books","a,b"]}}` は、`code` が文字列 `007`、`price` が 10 より大きく 20 より小さく、`category` が `books` または `a,b` のアイテムに一致します。
 
 - メンバーはメタデータのキーです。直接の値（文字列、数値、真偽値）は等価を意味します。
 - オブジェクトの値は演算子を持ち、すべてが一致する必要があります。演算子は `ne`、`gt`、`ge`、`lt`、`le`、`in`、`nin` です。`in` と `nin` は、文字列、数値、真偽値の空でない配列を取ります。
 - JSON の型は保たれ、`"007"` は文字列 `007`、`7` は整数の 7 です。キーはメタデータのキーの規則で検証されます。
-- メンバーどうしは連言で、1 つのキーに複数の演算子を書いた場合も連言です。
+- メンバーはすべて満たす必要があり（AND）、1 つのキーに複数の演算子を書いた場合も同じです。
 - `"filter":""` と `"filter":{}` はどちらもフィルタなしです。
 
 | エラー | 原因 |
@@ -740,7 +746,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 ### `POST /simv`
 
-保存済みのアイテムではなく、指定したクエリベクトルに最も似たアイテムを探します。`SIMV` の HTTP の形です。
+保存済みのアイテムではなく、指定したクエリベクトルに最も似たアイテムを探します。`SIMV` に対応するルートです。
 
 ```json
 {"vector": [0.1, 0.2, 0.3, 0.4], "top_k": 3, "filter": "active:true", "min_score": 0.1}
@@ -765,7 +771,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 ### `POST /rec`
 
-コンテキストが持つ状態から、そのコンテキストに合うアイテムを推薦します。`REC` の HTTP の形です。
+コンテキストが持つ状態から、そのコンテキストに合うアイテムを推薦します。`REC` に対応するルートです。
 
 ```json
 {"ctx": "carol", "top_k": 10, "mode": "events"}
@@ -792,7 +798,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 {"count":1,"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
-`REC` の HTTP の形です。シードの選び方と重み付けは [TCP プロトコル](/ja/docs/protocol) で説明します。未知のコンテキスト、シードのないコンテキスト、候補のない検索は、いずれもエラーではなく `200` と `"count":0` を返します。
+`REC` に対応するルートです。シードの選び方と重み付けは [TCP プロトコル](/ja/docs/protocol) で説明します。未知のコンテキスト、シードのないコンテキスト、候補のない検索は、いずれもエラーではなく `200` と `"count":0` を返します。
 
 `"explain": true` では、結果の `explain` オブジェクトに `seeds` も入ります。そのイベントスコアに寄与したシードの配列で、イベント側の寄与がない行には付きません。
 
@@ -805,7 +811,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | 数値でない `max_seeds` | `Field 'max_seeds' must be an integer` |
 | 1〜10000 の範囲外、または小数部を持つ `max_seeds` | `Invalid max_seeds value: <v> (must be between 1 and 10000)` |
 
-`explore` を指定すると、応答に `explored` が加わります。TCP の `# EXPLORE` ブロックが運ぶ探索行で、形は `results` と同じ `id` と `score` です。
+`explore` を指定すると、応答に `explored` が加わります。TCP の `# EXPLORE` ブロックの探索行で、各行は `results` と同じ `id` と `score` を持ちます。
 
 ```json
 {"ctx": "carol", "top_k": 4, "mode": "events", "explore": {"ratio": 0.5, "max_popularity": 0}}
@@ -821,7 +827,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | `explore` あり、埋まった枠がある | 探索行 |
 | `explore` あり、埋まった枠がない | `[]` |
 
-枠はベクトルを持つアイテムから、コンテキストのクエリベクトルとの類似度で埋めます。このクエリベクトルは、シードのベクトルから作ります。したがって、ベクトルを持たない配備や、ベクトルを持つシードがないコンテキストでは、常に `[]` になります。枠の数え方と埋め方は [TCP プロトコル](/ja/docs/protocol) で説明しています。
+枠はベクトルを持つアイテムから、コンテキストのクエリベクトルとの類似度で埋めます。このクエリベクトルは、シードのベクトルから作ります。したがって、ベクトルを持たない構成や、ベクトルを持つシードがないコンテキストでは、常に `[]` になります。枠の数え方と埋め方は [TCP プロトコル](/ja/docs/protocol) で説明しています。
 
 `count` は `results` の要素数のままで、`min_score` は `explored` に適用されません。
 
@@ -855,7 +861,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 {"count":1,"mode":"popularity","results":[{"id":"lens","score":180.0}],"status":"ok"}
 ```
 
-`TOP` の HTTP の形です。結果はスコアの降順で、同点ならアイテム ID の小さい方が先なので、同じデータなら毎回同じ順序になります。
+`TOP` に対応するルートです。結果はスコアの降順で、同点ならアイテム ID の小さい方が先なので、同じデータなら毎回同じ順序になります。
 
 応答の `mode` は常に `"popularity"` です。`mode`、`adaptive`、`min_score`、`events_norm`、`fusion_method`、`explore`、`explain` はこのルートのフィールドではなく、`Unknown field: <name>` で `400` になります。
 
@@ -999,18 +1005,26 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 }
 ```
 
-`GET /info` に `status` メンバーはありません。`memory`、`cache`、`data`、`maintenance`、`replication` は、同名のセクションの行を TCP と同じキー名で持ち、各項目の意味は [TCP プロトコル](/ja/docs/protocol) で説明します。フラグは JSON の真偽値、件数・サイズ・比率は数値です。
+`GET /info` に `status` メンバーはありません。`memory`、`cache`、`data`、`maintenance`、`replication` は、同名のセクションの行を TCP と同じキー名で持ち、各行の意味は [TCP プロトコル](/ja/docs/protocol) で説明します。フラグは JSON の真偽値、件数・サイズ・比率は数値です。
 
 | メンバー | 内容 |
 |---|---|
 | `server` | `version` と `uptime_seconds` |
 | `stats` | `# Stats` セクションのカウンタ |
 | `commandstats` | TCP の `INFO` の `# Commandstats` セクションと同じ、コマンドグループ別の呼び出し数と失敗数 |
-| `memory` | `memory.used_memory_bytes` は 3 つのストアが保持するメモリで、`events_bytes`、`vectors_bytes`、`cooccurrence_bytes` の合計。`vector_matrix_bytes` はベクトル行列だけの大きさ。`memory.ann_index_bytes`、`ann_stash_bytes`、`memory_limit_bytes`、`memory_limited` は、TCP の `INFO` の同名の行と同じ値。`process_rss*` の行はプロセスのメモリ情報が読める場合にだけ、`*_system_memory*` の行と `system_memory_usage_ratio` はシステムのメモリ情報が読める場合にだけ現れる |
+| `memory` | メモリの値。各キーの意味は表の下の一覧にある |
 | `cache` | 行は常にそろっている。キャッシュが接続されていなければ、すべて 0 で、`cache_enabled` は `false` |
 | `data` | ストアの値。`total_events` は状態を変えたイベントの数、`tracked_ids` は共起索引が把握しているアイテムの数。`deleted_items` と `deleted_item_events_dropped` は、TCP の `INFO` の同名の行と同じ値 |
-| `maintenance` | `decay_last_duration_ms` は直近の減衰が共起索引の排他ロックを握っていた時間、`cooccurrence_pairs` は有向の辺の数。`snapshot_last_size_bytes` と `snapshot_last_duration_ms` は直近に成功したスナップショットの値（初回の前は 0） |
+| `maintenance` | `decay_last_duration_ms` は直近の減衰が共起索引を排他的にロックしていた時間、`cooccurrence_pairs` は有向の辺の数。`snapshot_last_size_bytes` と `snapshot_last_duration_ms` は直近に成功したスナップショットの値（初回の前は 0） |
 | `replication` | `GET /replication/status` の本体から `status` メンバーを除いたもの。`# Replication` セクションのキーを持ち、レプリカごとの行は配列 `replicas` になる。[レプリケーション](/ja/docs/replication#監視)を参照 |
+
+`memory` のキーは次のとおりです。
+
+- `memory.used_memory_bytes`: 3 つのストアが保持するメモリで、`events_bytes`、`vectors_bytes`、`cooccurrence_bytes` の合計。
+- `vector_matrix_bytes`: ベクトル行列だけの大きさ。
+- `memory.ann_index_bytes`、`ann_stash_bytes`、`memory_limit_bytes`、`memory_limited`: TCP の `INFO` の同名の行と同じ値。
+- `process_rss*`: プロセスのメモリ情報が読める場合にだけ現れる。
+- `*_system_memory*` と `system_memory_usage_ratio`: システムのメモリ情報が読める場合にだけ現れる。
 
 ### `GET /config`
 
@@ -1024,7 +1038,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 }
 ```
 
-本体は稼働中の設定を 1 つの JSON オブジェクトにしたもので、`CONFIG SHOW` が YAML で表示するのと同じツリーです。セクションごとに 1 つのメンバーを持ち、`status` のエンベロープはありません。サンプルは一部のセクションだけに省略しています。
+本体は稼働中の設定を 1 つの JSON オブジェクトにしたもので、`CONFIG SHOW` が YAML で表示するのと同じツリーです。セクションごとに 1 つのメンバーを持ち、`status` のエンベロープはありません。サンプルでは一部のセクションだけを示しています。
 
 `security.requirepass` と `replication.password` は `***` と表示されます。`security.auth_enabled` は、パスワードが設定されているかどうかを報告します。
 
@@ -1116,7 +1130,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 - JSON オブジェクトでないボディ
 - 文字列でない `filepath`
-- `snapshot.dir` から逃げるパス
+- `snapshot.dir` の外を指すパス
 
 ```json
 {"completed":false,"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
@@ -1126,7 +1140,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 | モード | 応答が返る時点 | `completed` | TCP の `DUMP SAVE` の応答 |
 |---|---|---|---|
-| `snapshot.mode: fork`（既定） | 書き込みプロセスの子が生成された時点。ファイルはまだ読めない | `false` | `DUMP_SAVE_STARTED` |
+| `snapshot.mode: fork`（既定） | 書き込み用の子プロセスが起動した時点。ファイルはまだ読めない | `false` | `DUMP_SAVE_STARTED` |
 | `snapshot.mode: lock` | ファイルを書き終えたあと | `true` | `DUMP_SAVED` |
 
 `completed` が `false` のときは、バックグラウンドの書き込みが終わるのを待ってからファイルを使います。
@@ -1149,7 +1163,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 {"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
 ```
 
-ファイルが存在しない場合は `404` で、メッセージに元の open 失敗が入ります。`snapshot.dir` から逃げるパスは `400` です。
+ファイルが存在しない場合は `404` で、メッセージにはファイルを開けなかった理由が入ります。`snapshot.dir` の外を指すパスは `400` です。
 
 ### `GET /dump/verify`
 
@@ -1203,7 +1217,7 @@ curl 'http://127.0.0.1:8080/dump/info?filepath=nvecd.nvec' -H 'Authorization: Be
 
 ### `GET /dump/status`
 
-ボディを取りません。`snapshot` が TCP の `DUMP STATUS` ブロックと同じフィールドを、同じ名前で運びます。`snapshot.status` の状態名も同じ小文字です。`pid`、`start_time`、`end_time`、`file_size` は数値です。`start_time` と `end_time` は Unix 秒、`file_size` はバイト数です。
+ボディを取りません。`snapshot` が TCP の `DUMP STATUS` ブロックと同じフィールドを、同じ名前で持ちます。`snapshot.status` の状態名も同じ小文字です。`pid`、`start_time`、`end_time`、`file_size` は数値です。`start_time` と `end_time` は Unix 秒、`file_size` はバイト数です。
 
 | `snapshot.status` | 追加フィールド |
 |---|---|
@@ -1236,9 +1250,9 @@ lock モードの保存はリクエストのスレッドで実行されるため
 
 | プローブ | 用途 | 応答 |
 |---|---|---|
-| `GET /health` | 素朴な生存確認 | リスナーが受け付けるアドレスには `200` |
-| `GET /health/live` | オーケストレータ向けの liveness | プロセスが動いている間は常に `200` |
-| `GET /health/ready` | readiness | スナップショットを読み込んでいなければ `200`、読み込み中は `503` |
+| `GET /health` | 単純な生存確認 | リスナーが受け付けるアドレスには `200` |
+| `GET /health/live` | オーケストレータ向けの生存確認（liveness） | プロセスが動いている間は常に `200` |
+| `GET /health/ready` | 準備完了の確認（readiness） | スナップショットを読み込んでいなければ `200`、読み込み中は `503` |
 | `GET /health/detail` | コンポーネントごとの状態 | 常に `200` |
 | `GET /health/primary` | 書き込みの振り分け | 書き込みを受けるノードでは `200`、それ以外では `503` |
 
@@ -1246,19 +1260,19 @@ lock モードの保存はリクエストのスレッドで実行されるため
 
 <DocDiagram name="health-endpoints" alt="どのクライアントがどのヘルスルートを確認するか、/health/live・/health/ready・/health/primary がいつ 200 と 503 を返すか" />
 
-`GET /health` — 素朴な生存確認です。`network.allow_cidrs` の外側かつ `network.monitoring_allow_cidrs` の外側の送信元には、接続の時点でリクエストを読む前に `403` を返します。そのため、どのプローブにも `/metrics` にも届きません。
+`GET /health` — 単純な生存確認です。どちらの許可リストにも入っていない送信元は、接続の時点で `403` になります（[サーバーを有効にする](#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B)を参照）。
 
 ```json
 {"status":"ok","timestamp":1788427653}
 ```
 
-`GET /health/live` — オーケストレータ向けの liveness プローブで、プロセスが動いている間は常に `200` です。
+`GET /health/live` — オーケストレータ向けの生存確認（liveness）プローブで、プロセスが動いている間は常に `200` です。
 
 ```json
 {"status":"alive","timestamp":1788427653}
 ```
 
-`GET /health/ready` — readiness プローブです。スナップショットを読み込んでいなければ `200` を返します。
+`GET /health/ready` — 準備完了の確認（readiness）プローブです。スナップショットを読み込んでいなければ `200` を返します。
 
 ```json
 {"loading":false,"status":"ready","timestamp":1788427653}
@@ -1270,7 +1284,7 @@ lock モードの保存はリクエストのスレッドで実行されるため
 {"loading":true,"reason":"loading","status":"not_ready","timestamp":1788427653}
 ```
 
-`GET /health/detail` — コンポーネントごとの状態で、常に `200` です。これは `/info` と同じ形ではありません。
+`GET /health/detail` — コンポーネントごとの状態で、常に `200` です。これは `/info` と同じ構造ではありません。
 
 ```json
 {
@@ -1319,12 +1333,12 @@ lock モードの保存はリクエストのスレッドで実行されるため
 
 `GET /metrics` は Prometheus がスクレイプするカウンターとゲージを、テキスト表現形式で、コンテンツタイプ `text/plain; version=0.0.4; charset=utf-8` で返します。
 
-リクエストは、送信元アドレスが `network.allow_cidrs` に入っていれば受け付けられます。`GET /health`、`/health/live`、`/health/ready`、`/health/detail`、`/health/primary`、`/metrics` では、`network.monitoring_allow_cidrs` に入っているアドレスも受け付けられます。これにより、監視のホストは、検索や読み取りを許されないまま取得できます。どちらのリストにも入っていないアドレスには、接続の時点でリクエストを読む前に `403` を返します。
+リクエストは、送信元アドレスが `network.allow_cidrs` に入っていれば受け付けられます。`network.monitoring_allow_cidrs` に入っているアドレスは、6 つの監視ルート（5 つのプローブと `/metrics`）にも受け付けられます。これで、監視用のホストには検索や読み取りを許さずに、メトリクスの取得だけを許せます。
 
 `network.monitoring_allow_cidrs` の詳細は次のとおりです。
 
 - リストは既定で空で、その場合は `allow_cidrs` だけが効きます。
-- 許可するのは、上の 6 つのルートだけです。`POST /metrics`、末尾にスラッシュを付けたパス、`OPTIONS` は含まれないので、`monitoring_allow_cidrs` にだけ入っている送信元には `403` を返します。検索・書き込み・内省の各ルートでも同じです。
+- 許可するのは、上の 6 つのルートだけです。`POST /metrics`、末尾にスラッシュを付けたパス、`OPTIONS` は含まれないので、`monitoring_allow_cidrs` にだけ入っている送信元には `403` を返します。検索・書き込み・状態取得の各ルートでも同じです。
 - TCP ポートと Unix ソケットには適用されません。
 
 ::: warning 監視の範囲は狭くする
@@ -1633,13 +1647,13 @@ nvecd_replication_handover_unresolved 0
 
 | Metric | Type | INFO key | Meaning |
 |---|---|---|---|
-| `nvecd_commands_total` | counter | — | 処理したコマンドの数。コマンドグループ（`event`、`sim`、`vecset`、`vecdel`、`metaset`、`itemdel`、`ctxdel`、`ctxget`、`rec`、`top`、`info`、`config`、`dump`、`cache`、`replication`、`other`）ごとに 1 系列で、合計が全体と一致します |
+| `nvecd_commands_total` | counter | — | 処理したコマンドの数。コマンドグループ（`event`、`sim`、`vecset`、`vecdel`、`metaset`、`itemdel`、`ctxdel`、`ctxget`、`rec`、`top`、`info`、`config`、`dump`、`cache`、`replication`、`other`）ごとに 1 系列で、合計が全体と一致する |
 | `nvecd_commands_failed_total` | counter | — | 成功しなかったコマンドの数。`command` ラベルは同じです |
 | `nvecd_start_time_seconds` | gauge | `uptime_seconds` | サーバーが起動した Unix 時刻（秒） |
 | `nvecd_connections_received_total` | counter | `total_connections_received` | 起動以降に受け付けた TCP と Unix ソケットの接続の数 |
-| `nvecd_active_connections` | gauge | `active_connections` | 現在開いている TCP と Unix ソケットの接続の数。`http_active_connections` と合わせて `performance.max_connections` の枠を使います |
+| `nvecd_active_connections` | gauge | `active_connections` | 現在開いている TCP と Unix ソケットの接続の数。`http_active_connections` と合わせて `performance.max_connections` の枠を使う |
 | `nvecd_http_connections_received_total` | counter | `http_connections_received` | 起動以降に受け付けた HTTP 接続の数 |
-| `nvecd_http_active_connections` | gauge | `http_active_connections` | 現在開いている HTTP 接続の数。待機中の keep-alive 接続も含みます。TCP と Unix ソケットの接続と同じ `performance.max_connections` の枠を使います |
+| `nvecd_http_active_connections` | gauge | `http_active_connections` | 現在開いている HTTP 接続の数。待機中の keep-alive 接続も含みます。TCP と Unix ソケットの接続と同じ `performance.max_connections` の枠を使う |
 | `nvecd_connections_refused_limit_total` | counter | `connections_refused_limit` | `performance.max_connections` に達していたために受け付けの時点で拒否した、TCP・Unix ソケット・HTTP の接続の数 |
 | `nvecd_connections_refused_acl_total` | counter | `connections_refused_acl` | `network.allow_cidrs` にも、HTTP では `network.monitoring_allow_cidrs` にもアドレスが入っていないために受け付けの時点で拒否した、TCP・HTTP の接続の数 |
 | `nvecd_connections_refused_per_ip_total` | counter | `connections_refused_per_ip` | `performance.max_connections_per_ip` に達していたために受け付けの時点で拒否した、TCP・HTTP の接続の数 |
@@ -1666,12 +1680,12 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_cache_hit_ratio` | gauge | `cache_hit_rate` | ヒット率（0 から 1） |
 | `nvecd_contexts` | gauge | `contexts` | 状態を 1 つ以上持つコンテキストの数 |
 | `nvecd_vectors` | gauge | `vectors` | 保存しているベクトルの数 |
-| `nvecd_events_total` | counter | `total_events` | 起動以降にコンテキストの状態を変えたイベントの数。重複排除されたイベントと変化のないイベントは数えません |
+| `nvecd_events_total` | counter | `total_events` | 起動以降にコンテキストの状態を変えたイベントの数。重複除去ウィンドウで捨てられたイベントと変化のないイベントは数えない |
 | `nvecd_deleted_items` | gauge | `deleted_items` | `ITEMDEL` で恒久的に削除したアイテム ID の数 |
 | `nvecd_deleted_item_events_dropped_total` | counter | `deleted_item_events_dropped` | アイテムが削除済みだったために捨てたイベントの数 |
 | `nvecd_decay_runs_total` | counter | `decay_runs` | 起動以降に `events.decay_factor` を 1 未満にして適用した減衰の回数。停止後の追いつきは 1 回と数え、WAL のリプレイ分を含みます |
-| `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | 直近の減衰が共起索引を排他的に保持していた時間（秒）。読み取り側が待たされた最長の時間です |
-| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の tick は減衰せずにこの時刻だけを設定し、それより前は 0 |
+| `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | 直近の減衰が共起索引を排他的にロックしていた時間（秒）。読み取り側が待たされた最長の時間 |
+| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の実行では減衰せずにこの時刻だけを設定し、それより前は 0 |
 | `nvecd_cooccurrence_pairs` | gauge | `cooccurrence_pairs` | 保存している有向の共起の辺の数。掃除がまだ消していない閾値未満の辺も含みます |
 | `nvecd_cooccurrence_sweep_passes_total` | counter | `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
 | `nvecd_cooccurrence_sweep_removed_total` | counter | `cooccurrence_sweep_removed` | バックグラウンドの掃除が消した辺の数 |
@@ -1689,13 +1703,13 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_replication_replicas` | gauge | `replication_replicas` | このプライマリに接続しているレプリカの数 |
 | `nvecd_replication_config_mismatch` | gauge | `replication_config_mismatch` | 接続中の相手とイベント設定が異なる間は 1 |
 | `nvecd_replication_records_skipped_total` | counter | `replication_records_skipped` | 起動時のリプレイが読み飛ばすのと同じ理由で読み飛ばした複製レコードの数 |
-| `nvecd_replication_full_syncs_total` | counter | `replication_full_syncs` | 起動以降に受け取った、または送ったフルシンクの数 |
+| `nvecd_replication_full_syncs_total` | counter | `replication_full_syncs` | 起動以降に受け取った、または送った全体同期の回数 |
 | `nvecd_replication_connections_refused_limit_total` | counter | `replication_connections_refused_limit` | 16 の接続枠が埋まっていたため、レプリケーションのリスナーが受け付けの時点で拒否した接続の数 |
 | `nvecd_replication_connections_refused_acl_total` | counter | `replication_connections_refused_acl` | `network.allow_cidrs` が接続元を許可しないため、レプリケーションのリスナーが受け付けの時点で拒否した接続の数 |
 | `nvecd_replication_handshakes_refused_total` | counter | `replication_handshakes_refused` | 相手の hello を読んだあと、`refuse` フレームで断ったハンドシェイクの数 |
 | `nvecd_replication_handover_unresolved` | gauge | `replication_handover_state` | `replication_handover_state` が `unresolved` の間は 1 |
 
-どのメトリクスも常に現れます。キャッシュの無いノードはキャッシュ系の系列を 0 で報告し、レプリケーションの無いノードは `nvecd_replication_role 1` と、残りの 0 を報告します。[レプリケーション](/ja/docs/replication#監視)を参照してください。値は `INFO` の行が持つ値と同じです。
+どのメトリクスも常に現れます。値は `INFO` の行と同じです。キャッシュの無いノードはキャッシュ系の系列を 0 で報告し、レプリケーションの無いノードは `nvecd_replication_role 1` と、残りの 0 を報告します。[レプリケーション](/ja/docs/replication#監視)を参照してください。
 
 ラベルなしの合計系列はありません。`command` ごとの系列を合計してください（例: `sum(rate(nvecd_commands_total[5m]))`）。
 
@@ -1739,7 +1753,7 @@ curl -X POST http://127.0.0.1:8080/event \
 curl -X POST http://127.0.0.1:8080/sim \
   -H 'Content-Type: application/json' \
   -d '{"id":"item1","top_k":5,"mode":"vectors","filter":"price>10"}'
-# {"count":1,"mode":"vectors","results":[{"id":"item2","score":0.9940}],"status":"ok"}
+# {"count":1,"mode":"vectors","results":[{"id":"item2","score":0.994}],"status":"ok"}
 ```
 
 クエリベクトルで検索し、スコアの低い結果を落とします。
@@ -1748,7 +1762,7 @@ curl -X POST http://127.0.0.1:8080/sim \
 curl -X POST http://127.0.0.1:8080/simv \
   -H 'Content-Type: application/json' \
   -d '{"vector":[0.1,0.2,0.3,0.4],"top_k":5,"min_score":0.99}'
-# {"count":2,"dimension":4,"results":[{"id":"item1","score":1.0},{"id":"item2","score":0.994}],"status":"ok"}
+# {"count":2,"dimension":4,"mode":"vectors","results":[{"id":"item1","score":1.0},{"id":"item2","score":0.994}],"status":"ok"}
 ```
 
 スナップショットを取り、バックグラウンドの書き込みが終わるまで待ちます。
