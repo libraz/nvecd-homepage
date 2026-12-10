@@ -1,6 +1,6 @@
 ---
 title: "Benchmarks - nvecd Recall, Latency and Ingest"
-description: "Measured nvecd benchmarks: ANN recall against latency for HNSW and IVF, exact search scaling, query cache cost, event-side operations, and streaming ingest at scale."
+description: "Measured nvecd benchmarks: HNSW and IVF recall against latency, exact search scaling, query cache cost, event-side operations and streaming ingest."
 ---
 
 <script setup>
