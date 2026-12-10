@@ -9,6 +9,8 @@ This page is a tuning guide: which settings change what, what each one costs, an
 
 ## Choosing the search mode
 
+To make a query cheaper, pick the mode that reads less. `mode=events` is bounded by how many neighbours the queried item has accumulated, not by corpus size, so it stays cheap as the corpus grows. `mode=vectors` scales with the number of vectors scanned. `mode=fusion` costs what both cost.
+
 `SIM` and `REC` take `mode=` to select which signal answers the query. `SIMV` always searches vectors. The three modes cost different amounts because they read different structures.
 
 | Mode | Reads | Cost |
@@ -16,8 +18,6 @@ This page is a tuning guide: which settings change what, what each one costs, an
 | `mode=vectors` | The vector store only | A distance scan, or an ANN index lookup |
 | `mode=events` | The co-occurrence index only | A lookup on the queried item's neighbour set |
 | `mode=fusion` | Both, blended | The sum of the two, plus the blend |
-
-Co-occurrence search is bounded by how many neighbours the queried item has accumulated, not by corpus size, so it stays cheap as the corpus grows. Vector search scales with the number of vectors scanned. Fusion search costs what both cost.
 
 ::: tip Pick the cheapest mode
 
@@ -30,6 +30,12 @@ Pick the cheapest mode that answers the question. Content similarity needs only 
 ## Sizing the event structures
 
 Four settings bound how much the event side keeps. Each trades memory against quality.
+
+::: tip Bound the event side
+
+Set at least one of `max_neighbors_per_item` and `min_support` on a workload with heavy-tailed popularity. Leaving both unbounded is the usual reason event memory grows without a ceiling.
+
+:::
 
 ```yaml
 events:
@@ -63,15 +69,11 @@ events:
 
 Decay itself costs a constant amount of work however large the index is. A background sweep reclaims the entries it leaves under the threshold. `INFO` reports the sweep, and the time the newest decay held the index, in its `# Maintenance` section.
 
-::: tip Bound the event side
-
-Set at least one of `max_neighbors_per_item` and `min_support` on a workload with heavy-tailed popularity. Leaving both unbounded is the usual reason event memory grows without a ceiling.
-
-:::
-
 ### The cost of `retract_on_evict`
 
-With `events.retract_on_evict` on, each eviction also subtracts the evicted pairs from the index. What that costs depends on what caused the eviction:
+`events.retract_on_evict` adds work to every eviction, and the expensive case is a context evicted by `max_contexts`. To avoid it, raise `max_contexts` to the number of contexts in use, or lower `context_buffer_size`.
+
+With the key on, each eviction also subtracts the evicted pairs from the index. What that costs depends on what caused the eviction:
 
 | Eviction | Extra work with the key on |
 |---|---|
@@ -80,7 +82,7 @@ With `events.retract_on_evict` on, each eviction also subtracts the evicted pair
 
 The context case is paid by the write that creates the new context. Other writes wait while it runs; reads continue between steps.
 
-A deployment with `max_contexts` below its live contexts and a large `context_buffer_size` pays that cost on every write at a positive score that creates a context. To avoid it, raise `max_contexts` to the number of contexts in use, or lower `context_buffer_size`.
+A deployment with `max_contexts` below its live contexts and a large `context_buffer_size` pays that cost on every write at a positive score that creates a context.
 
 Measured with `stream_scale_benchmark` in a release build at `NVECD_BENCH_SCALE=0.1`, which writes 203,942 contexts against `max_contexts` of 100,000:
 
@@ -101,6 +103,8 @@ Loading a snapshot under smaller limits than it was written with does the same w
 
 ## Choosing an index type
 
+Keep `flat`, the default, while a scan fits the latency budget: it is exact and needs no setup. Switch to `hnsw` or `ivf` when it does not, and tune the recall knob from the table below.
+
 <DocDiagram name="vector-index" alt="The three index types: flat scans every vector, hnsw walks a graph, ivf probes a few partitions after training" />
 
 `similarity.index_type` selects the structure that answers a vector query.
@@ -117,7 +121,7 @@ similarity:
 | `hnsw` | Searches a navigable graph | `hnsw_ef_search` | `hnsw_m` and `hnsw_ef_construction` take effect at build time | Higher `hnsw_ef_search` explores more of the graph: higher recall, more latency |
 | `ivf` | Probes `ivf_nprobe` of `ivf_nlist` cells | `ivf_nprobe` | Trains once `ivf_train_threshold` vectors have arrived | Queries scan until training and the buffered-write pass finish |
 
-`flat` is the right answer for a corpus small enough that a scan fits the latency budget. It returns the exact top-k unless a positive `sample_size` makes it score a random sample; the table under `sample_size` below gives the exact conditions.
+`flat` returns the exact top-k unless a positive `sample_size` makes it score a random sample; the table under `sample_size` below gives the exact conditions.
 
 `hnsw` builds a navigable graph. Recall is tuned by `hnsw_ef_search`, the search width at query time. `hnsw_m` and `hnsw_ef_construction` govern the graph itself and take effect at build time, so changing them means rebuilding. `hnsw_max_elements` reserves capacity at startup; at 0 the graph grows on demand.
 
@@ -147,6 +151,8 @@ Choose the knob value from the recall you need rather than the latency you want.
 Floyd sampling draws the rows without walking the whole corpus, so both selection and distance work scale with the sample size. The sampled rows are scattered across the matrix, though, so query cost still rises with corpus size rather than staying constant. Leave `sample_size` at 0 for exact answers.
 
 ## Tuning the query cache
+
+Tune `min_query_cost_ms` first and `max_memory_mb` second. The cache only stores searches that took at least `min_query_cost_ms`, so a threshold above your query latency leaves it empty.
 
 <DocDiagram name="cache-lookup" alt="A query checks the cache first, and on a miss runs the search and stores the result only if it took at least min_query_cost_ms" />
 
@@ -237,19 +243,19 @@ Four readings decide whether the cache earns its memory.
 
 ## Vector dimension
 
-The store's dimension is fixed by the first vector it receives. `vectors.index_presize_dimension` only pre-sizes the ANN index. The dimension multiplies three things at once:
+A smaller dimension is the one change that lowers memory, scan cost and index size together. The store's dimension is fixed by the first vector it receives. `vectors.index_presize_dimension` only pre-sizes the ANN index. The dimension multiplies three things at once:
 
 - the memory each vector occupies,
 - the work a distance computation does,
 - the size of an ANN index built over the vectors.
 
-The scanning path is linear in dimension, so halving the dimension roughly halves scan cost. [Benchmarks](/benchmarks#search-latency) measures search latency at dimension 128 only, and [approximate-index recall](/benchmarks#approximate-index-recall) at dimensions 128 and 768. Latency at other dimensions follows the linear scaling but has not been measured. Where the embedding model allows a choice, a smaller dimension lowers all three costs at once; the quality difference is a property of the model, not of nvecd.
+The scanning path is linear in dimension, so halving the dimension roughly halves scan cost. [Benchmarks](/benchmarks#search-latency) measures search latency at dimension 128 only, and [approximate-index recall](/benchmarks#approximate-index-recall) at dimensions 128 and 768. Latency at other dimensions follows the linear scaling but has not been measured. Where the embedding model allows a choice, the quality difference between dimensions is a property of the model, not of nvecd.
 
 `vectors.distance_metric` selects `cosine`, `dot` or `l2`. Cosine normalises, so the store keeps a precomputed norm per vector and reduces the per-candidate work to a dot product.
 
 ## Confirming SIMD is active
 
-The distance kernels have AVX2, NEON and scalar implementations. The server selects one at run time from the CPU's reported features and logs the selection once at startup, in the `simd` field of the `server_starting` line:
+Read the `simd` field of the `server_starting` startup line to see which distance kernel is in use. `Scalar` means neither AVX2 nor NEON is. The kernels have AVX2, NEON and scalar implementations, and the server selects one at run time from the CPU's reported features and logs the selection once at startup:
 
 ```text
 {"time":"<time>","level":"info","event":"server_starting","version":"<version>","simd":"NEON"}
@@ -266,6 +272,8 @@ With `logging.json: false` the same fields come as `[<time>] [info] event=server
 `Scalar` on a machine that should have one of the others points at the build, not the CPU. An AVX2 build is only produced when the compiler accepted `-mavx2` at configure time, which CMake reports as a status line during configuration.
 
 ## Memory sizing
+
+The vector matrix is the part to plan for: it is vectors times dimension times 4 bytes and dominates the store. For everything else, read the server's own fields instead of estimating.
 
 <DocDiagram name="memory-layout" alt="What each store keeps in memory, which INFO field reports it, and which setting bounds it" />
 

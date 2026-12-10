@@ -79,7 +79,7 @@ A bound that is a whole number prints without a fraction (`0 to 1`, not `0.0 to 
 
 ## `events`
 
-Event ingestion and the co-occurrence graph. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+Controls what each context remembers and how co-occurrence scores grow, fade and get pruned. Change `context_buffer_size` for how many items one context holds. Change `max_contexts`, `max_neighbors_per_item` and `min_support` to bound memory. Change `decay_interval_sec` and `decay_factor` for how fast old associations fade. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 <!-- BEGIN GENERATED: options events -->
 | Option | Type | Default | Description |
@@ -172,6 +172,8 @@ Changing `temporal_half_life_sec` or `temporal_cooccurrence` and then restarting
 
 ## `vectors`
 
+Sets how the vector store is sized and how distance is measured. Change `distance_metric` to switch between `cosine`, `dot` and `l2`. `index_presize_dimension` only pre-sizes the ANN index.
+
 <!-- BEGIN GENERATED: options vectors -->
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -179,7 +181,7 @@ Changing `temporal_half_life_sec` or `temporal_cooccurrence` and then restarting
 | `distance_metric` | string | "cosine" | Distance metric for similarity search (`cosine` `dot` `l2`) |
 <!-- END GENERATED: options vectors -->
 
-`index_presize_dimension` must be greater than zero. It only pre-sizes the ANN index.
+`index_presize_dimension` must be greater than zero.
 
 The dimension the store accepts comes from the data instead:
 
@@ -190,7 +192,7 @@ See [Vector search](/docs/vector-search).
 
 ## `similarity`
 
-Search behaviour, fusion weights and the ANN index. See [Vector search](/docs/vector-search) and [Fusion search](/docs/fusion).
+Controls how many results a search returns, how fusion weighs vectors against events, and which ANN index answers vector queries. Change `index_type` to pick the index, `fusion_vector_weight` and `fusion_event_weight` for the blend, and `default_top_k` and `max_top_k` for result counts. See [Vector search](/docs/vector-search) and [Fusion search](/docs/fusion).
 
 <!-- BEGIN GENERATED: options similarity -->
 | Option | Type | Default | Description |
@@ -241,7 +243,7 @@ See [Vector search](/docs/vector-search).
 
 ## `snapshot`
 
-See [Persistence](/docs/persistence).
+Controls where snapshots are written, how often, and how many automatic ones are kept. Set `interval_sec` to take them automatically, `retain` to bound how many stay on disk, and `mode` to choose whether a save blocks writers. See [Persistence](/docs/persistence).
 
 <!-- BEGIN GENERATED: options snapshot -->
 | Option | Type | Default | Description |
@@ -274,6 +276,8 @@ If either step fails, startup aborts with `Error: snapshot.dir <path>: <reason>`
 | `lock` | blocks writes for the duration and reports the finished file synchronously | `OK DUMP_SAVED` |
 
 ## `performance`
+
+Controls the worker threads, connection limits, timeouts and buffer sizes. Raise `max_connections` to admit more clients, lower `connection_timeout_sec` to close idle ones sooner, and change `max_query_bytes` to set the largest request.
 
 <!-- BEGIN GENERATED: options performance -->
 | Option | Type | Default | Description |
@@ -318,7 +322,11 @@ Lowering it to close idle HTTP connections sooner shortens the two TCP limits as
 
 ## `api`
 
+Chooses which listeners the server opens (TCP, HTTP and the Unix socket) and whether requests are rate limited. At least one listener must be enabled.
+
 ### `api.tcp`
+
+The native protocol listener. It is on by default; change `bind` and `port` to move it.
 
 <!-- BEGIN GENERATED: options api.tcp -->
 | Option | Type | Default | Description |
@@ -345,6 +353,8 @@ A Unix-socket-only server sets `api.unix_socket.path` and leaves both `api.tcp.e
 
 ### `api.http`
 
+The HTTP API, off by default. Set `enabled` to open it. Set `cors_enabled` and `cors_allow_origin` to let a browser page call it.
+
 <!-- BEGIN GENERATED: options api.http -->
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -364,6 +374,8 @@ A failed HTTP bind is logged, and the server keeps running on TCP alone. See [HT
 
 ### `api.unix_socket`
 
+A local socket file instead of a port. Set `path` to open it.
+
 <!-- BEGIN GENERATED: options api.unix_socket -->
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
@@ -379,6 +391,8 @@ The Unix socket serves the same protocol as the TCP port, but it bypasses three 
 Filesystem permissions on the socket file are its access control. A failed Unix-socket bind is logged as a warning and does not stop the server.
 
 ### `api.rate_limiting`
+
+A token bucket per client, off by default. Set `enabled` to turn it on. `capacity` is the burst size and `refill_rate` the tokens added per second.
 
 <!-- BEGIN GENERATED: options api.rate_limiting -->
 | Option | Type | Default | Description |
@@ -407,6 +421,8 @@ A request over the limit is answered according to its surface:
 | TCP | `ERROR RATELIMIT Rate limit exceeded`; the connection stays open |
 
 ## `network`
+
+Decides which client addresses may connect. To admit clients from other hosts, add their ranges to `allow_cidrs`. To admit a monitoring system to the health probes and `/metrics` only, use `monitoring_allow_cidrs`.
 
 <!-- BEGIN GENERATED: options network -->
 | Option | Type | Default | Description |
@@ -472,6 +488,8 @@ network:
 ```
 
 ## `logging`
+
+Sets how much the server logs, in which format and where. Change `level` for verbosity, `json` for the line format and `file` to log to a file instead of standard output.
 
 <!-- BEGIN GENERATED: options logging -->
 | Option | Type | Default | Description |
@@ -581,7 +599,7 @@ How often the refusal lines are written is described in [Performance](/docs/perf
 
 ## `cache`
 
-The query cache. See [Query cache](/docs/caching).
+The query cache. Change `max_memory_mb` to size it, `ttl_sec` to expire entries and `min_query_cost_ms` to choose which searches are stored. See [Query cache](/docs/caching).
 
 <!-- BEGIN GENERATED: options cache -->
 | Option | Type | Default | Description |
@@ -611,6 +629,8 @@ Semantic rules:
 `min_query_cost_ms` is the reason a cache can show a low hit rate on a small corpus. A search that finishes faster than the threshold is never stored, so there is nothing to hit.
 
 ## `security`
+
+Sets the password for write and admin commands. Set `requirepass` to require one; empty means no authentication.
 
 <!-- BEGIN GENERATED: options security -->
 | Option | Type | Default | Description |
@@ -643,7 +663,7 @@ A password in a plain YAML file is protected by the file's permissions alone; su
 
 ## `wal`
 
-The write-ahead log. See [Persistence](/docs/persistence).
+The write-ahead log, which makes crash recovery possible. Set `enabled` to turn it on. `sync_on_write` and `sync_interval_ms` trade durability against write throughput. See [Persistence](/docs/persistence).
 
 <!-- BEGIN GENERATED: options wal -->
 | Option | Type | Default | Description |
@@ -686,7 +706,7 @@ Turning it off is a decision to make snapshots the durability boundary for vecto
 
 ## `replication`
 
-Replication between one primary and its replicas.
+Replication between one primary and its replicas. `initial_role` decides whether a new node starts as `primary` or `replica`, and `listen.enabled` opens the port replicas connect to. `password` is what a replica must present to a primary.
 
 <!-- BEGIN GENERATED: options replication -->
 | Option | Type | Default | Description |
@@ -725,6 +745,8 @@ Replicas rebuild their data from the write-ahead log. With `listen.enabled` true
 <!-- END GENERATED: options replication.listen -->
 
 ## `memory`
+
+Caps the process's resident memory. Set `limit_mb` to make the server refuse writes that grow the data set once the limit is reached; 0 disables the cap.
 
 <!-- BEGIN GENERATED: options memory -->
 | Option | Type | Default | Description |

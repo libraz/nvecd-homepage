@@ -79,7 +79,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `events`
 
-イベントの取り込みと共起グラフの設定です。[イベントと共起](/ja/docs/events-and-co-occurrence) を参照してください。
+各コンテキストが何を覚えるか、共起スコアがどう増え、薄れ、刈られるかを決めます。1 つのコンテキストが持つアイテム数は `context_buffer_size` で変えます。メモリの上限は `max_contexts`、`max_neighbors_per_item`、`min_support` で決めます。古い関連付けが薄れる速さは `decay_interval_sec` と `decay_factor` で変えます。[イベントと共起](/ja/docs/events-and-co-occurrence) を参照してください。
 
 <!-- BEGIN GENERATED: options events -->
 | オプション | 型 | 既定値 | 説明 |
@@ -172,6 +172,8 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `vectors`
 
+ベクトルストアの事前サイズと、距離の測り方を決めます。距離尺度は `distance_metric` で `cosine`、`dot`、`l2` から選びます。`index_presize_dimension` は近似インデックス（ANN）の事前サイズを決めるだけです。
+
 <!-- BEGIN GENERATED: options vectors -->
 | オプション | 型 | 既定値 | 説明 |
 |--------|------|---------|-------------|
@@ -179,7 +181,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `distance_metric` | string | "cosine" | 類似検索に用いる距離メトリック (`cosine` `dot` `l2`) |
 <!-- END GENERATED: options vectors -->
 
-`index_presize_dimension` は 0 より大きい必要があります。この値は近似インデックス（ANN）の事前サイズを決めるだけです。
+`index_presize_dimension` は 0 より大きい必要があります。
 
 ストアが受け付ける次元は、データから決まります。
 
@@ -190,7 +192,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `similarity`
 
-検索の挙動、統合の配分、近似インデックスの設定です。[ベクトル検索](/ja/docs/vector-search) と [統合検索](/ja/docs/fusion) を参照してください。
+検索が返す結果の件数、統合検索でベクトルとイベントをどう配分するか、ベクトル検索にどの近似インデックスが答えるかを決めます。インデックスは `index_type` で選びます。配分は `fusion_vector_weight` と `fusion_event_weight` で、結果件数は `default_top_k` と `max_top_k` で決めます。[ベクトル検索](/ja/docs/vector-search) と [統合検索](/ja/docs/fusion) を参照してください。
 
 <!-- BEGIN GENERATED: options similarity -->
 | オプション | 型 | 既定値 | 説明 |
@@ -241,7 +243,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `snapshot`
 
-[永続化](/ja/docs/persistence) を参照してください。
+スナップショットをどこへ、どれだけの頻度で書くか、自動のスナップショットを何個残すかを決めます。自動で取るには `interval_sec`、ディスクに残す数は `retain` で決めます。保存が書き込みをブロックするかどうかは `mode` で選びます。[永続化](/ja/docs/persistence) を参照してください。
 
 <!-- BEGIN GENERATED: options snapshot -->
 | オプション | 型 | 既定値 | 説明 |
@@ -274,6 +276,8 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `lock` | 保存の間、書き込みをブロックし、完成したファイルを同期的に報告する | `OK DUMP_SAVED` |
 
 ## `performance`
+
+ワーカースレッド、接続数の上限、タイムアウト、バッファサイズを決めます。より多くのクライアントを受け入れるには `max_connections` を上げ、待機中のクライアントを早く閉じるには `connection_timeout_sec` を下げます。リクエストの最大サイズは `max_query_bytes` で決めます。
 
 <!-- BEGIN GENERATED: options performance -->
 | オプション | 型 | 既定値 | 説明 |
@@ -318,7 +322,11 @@ HTTP の接続は、受け付けた時点から閉じるまで数えられます
 
 ## `api`
 
+サーバーがどのリスナー（TCP、HTTP、Unix ソケット）を開くか、リクエストにレート制限をかけるかを決めます。少なくとも 1 つのリスナーを有効にする必要があります。
+
 ### `api.tcp`
+
+ネイティブプロトコルのリスナーです。既定で有効です。場所を変えるには `bind` と `port` を変更します。
 
 <!-- BEGIN GENERATED: options api.tcp -->
 | オプション | 型 | 既定値 | 説明 |
@@ -345,6 +353,8 @@ Unix ソケットだけで動かすサーバーは、`api.unix_socket.path` を�
 
 ### `api.http`
 
+HTTP API です。既定では無効で、`enabled` を設定すると開きます。ブラウザのページから呼び出すには、`cors_enabled` と `cors_allow_origin` を設定します。
+
 <!-- BEGIN GENERATED: options api.http -->
 | オプション | 型 | 既定値 | 説明 |
 |--------|------|---------|-------------|
@@ -364,6 +374,8 @@ HTTP のバインドに失敗した場合は、ログに記録され、サーバ
 
 ### `api.unix_socket`
 
+ポートの代わりに使うローカルのソケットファイルです。`path` を設定すると開きます。
+
 <!-- BEGIN GENERATED: options api.unix_socket -->
 | オプション | 型 | 既定値 | 説明 |
 |--------|------|---------|-------------|
@@ -379,6 +391,8 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 ソケットファイルのファイルシステム権限が、そのアクセス制御です。Unix ソケットのバインドに失敗した場合は、警告としてログに記録され、サーバーは停止しません。
 
 ### `api.rate_limiting`
+
+クライアントごとのトークンバケットです。既定では無効で、`enabled` を設定すると有効になります。`capacity` はバーストの大きさ、`refill_rate` は毎秒補充されるトークン数です。
 
 <!-- BEGIN GENERATED: options api.rate_limiting -->
 | オプション | 型 | 既定値 | 説明 |
@@ -407,6 +421,8 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 | TCP | `ERROR RATELIMIT Rate limit exceeded`。接続は開いたまま |
 
 ## `network`
+
+どのクライアントアドレスから接続できるかを決めます。ほかのホストのクライアントを受け入れるには、その範囲を `allow_cidrs` に加えます。監視システムにヘルスプローブと `/metrics` だけを許可するには、`monitoring_allow_cidrs` を使います。
 
 <!-- BEGIN GENERATED: options network -->
 | オプション | 型 | 既定値 | 説明 |
@@ -472,6 +488,8 @@ network:
 ```
 
 ## `logging`
+
+ログの量、形式、出力先を決めます。詳しさは `level`、行の形式は `json` で変え、標準出力の代わりにファイルへ出すには `file` を設定します。
 
 <!-- BEGIN GENERATED: options logging -->
 | オプション | 型 | 既定値 | 説明 |
@@ -581,7 +599,7 @@ network:
 
 ## `cache`
 
-クエリキャッシュの設定です。[クエリキャッシュ](/ja/docs/caching) を参照してください。
+クエリキャッシュの設定です。大きさは `max_memory_mb`、エントリの失効は `ttl_sec`、保存する検索の選別は `min_query_cost_ms` で決めます。[クエリキャッシュ](/ja/docs/caching) を参照してください。
 
 <!-- BEGIN GENERATED: options cache -->
 | オプション | 型 | 既定値 | 説明 |
@@ -611,6 +629,8 @@ network:
 `min_query_cost_ms` は、小さなコーパスでヒット率が低く見える理由でもあります。閾値より速く終わる検索はそもそも保存されないため、ヒットするものが存在しません。
 
 ## `security`
+
+write と admin のコマンドに必要なパスワードを決めます。パスワードを要求するには `requirepass` を設定します。空なら認証はありません。
 
 <!-- BEGIN GENERATED: options security -->
 | オプション | 型 | 既定値 | 説明 |
@@ -643,7 +663,7 @@ network:
 
 ## `wal`
 
-先行書き込みログ（WAL）の設定です。[永続化](/ja/docs/persistence) を参照してください。
+クラッシュ復旧を可能にする先行書き込みログ（WAL）の設定です。有効にするには `enabled` を設定します。`sync_on_write` と `sync_interval_ms` は、耐久性と書き込みスループットのどちらを取るかを決めます。[永続化](/ja/docs/persistence) を参照してください。
 
 <!-- BEGIN GENERATED: options wal -->
 | オプション | 型 | 既定値 | 説明 |
@@ -686,7 +706,7 @@ network:
 
 ## `replication`
 
-1 台のプライマリとそのレプリカの間のレプリケーションです。
+1 台のプライマリとそのレプリカの間のレプリケーションです。新しいノードが `primary` と `replica` のどちらで始まるかを `initial_role` で決め、`listen.enabled` でレプリカが接続するポートを開きます。`password` は、レプリカがプライマリに提示するパスワードです。
 
 <!-- BEGIN GENERATED: options replication -->
 | オプション | 型 | 既定値 | 説明 |
@@ -725,6 +745,8 @@ network:
 <!-- END GENERATED: options replication.listen -->
 
 ## `memory`
+
+プロセスの常駐メモリ量に上限を設けます。`limit_mb` を設定すると、上限に達したあとはデータを増やす書き込みを拒否します。0 なら上限は無効です。
 
 <!-- BEGIN GENERATED: options memory -->
 | オプション | 型 | 既定値 | 説明 |
