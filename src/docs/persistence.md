@@ -35,7 +35,7 @@ Lock mode has no copy-on-write memory cost. During a lock-mode save, a client th
 
 ## The fork sequence
 
-<DocDiagram name="snapshot-fork" alt="A fork-mode save takes a shared read lock on all four stores and captures the WAL sequence under it, then forks. The child serializes the stores while the parent releases the locks and resumes serving." />
+<DocDiagram name="snapshot-fork" alt="A fork-mode save admits the save, takes a shared read lock on the four stores (events, co-occurrence, vectors and metadata), captures the WAL sequence of the highest operation in the image and forks; no write is in flight across these steps. The parent then releases the locks and keeps serving, while the child serializes the copy-on-write image to a temporary file and exits 0 or 1. A completion thread performs the only waitpid() for the child. On exit 0 it writes and fsyncs the checkpoint sidecar, then truncates the WAL up to the captured sequence; on exit 1 it removes the temporary files and leaves the WAL untouched. The snapshot file is published by an atomic rename." />
 
 `DUMP SAVE`, the snapshot scheduler and decay maintenance all start their snapshots through the same routine. A fork-mode save therefore runs in the same order for each:
 
@@ -308,7 +308,7 @@ A legacy text `METASET` record replays under its original pair syntax:
 
 ## Restart recovery
 
-<DocDiagram name="recovery" alt="At startup the server selects the newest snapshot that has a valid checkpoint sidecar and loads it. It then opens the WAL and replays only the records after the checkpointed sequence." />
+<DocDiagram name="recovery" alt="With the WAL enabled, startup runs five steps. The server selects and loads the newest snapshot whose checkpoint sidecar validates, opens the WAL and recovers its sequence, not below the checkpoint, and replays only the records after the checkpoint. Only then is the WAL handed to the write handlers and the fork writer, so no record is applied twice or appended a second time. Finally the ANN index is rebuilt from the restored store and the server starts serving. With wal.enabled false, the newest valid snapshot is loaded and nothing is replayed." />
 
 Before recovery, the server creates any missing directory it needs, parents included, each with mode `0700`: `snapshot.dir` always, and `wal.dir` when the WAL is enabled. A directory it cannot create or write to aborts startup with `Error: snapshot.dir <path>: <reason>` (or `wal.dir`) and exit status 1.
 
