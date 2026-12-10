@@ -227,7 +227,7 @@ For reads, yes; for data size and writes, no. One primary streams its WAL to rea
 
 ### What is the write ceiling?
 
-Not measured through the server. All writes go to one node, and each one is logged and applied in order under a single write lock. The ingest figures that exist come from library calls with no network in the path, on the event side only: a stream with more contexts than `events.max_contexts` keeps, so contexts are evicted throughout. [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale) has them, with the longest single write, and [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
+Not measured through the server. All writes go to one node, and each one is logged and applied in order under a single write lock. With `wal.sync_on_write: true`, each write also takes its own fsync inside that lock, so the ceiling is about one write per fsync of the device. The only ingest benchmark calls the library with no network in the path, on the event side only: a stream with more contexts than `events.max_contexts` keeps, so contexts are evicted throughout. [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale) describes it, including the longest single write, and [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
 
 ## Security
 
@@ -381,7 +381,7 @@ They can return fewer than `top_k` rows. On `hnsw` and `ivf`, a filtered query f
 
 ### Are the benchmarks honest? What hardware, what baseline, and how do I reproduce them?
 
-They measure the engine called as a library, with no network and no server in the path. [Measurement environment](/benchmarks#measurement-environment) gives the machine and the method, and the [Benchmarks](/benchmarks) page says how to run each binary. The baseline is nvecd's own exhaustive scan. No other system is compared. [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
+They are not a comparison. No other system is measured, and the baseline is nvecd's own exhaustive scan. They measure the engine called as a library on one machine, with no network and no server in the path. [Measurement environment](/benchmarks#measurement-environment) gives the machine and the method, and the [Benchmarks](/benchmarks) page says how to run each binary. [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
 
 ### Approximate-index recall looks fine on synthetic data. What about real embeddings?
 

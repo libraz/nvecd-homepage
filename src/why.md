@@ -64,4 +64,4 @@ nvecd has not reached 1.0. The snapshot format and the client library ABI have b
 - [Getting started](/docs/getting-started) - one session end to end: events, vectors, the three search modes and a snapshot.
 - [Recommendations](/docs/use-cases/recommendations) - a recommender built from events alone.
 - [E-commerce](/docs/use-cases/e-commerce) - adding product vectors and adaptive fusion.
-- [Benchmarks](/benchmarks) - measured search latency and index recall, with the measurement environment.
+- [Benchmarks](/benchmarks) - how search latency, index recall and event ingest are measured, on what machine, and what is not measured.
