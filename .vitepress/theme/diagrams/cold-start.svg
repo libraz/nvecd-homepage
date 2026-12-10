@@ -15,21 +15,21 @@
       .dg .h{font-size:12.5px;font-weight:500}
       .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
       .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
-      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
       .dg .grp{fill:var(--dg-group,#edeae4)}
       .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
-      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
       .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
       .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
       .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
-      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
       .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
       .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
       .dg .dash{stroke-dasharray:5 4}
-      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
       .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
       .dg .ah3{fill:var(--dg-muted,#6e7781)}
-      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
       .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
       .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
       .dg .warnt{fill:var(--dg-warn,#a3401f)}
@@ -68,10 +68,10 @@
   <text class="mono" x="440" y="278" text-anchor="middle">0</text>
   <text class="mono" x="600" y="278" text-anchor="middle">25</text>
   <text class="mono" x="760" y="278" text-anchor="middle">50</text>
-  <text class="mono" x="480" y="104">0.83</text>
-  <text class="mono" x="608" y="154">0.55</text>
-  <text class="mono" x="480" y="246">0.17</text>
-  <text class="mono" x="608" y="196">0.45</text>
+  <text class="s" x="480" y="104">0.83</text>
+  <text class="s" x="608" y="154">0.55</text>
+  <text class="s" x="480" y="246">0.17</text>
+  <text class="s" x="608" y="196">0.45</text>
   <text class="mono" x="376" y="322">vector_weight = 0.9 − 0.7 × min(1, n / 50)</text>
   <text class="mono" x="664" y="322">event_weight = 1 − vector_weight</text>
 
