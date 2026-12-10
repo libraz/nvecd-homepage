@@ -252,10 +252,10 @@ cd nvecd
 make
 ```
 
-このラッパーはビルドタイプを渡しません。そのため素の `make` では、警告は有効で、最適化レベルが選択されていないビルドができます。計測や配備に使うビルドでは、configure の段階でビルドタイプを指定してください。
+このラッパーはビルドタイプを渡しません。ビルドタイプなしで configure すると `Release` が選ばれるので、素の `make` で最適化されたビルドができます。デバッグビルドにするには、configure の段階でビルドタイプを指定してください。
 
 ```bash
-make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Release" configure
+make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Debug" configure
 make
 ```
 
@@ -263,7 +263,7 @@ make
 
 | 変数 | CMake に渡る条件 | 例 |
 |---|---|---|
-| `CMAKE_OPTIONS` | `configure` ターゲットだけが読みます | `make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Release" configure` |
+| `CMAKE_OPTIONS` | `configure` ターゲットだけが読みます | `make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Debug" configure` |
 | `BUILD_TESTS` | コマンドラインか環境変数で指定したときだけ | `make BUILD_TESTS=OFF configure` |
 | `PREFIX`（インストール先プレフィックス） | コマンドラインか環境変数で指定したときだけ | `make PREFIX=/opt/nvecd install` |
 
@@ -285,7 +285,7 @@ cmake --build build --parallel
 | `Debug` | `-g -O0 -fno-omit-frame-pointer` |
 | `Release` | `-O3 -DNDEBUG` |
 | `RelWithDebInfo` | そのタイプに対する CMake の既定値 |
-| （未指定） | どちらも設定されず、共通の警告フラグとアーキテクチャフラグだけが効きます |
+| （未指定） | `Release` として扱います |
 
 どのビルドにも `-Wall -Wextra -Wpedantic` と、後述する `NVECD_PORTABLE_BUILD` が決めるアーキテクチャフラグが付きます。さらに nvecd 自身のターゲットでは、`-Wswitch` をエラーに格上げしています。そのため列挙子を追加すると、その値について判断しているすべての switch でビルドが止まります。
 
