@@ -272,7 +272,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 どちらかに失敗すると起動を中止し、`Error: snapshot.dir <path>: <reason>` を出力して終了ステータス 1 で終了します。たとえば `Error: snapshot.dir /var/lib/nvecd/snapshots: Permission denied` です。
 
-`default_filename` は、クライアントが渡したパスとまったく同じように検証されます。相対パスは `dir` を基準に解決し、絶対パスはそのまま使います。どちらも、解決した結果が `dir` の外を指すなら拒否されます。値が空の場合は、タイムスタンプ付きの名前にフォールバックします。
+`default_filename` は、クライアントが渡したパスとまったく同じように検証されます。空白や制御文字を含む名前、`..` の要素を持つ名前、`dir` そのものかその外を指す名前は拒否されます。相対パスは `dir` を基準に解決し、絶対パスは `dir` 内のファイルを指すときだけ受け付けられます。値が空の場合は、タイムスタンプ付きの名前にフォールバックします。
 
 `retain` は名前で選びます。数えて刈り込むのは、`dir` 内の `auto_*.nvec` という名前、つまりスケジューラが書く名前のファイルだけです。そのため、明示的な `DUMP SAVE` が作ったファイルは、そうした名前を付けない限り削除されません。
 
@@ -280,7 +280,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 | `mode` | 保存の進め方 | `DUMP SAVE` の応答 |
 |---|---|---|
-| `fork` | コピーオンライト。書き込みが止まるのは、シーケンスの捕捉と `fork()` の間だけ。その後は子プロセスがイメージを書き出し、その間も書き込みは続く。メモリ使用量は、その間に書き換えられたページの分だけ増える | `OK DUMP_SAVE_STARTED` |
+| `fork` | コピーオンライト。書き込みが止まるのは、シーケンスの取得と `fork()` の間だけ。その後は子プロセスがイメージを書き出し、その間も書き込みは続く。メモリ使用量は、その間に書き換えられたページの分だけ増える | `OK DUMP_SAVE_STARTED` |
 | `lock` | 保存の間、書き込みをブロックし、完成したファイルを同期的に報告する | `OK DUMP_SAVED` |
 
 WAL が無効のときは、共起スコアを実際に変える減衰のたび（既定では 1 時間ごと）に、`interval_sec` が 0 でも、`dir` の `maintenance.nvec` へ `fork` スナップショットが取られます。
@@ -380,7 +380,7 @@ HTTP API です。既定では無効で、`enabled` を設定すると開きま�
 
 `cors_allow_origin` が空のときは、ヘッダを `null` として送らず、省きます。そのため、`cors_enabled` だけではどのオリジンも許可されません。
 
-HTTP のバインドに失敗した場合は、ログに記録され、サーバーは TCP のみで動作を続けます。[HTTP API](/ja/docs/http-api) を参照してください。
+HTTP のバインドに失敗した場合は、ログに記録され、サーバーは TCP リスナーと Unix ソケットのうち起動できたもので動作を続けます。3 つのどれも起動できなかったときだけ起動に失敗します。[HTTP API](/ja/docs/http-api) を参照してください。
 
 ### `api.unix_socket`
 
@@ -398,7 +398,7 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 - `performance.max_connections_per_ip`
 - レート制限
 
-ソケットファイルのファイルシステム権限が、そのアクセス制御です。Unix ソケットのバインドに失敗した場合は、警告としてログに記録され、サーバーは停止しません。
+ソケットファイルのファイルシステム権限が、そのアクセス制御です。Unix ソケットのバインドに失敗した場合は `listener_start_failed` としてログに記録され、サーバーは TCP リスナーと HTTP のうち起動できたもので動作を続けます。3 つのどれも起動できなかったときだけ起動に失敗します。TCP かレプリケーションのバインドに失敗すると、起動は止まります。
 
 ### `api.rate_limiting`
 
@@ -446,6 +446,8 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 検査はフェイルクローズです。明示的な空のリスト（`allow_cidrs: []`）はすべてのアドレスを拒否しますが、サーバーは起動します。すべてのエントリは CIDR として解析できる必要があります。解析できないエントリは、読み飛ばされず、読み込みそのものを失敗させます。
 
 `allow_cidrs` と `monitoring_allow_cidrs` に書けるのは、IPv4 のアドレスと範囲だけです。IPv6 のエントリは有効な CIDR ではないため、読み込みが `network.allow_cidrs entry is not a valid CIDR: <entry>`（`monitoring_allow_cidrs` では対応するキー名）で失敗します。IPv6 で接続するクライアントはサポートされません。TCP リスナーは IPv4 ソケットを開き、IPv6 のピアアドレスはどのエントリにも一致しないためです。
+
+バインドアドレスも IPv4 です。`api.tcp.bind`、`api.http.bind`、`replication.listen.bind` は IPv4 アドレスを取り、全インターフェースは `0.0.0.0` で指定します。空の値は `<key> must not be empty` で、設定の読み込みが失敗します。`localhost` のようなホスト名を含むそれ以外の値も、`<key> must be an IPv4 address: <value>` で失敗します。
 
 `allow_cidrs` を検査する場所は次のとおりです。
 
@@ -538,6 +540,7 @@ network:
 | `config_secret_from_env` | info | — | 起動時に環境変数が秘密の値を与えた。行は設定キーと変数の名前を示し、値は書かない |
 | `server_starting` | info | — | 設定を適用し、サーバーの起動を始めた。`version` と `simd` がビルドと使っている距離計算の実装を示す |
 | `network_acl_empty` | warn | — | TCP、HTTP、レプリケーションのいずれかのリスナーが有効なのに `network.allow_cidrs` が空。起動時に 1 回だけ書く |
+| `wal_without_snapshots` | warn | — | `wal.enabled` が true なのに `snapshot.interval_sec` が 0。起動時に 1 回だけ書きます |
 | `recovery_snapshot_loaded` | info | — | 起動時の復旧が `filepath` のスナップショットを読み込んだ |
 | `recovery_skipped` | warn | — | 起動時の復旧が、`reason` の理由で手元のデータを読み込まなかった |
 | `config_validated` | info | — | `path` の設定ファイルが検証を通った。読み込んだときと、`CONFIG VERIFY` のたびに書く |
@@ -701,6 +704,8 @@ write と admin のコマンドに必要なパスワードを決めます。パ�
 |---|---|
 | 有効 | `snapshot.dir` と同じ方法で作成される。親ディレクトリも作り、モードは `0700`、書き込めるかも確認する。失敗すると、`Error: wal.dir <path>: <reason>` を出力して起動を中止する |
 | 無効 | 作成しない |
+
+`enabled` が true で `snapshot.interval_sec` が 0 のとき、サーバーは起動時に警告 `wal_without_snapshots` を 1 回ログに出力します。[永続化](/ja/docs/persistence) を参照してください。
 
 `sync_on_write` と `sync_interval_ms` は、耐久性と書き込みスループットのどちらを取るかを決めます。`sync_on_write` が true の間、`sync_interval_ms` は効きません。
 

@@ -41,10 +41,10 @@ make rebuild    # build/ を削除して一からビルド
 make run        # ビルドして examples/config.yaml でサーバーを起動
 ```
 
-`make` は既存の CMake キャッシュを再利用します。CMake オプションを変えるには、新しい値で configure をやり直します。
+素の `make` は `Release` でビルドするため、アサーションは取り除かれます。アサーションを動かすツリーは `-DCMAKE_BUILD_TYPE=Debug` で configure してください。`make` は既存の CMake キャッシュを再利用します。CMake オプションを変えるには、新しい値で configure をやり直します。
 
 ```bash
-make CMAKE_OPTIONS="-DENABLE_ASAN=ON" configure
+make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Debug -DENABLE_ASAN=ON" configure
 make
 ```
 
@@ -216,7 +216,7 @@ ctest --test-dir build-tsan -L concurrency --output-on-failure
 ## カバレッジ
 
 ```bash
-cmake -B build-coverage -DENABLE_COVERAGE=ON
+cmake -B build-coverage -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
 cmake --build build-coverage --parallel
 cmake --build build-coverage --target coverage
 ```

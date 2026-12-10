@@ -272,7 +272,7 @@ At startup the server prepares `dir` in two steps:
 
 If either step fails, startup aborts with `Error: snapshot.dir <path>: <reason>` and exit status 1, for example `Error: snapshot.dir /var/lib/nvecd/snapshots: Permission denied`.
 
-`default_filename` is validated exactly like a client-supplied path. A relative name is resolved against `dir`, an absolute one is used as given, and either is refused if it resolves outside `dir`. An empty value falls back to a timestamped name.
+`default_filename` is validated exactly like a client-supplied path. A name holding whitespace or a control character is refused, as is a name with a `..` component and a name that resolves to `dir` itself or outside it. A relative name is resolved against `dir`, and an absolute one is accepted only when it names a file inside `dir`. An empty value falls back to a timestamped name.
 
 `retain` selects by name. It counts and prunes only files in `dir` named `auto_*.nvec`, the names the scheduler writes. A file from an explicit `DUMP SAVE` is therefore never removed, unless it is given such a name.
 
@@ -380,7 +380,7 @@ The HTTP API, off by default. Set `enabled` to open it. Set `cors_enabled` and `
 
 An empty `cors_allow_origin` omits the header rather than sending `null`. `cors_enabled` alone therefore does not permit any origin.
 
-A failed HTTP bind is logged, and the server keeps running on TCP alone. See [HTTP API](/docs/http-api).
+A failed HTTP bind is logged, and the server keeps running on the TCP listener and the Unix socket, whichever of them started. Startup fails only when none of the three did. See [HTTP API](/docs/http-api).
 
 ### `api.unix_socket`
 
@@ -398,7 +398,7 @@ The Unix socket serves the same protocol as the TCP port, but it bypasses three 
 - `performance.max_connections_per_ip`;
 - rate limiting.
 
-Filesystem permissions on the socket file are its access control. A failed Unix-socket bind is logged as a warning and does not stop the server.
+Filesystem permissions on the socket file are its access control. A failed Unix-socket bind is logged as `listener_start_failed`, and the server keeps running on the TCP or HTTP listener, whichever started. Startup fails only when none of the three did. A failed TCP or replication bind stops startup.
 
 ### `api.rate_limiting`
 
@@ -446,6 +446,8 @@ The list defaults to `["127.0.0.1/32"]`, with or without a configuration file. A
 The check is fail-closed. An explicit empty list (`allow_cidrs: []`) denies every address, and the server still starts. Every entry must parse as a CIDR; an entry that does not fails the load rather than being skipped.
 
 `allow_cidrs` and `monitoring_allow_cidrs` take IPv4 addresses and ranges only. An IPv6 entry is not a valid CIDR, so it fails the load with `network.allow_cidrs entry is not a valid CIDR: <entry>` (or the `monitoring_allow_cidrs` equivalent). Clients connecting over IPv6 are not supported: the TCP listener opens an IPv4 socket, and an IPv6 peer address never matches an entry.
+
+The bind addresses are IPv4 as well. `api.tcp.bind`, `api.http.bind` and `replication.listen.bind` take an IPv4 address, with `0.0.0.0` for every interface. An empty value fails the load with `<key> must not be empty`. Any other value, a host name such as `localhost` included, fails it with `<key> must be an IPv4 address: <value>`.
 
 Where `allow_cidrs` is checked:
 
@@ -538,6 +540,7 @@ Each line names what happened in its `event` field. A line under `server_warning
 | `config_secret_from_env` | info | — | an environment variable supplied a secret key at startup; the line names the key and the variable, never the value |
 | `server_starting` | info | — | the configuration is applied and the server is starting; `version` and `simd` name the build and the distance implementation in use |
 | `network_acl_empty` | warn | — | `network.allow_cidrs` is empty while the TCP, HTTP or replication listener is enabled; written once at startup |
+| `wal_without_snapshots` | warn | — | `snapshot.interval_sec` is 0 while `wal.enabled` is true; written once at startup |
 | `recovery_snapshot_loaded` | info | — | startup recovery loaded the snapshot named in `filepath` |
 | `recovery_skipped` | warn | — | startup recovery did not load local data, for the `reason` given |
 | `config_validated` | info | — | the configuration file named in `path` passed validation; written when it is loaded and on every `CONFIG VERIFY` |
@@ -701,6 +704,8 @@ The write-ahead log, which makes crash recovery possible. Set `enabled` to turn 
 |---|---|
 | enabled | created the same way as `snapshot.dir`: missing parents included, mode `0700`, writability checked. Startup aborts with `Error: wal.dir <path>: <reason>` when this fails |
 | disabled | not created |
+
+With `enabled` true and `snapshot.interval_sec` 0, the server logs the warning `wal_without_snapshots` once at startup. See [Persistence](/docs/persistence).
 
 `sync_on_write` and `sync_interval_ms` trade durability against write throughput. `sync_interval_ms` has no effect while `sync_on_write` is true:
 
