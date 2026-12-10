@@ -1,6 +1,6 @@
 ---
-title: "nvecd recommendations: co-occurrence from events alone"
-description: "Build an item recommender in nvecd from interaction events alone: pick context keys, score interactions, query with SIM and REC, and age out old associations."
+title: Recommendations without training, from co-occurrence
+description: 'Build "bought together" recommendations in nvecd from interaction events alone, with no model to train: context keys, scoring, SIM and REC, and decay.'
 ---
 
 # Recommendations
