@@ -24,6 +24,7 @@
   "packageManager": "yarn@4.18.0",
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "gray-matter": "^4.0.3",
     "vitepress": "^1.6.4"
   },
   "dependencies": {

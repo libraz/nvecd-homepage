@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import matter from 'gray-matter'
 
 /**
  * Build-time generator for `llms.txt` (https://llmstxt.org).
@@ -133,12 +134,8 @@ function sourcePathForLink(srcDir: string, link: string): string {
 function readDescription(srcDir: string, link: string): string | null {
   const file = sourcePathForLink(srcDir, link)
   if (!existsSync(file)) return null
-  const raw = readFileSync(file, 'utf-8')
-  const fm = raw.match(/^---\n([\s\S]*?)\n---/)
-  if (!fm) return null
-  const line = fm[1].match(/^description:\s*(.+)$/m)
-  if (!line) return null
-  return line[1].trim().replace(/^["']|["']$/g, '')
+  const { description } = matter(readFileSync(file, 'utf-8')).data
+  return typeof description === 'string' && description.trim() ? description.trim() : null
 }
 
 /** Build the public URL for a site-relative route. */
