@@ -183,7 +183,7 @@
 
     <text class="lbl" x="728" y="218">上限</text>
     <text class="s" x="728" y="255">アイテムごとに強い共起の相手だけを残す</text>
-    <text class="s" x="728" y="293">下限未満のエッジを消す</text>
+    <text class="s" x="728" y="293">下限未満のペアを消す</text>
     <text class="s" x="728" y="316">絶対値で判定し、書き込み内で適用</text>
 
     <text class="s" x="480" y="380" text-anchor="middle">インデックスは各コンテキストが現在保持する状態に従います。イベントは、新しい状態と置き換えた状態の差分だけペアを変化させます。</text>

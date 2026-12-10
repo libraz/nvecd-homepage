@@ -107,7 +107,7 @@
   <g data-i18n="ja">
     <text class="lbl" x="40" y="46">グローバル減衰</text>
     <text class="s" x="40" y="66">減衰スケジューラが一定間隔でインデックス全体を古くする</text>
-    <text class="s" x="64" y="100">1 本のエッジのスコア。間隔ごとに 1 回</text>
+    <text class="s" x="64" y="100">1 つのペアのスコア。間隔ごとに 1 回</text>
     <text class="h" x="56" y="220">関連はどれだけ古いか</text>
     <text class="s" x="56" y="260">すべてのペアと人気度に一律。遅延評価で定数時間に適用し、</text>
     <text class="s" x="56" y="278">下限を下回ったものは後のスイープが取り除く</text>
