@@ -361,10 +361,10 @@ nvecd-cli -p 11017 REC u_alice 20 explore=0.1:5
 
 ## 関連ページ
 
-- [イベントと共起](/ja/docs/events-and-co-occurrence): スコアの計算規則、2 つの減衰、刈り込みの詳細。
-- [統合検索](/ja/docs/fusion): 順位による統合と 2 つのソースの重みづけ。
-- [プロトコル](/ja/docs/protocol): 探索ブロックの正確なワイヤ形式。
-- [レプリケーション](/ja/docs/replication): レプリカからのフィード読み取り。
-- [設定](/ja/docs/configuration#events): `events.*` のすべてのキーと、その既定値と範囲。
-- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
-- [ベンチマーク](/ja/benchmarks): 計測した内容と機材。
+- [イベントと共起](/ja/docs/events-and-co-occurrence) - スコアの計算規則、2 つの減衰、刈り込みの詳細
+- [統合検索](/ja/docs/fusion) - 順位による統合と 2 つのソースの重みづけ
+- [プロトコル](/ja/docs/protocol) - 探索ブロックの正確なワイヤ形式
+- [レプリケーション](/ja/docs/replication) - レプリカからのフィード読み取り
+- [設定](/ja/docs/configuration#events) - `events.*` のすべてのキーと、その既定値と範囲
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式
+- [ベンチマーク](/ja/benchmarks) - 計測した内容と機材
