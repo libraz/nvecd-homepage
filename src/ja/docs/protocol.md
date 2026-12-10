@@ -1802,12 +1802,12 @@ nvecd-cli: --password-file and --password-env are mutually exclusive
 
 | 応答 | 表示 |
 |---|---|
-| 検索の応答 | `(N results)` に続けて `1) <id> (score: <score>)` の行。スコアはワイヤで送られた値のまま（小数 4 桁） |
+| 検索の応答 | `(N results)` に続けて `1) <id> (score: <score>)` の行。スコアはプロトコル上で送られた値のまま（小数 4 桁） |
 | `GET <var>` | 値だけ |
 | `OK <WORD>` のステータス応答 | `OK ` を除いた語 |
 | `OK DEBUG_ON`、`OK DEBUG_OFF` | `Debug mode enabled`、`Debug mode disabled` |
 
-`--raw` は整形せず、応答を受信したとおりに表示します。`--raw` でも、エラーは stderr にワイヤ上の表記のまま出ます。
+`--raw` は整形せず、応答を受信したとおりに表示します。`--raw` でも、エラーは stderr に生の応答の表記のまま出ます。
 
 ```bash
 $ nvecd-cli --raw SIM item1 2

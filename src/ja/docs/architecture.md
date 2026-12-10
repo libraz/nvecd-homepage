@@ -37,7 +37,7 @@ nvecd は単一のプロセスで、すべてのデータをメモリに保持�
 
 - キーを導出する `cache_key_generator`
 - 格納するエントリを圧縮する `result_compressor`
-- アイテム ID から、それを含むキャッシュキーへの逆引き索引
+- アイテム ID から、それを含むキャッシュキーへの逆引きインデックス
 
 **ストア**。データを保持します。
 
@@ -157,7 +157,7 @@ HTTP 側はリアクタを通りません。TCP との違いと、合流する�
 | `SnapshotCoordinator` の検索ゲート（`shared_mutex`） | `SIM`・`SIMV`・`REC`・`TOP` は共有で保持する。`DUMP LOAD` の反映は書き込みゲートに続いてこれを排他で保持する |
 | `SnapshotCoordinator` の受付ミューテックス（`mutex`） | スナップショットのセッション（lock モードの保存、読み込み、子プロセスができるまでの fork の捕捉、保持数の整理）を一度に 1 つだけ受け付ける。実行中の fork の子プロセスも 1 つと数え、シャットダウンの開始後は何も受け付けない |
 | `write_serialization_gate`（`mutex`） | 変更と WAL 追記の組、および世代カウンタ |
-| `SimilarityCache::mutex_`（`shared_mutex`） | LRU リスト、エントリのマップ、逆引き索引 |
+| `SimilarityCache::mutex_`（`shared_mutex`） | LRU リスト、エントリのマップ、逆引きインデックス |
 | `SimilarityEngine::ann_publication_mutex_`（`shared_mutex`） | ベクトルストアの世代と対で公開される ANN のラベル対応 |
 | `IoReactor::connections_mutex_` | リアクタのディスクリプタ表 |
 
