@@ -199,7 +199,7 @@ There is no bound. The primary acknowledges a write before any replica has it. `
 
 Vectors are arithmetic: about N × D × 4 bytes for the float32 matrix, plus a few bytes and the ID per vector. One million vectors of 768 dimensions take about 3 GB. An `hnsw` or `ivf` index is a separate allocation on top, and its size has no published formula.
 
-Events have no formula. Their memory depends on how many neighbours each item accumulates, and with the defaults the graph is unbounded. Bound it with `events.max_contexts`, `events.max_neighbors_per_item` and `events.min_support`. Add the query cache, 32 MB by default, and headroom for a fork-mode snapshot, which copies every page a write touches while it runs.
+Events have no closed formula, because their memory depends on how many co-occurrence partners each item accumulates. The units are 24 bytes per stored state plus each context's name and list, and one 12-byte slot per partner in an item's partner table, which is kept at most three quarters full. A linked pair has an entry in each item's table. [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale) reports the process RSS after a modelled production stream with the bounds below set. With the defaults the graph is unbounded. Bound it with `events.max_contexts`, `events.max_neighbors_per_item` and `events.min_support`. Add the query cache, 32 MB by default, and headroom for a fork-mode snapshot, which copies every page a write touches while it runs.
 
 Size the machine by `process_rss_bytes`. `used_memory_bytes` in `INFO` counts events, vectors and co-occurrence only; it leaves out the cache, the ANN index and item metadata. See [Memory sizing](/docs/performance#memory-sizing).
 
