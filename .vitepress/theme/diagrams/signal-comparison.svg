@@ -109,7 +109,7 @@
     <text class="s" x="584" y="186">両方のリストをプロセス内で融合</text>
     <text class="h" x="615" y="215" text-anchor="middle">共起インデックス</text>
     <text class="h" x="813" y="215" text-anchor="middle">ベクトルインデックス</text>
-    <text class="s" x="524" y="284">書き込み経路は 1 つ。スナップショットと WAL で両方の信号を復元</text>
+    <text class="s" x="524" y="284">書き込み経路は 1 つ。スナップショットと WAL で両方のシグナルを復元</text>
 
     <text class="s" x="480" y="368" text-anchor="middle">nvecd は両方のスコアリストがある場所で統合します。その代わり、どのノードも全データをメモリに保持します。</text>
   </g>

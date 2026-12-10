@@ -138,7 +138,7 @@
 
     <text class="s" x="253" y="197" text-anchor="middle">ミス</text>
 
-    <text class="h" x="300" y="94">両方の信号を検索</text>
+    <text class="h" x="300" y="94">両方のシグナルを検索</text>
     <text class="s" x="284" y="112"><tspan class="mono">min(top_k × 3, max_top_k)</tspan> 件ずつ</text>
     <text class="h" x="296" y="142">共起検索</text>
     <text class="s" x="296" y="158">問い合わせ項目の近傍</text>

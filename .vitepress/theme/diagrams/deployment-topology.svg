@@ -135,7 +135,7 @@
 
     <text class="lbl" x="362" y="304" text-anchor="end">ローカルディスク</text>
     <text class="h" x="392" y="296">スナップショット</text>
-    <text class="s" x="392" y="313">両方の信号を 1 ファイルに</text>
+    <text class="s" x="392" y="313">両シグナルを 1 ファイルに</text>
     <text class="h" x="532" y="296">先行書き込みログ</text>
     <text class="s" x="532" y="313">任意。再起動時に再生</text>
 
@@ -148,6 +148,6 @@
     <text class="s" x="792" y="192">どのノードも全データを</text>
     <text class="s" x="792" y="207">メモリに保持</text>
 
-    <text class="s" x="480" y="368" text-anchor="middle">1 つのプロセスが両方の信号を保持します。イベントもベクトルも同じ接続で届き、1 回の問い合わせでどちらか一方、または両方から順位を返します。</text>
+    <text class="s" x="480" y="368" text-anchor="middle">1 つのプロセスが両方のシグナルを保持します。イベントもベクトルも同じ接続で届き、1 回の問い合わせでどちらか一方、または両方から順位を返します。</text>
   </g>
 </svg>

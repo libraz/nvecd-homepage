@@ -131,19 +131,19 @@
     <text class="s" x="40" y="244">ベクトルに近いものを</text>
     <text class="s" x="40" y="260">問い合わせる</text>
 
-    <text class="lbl" x="264" y="102">イベント信号</text>
+    <text class="lbl" x="264" y="102">イベントのシグナル</text>
     <text class="s" x="344" y="156" text-anchor="middle">コンテキスト別の履歴</text>
     <text class="s" x="536" y="156" text-anchor="middle">同時に現れた項目</text>
-    <text class="lbl" x="264" y="230">ベクトル信号</text>
+    <text class="lbl" x="264" y="230">ベクトルのシグナル</text>
     <text class="s" x="344" y="284" text-anchor="middle">項目ごとに 1 本</text>
 
     <text class="lbl" x="712" y="102">検索</text>
-    <text class="s" x="712" y="144">一方の信号、または</text>
+    <text class="s" x="712" y="144">一方のシグナル、または</text>
     <text class="s" x="712" y="160">両方を融合して順位付け</text>
     <text class="s" x="904" y="273" text-anchor="end">デフォルト</text>
 
     <text class="s" x="460" y="338" text-anchor="middle">項目とスコアの順位付きリスト</text>
 
-    <text class="s" x="480" y="392" text-anchor="middle">2 つの信号は独立しています。イベントだけ、ベクトルだけ、その両方、どれからでも項目は見つかります。</text>
+    <text class="s" x="480" y="392" text-anchor="middle">2 つのシグナルは独立しています。イベントだけ、ベクトルだけ、その両方、どれからでも項目は見つかります。</text>
   </g>
 </svg>
