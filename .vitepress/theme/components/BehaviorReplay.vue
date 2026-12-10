@@ -50,7 +50,7 @@ const COPY: Record<'en' | 'ja', {
     note: '実際のセッションの再生です。コマンドとスコアは、どれもサーバーが返したものです。',
     cases: '用途を選んで読み替える',
     toCase: 'コマンドとガイド',
-    steps: ['行動を記録', '一緒に選ばれたもの', 'ベクトルを追加', '1 つの順位に'],
+    steps: ['行動を記録', '一緒に選ばれたもの', 'ベクトルを追加', '順位をまとめる'],
     captions: [
       (c) => `EVENT は、${c.ctx}が${c.item}に対して行った操作を、強さを表すスコアつきで記録します。同じ${c.ctx}が選んだ${c.item}同士が結ばれ、結びつきの重みは 2 つのスコアの積です。`,
       (c) => `イベントモードの SIM は、widget と一緒に選ばれた${c.item}を、結びつきの重みの順に並べます。ベクトルは使いません。`,
@@ -196,9 +196,8 @@ function buildGraph({ W, ITEM, CTX, xs, label }: (typeof GEOMETRY)['wide']) {
   return { W, ITEM, CTX, nodes, memberships, links, vectorGlyphs, arc }
 }
 
-/** Phones switch to the narrow geometry after mount; the server renders the wide one. */
-const narrow = ref(false)
-const graph = computed(() => buildGraph(narrow.value ? GEOMETRY.narrow : GEOMETRY.wide))
+/** Both geometries are rendered; CSS shows the one that fits, so the first paint is already right. */
+const graphs = (['wide', 'narrow'] as const).map((key) => ({ key, ...buildGraph(GEOMETRY[key]) }))
 
 // ---------------------------------------------------------------- Rankings
 
@@ -268,9 +267,6 @@ function hold(on: boolean) {
 }
 
 onMounted(() => {
-  const phone = window.matchMedia('(max-width: 760px)')
-  narrow.value = phone.matches
-  phone.addEventListener('change', (e) => (narrow.value = e.matches))
   reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reducedMotion.value || !root.value) return
   observer = new IntersectionObserver(
@@ -326,10 +322,17 @@ onBeforeUnmount(() => {
     </p>
 
     <div class="nv-replay__body">
-      <svg class="nv-graph" :class="{ 'is-narrow': narrow }" :viewBox="`0 0 ${graph.W} ${H}`" aria-hidden="true">
+      <svg
+        v-for="g in graphs"
+        :key="g.key"
+        class="nv-graph"
+        :class="`is-${g.key}`"
+        :viewBox="`0 0 ${g.W} ${H}`"
+        aria-hidden="true"
+      >
         <g class="nv-graph__members">
           <line
-            v-for="(m, i) in graph.memberships"
+            v-for="(m, i) in g.memberships"
             :key="`m${i}`"
             class="nv-fade"
             :class="{ 'is-on': shown(m.beat) }"
@@ -340,16 +343,16 @@ onBeforeUnmount(() => {
           />
         </g>
 
-        <path class="nv-graph__arc nv-fade" :class="{ 'is-on': shown(graph.arc.beat) }" :d="graph.arc.d" />
+        <path class="nv-graph__arc nv-fade" :class="{ 'is-on': shown(g.arc.beat) }" :d="g.arc.d" />
 
-        <g v-for="l in graph.links" :key="l.item" class="nv-fade" :class="{ 'is-on': shown(l.beat) }">
+        <g v-for="l in g.links" :key="l.item" class="nv-fade" :class="{ 'is-on': shown(l.beat) }">
           <line class="nv-graph__link" :x1="l.x1" :y1="ROW_Y" :x2="l.x2" :y2="ROW_Y" />
           <text class="nv-graph__formula" :x="l.lx" :y="l.fy" text-anchor="middle">{{ l.formula }}</text>
           <text class="nv-graph__weight" :x="l.lx" :y="l.py" text-anchor="middle">{{ l.product }}</text>
         </g>
 
         <g
-          v-for="v in graph.vectorGlyphs"
+          v-for="v in g.vectorGlyphs"
           :key="v.item"
           class="nv-pop"
           :class="{ 'is-on': shown(v.beat) }"
@@ -368,7 +371,7 @@ onBeforeUnmount(() => {
         </g>
 
         <g
-          v-for="n in graph.nodes"
+          v-for="n in g.nodes"
           :key="n.id"
           class="nv-pop"
           :class="{ 'is-on': shown(n.beat) }"
@@ -378,19 +381,19 @@ onBeforeUnmount(() => {
             v-if="n.id === query"
             class="nv-graph__ring"
             :class="{ 'is-active': querying }"
-            :x="-graph.ITEM.w / 2 - 7"
-            :y="-graph.ITEM.h / 2 - 6"
-            :width="graph.ITEM.w + 14"
-            :height="graph.ITEM.h + 12"
+            :x="-g.ITEM.w / 2 - 7"
+            :y="-g.ITEM.h / 2 - 6"
+            :width="g.ITEM.w + 14"
+            :height="g.ITEM.h + 12"
             rx="15"
           />
           <rect
             :class="n.kind === 'ctx' ? 'nv-graph__ctx' : 'nv-graph__item'"
-            :x="-(n.kind === 'ctx' ? graph.CTX : graph.ITEM).w / 2"
-            :y="-graph.ITEM.h / 2"
-            :width="(n.kind === 'ctx' ? graph.CTX : graph.ITEM).w"
-            :height="graph.ITEM.h"
-            :rx="n.kind === 'ctx' ? graph.ITEM.h / 2 : 10"
+            :x="-(n.kind === 'ctx' ? g.CTX : g.ITEM).w / 2"
+            :y="-g.ITEM.h / 2"
+            :width="(n.kind === 'ctx' ? g.CTX : g.ITEM).w"
+            :height="g.ITEM.h"
+            :rx="n.kind === 'ctx' ? g.ITEM.h / 2 : 10"
           />
           <text class="nv-graph__name" :class="`is-${n.kind}`" y="-1" text-anchor="middle">{{ n.id }}</text>
           <text class="nv-graph__role" :class="`is-${n.kind}`" y="15" text-anchor="middle">{{
@@ -458,18 +461,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="nv-replay__captions">
-      <p
-        v-for="(caption, i) in t.captions"
-        :key="i"
-        class="nv-replay__caption nv-fade"
-        :class="{ 'is-on': currentStep === i }"
-        :aria-hidden="currentStep !== i"
-      >
-        {{ caption(active.cast) }}
-      </p>
-    </div>
-
     <div class="nv-replay__controls">
       <button
         type="button"
@@ -496,6 +487,18 @@ onBeforeUnmount(() => {
         </li>
       </ol>
     </div>
+    <div class="nv-replay__captions">
+      <p
+        v-for="(caption, i) in t.captions"
+        :key="i"
+        class="nv-replay__caption nv-fade"
+        :class="{ 'is-on': currentStep === i }"
+        :aria-hidden="currentStep !== i"
+      >
+        {{ caption(active.cast) }}
+      </p>
+    </div>
+
   </figure>
 </template>
 
@@ -834,7 +837,7 @@ onBeforeUnmount(() => {
 
 .vp-doc .nv-replay__caption {
   grid-area: 1 / 1;
-  max-width: 72ch;
+  max-width: 100ch;
   margin: 0;
   font-size: 15px;
   line-height: 1.6;
@@ -1166,6 +1169,21 @@ onBeforeUnmount(() => {
     font-size: 14.5px;
   }
 
+}
+
+/* one geometry per width; the narrow one takes over on phones */
+.nv-graph.is-narrow {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .nv-graph.is-wide {
+    display: none;
+  }
+
+  .nv-graph.is-narrow {
+    display: block;
+  }
 }
 
 /* narrow geometry: the links are too short for the formula, so they show their weight alone */

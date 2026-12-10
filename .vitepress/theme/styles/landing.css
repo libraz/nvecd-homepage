@@ -225,20 +225,32 @@ html[lang='ja'] .nv-hero__unit {
   background-image: linear-gradient(rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0.3));
 }
 
+/* in dark the band drops below the glyphs, so light type never sits on a mid-tone fill */
+.dark .nv-mark {
+  background-position: 0 94%;
+  background-size: 100% 0.2em;
+}
+
 .dark .nv-mark.is-events {
-  background-image: repeating-linear-gradient(90deg, rgba(251, 191, 36, 0.62) 0 0.46em, transparent 0.46em 0.58em);
+  background-image: repeating-linear-gradient(90deg, #fbbf24 0 0.46em, transparent 0.46em 0.58em);
 }
 
 .dark .nv-mark.is-vectors {
-  background-image: linear-gradient(rgba(167, 139, 250, 0.48), rgba(167, 139, 250, 0.48));
+  background-image: linear-gradient(#a78bfa, #a78bfa);
 }
 
+/* the actions follow the lead, not the far edge of the column */
 .nv-hero__intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 20px 48px;
+  grid-template-columns: minmax(0, 60ch) auto;
+  justify-content: start;
+  gap: 20px 40px;
   align-items: end;
   margin-top: 18px;
+}
+
+html[lang='ja'] .nv-hero__intro {
+  grid-template-columns: minmax(0, 42em) auto;
 }
 
 .nv-landing .nv-hero__lead {
@@ -1037,7 +1049,8 @@ html[lang='ja'] .nv-landing .nv-limits li strong {
     padding-top: 28px;
   }
 
-  .nv-hero__intro {
+  .nv-hero__intro,
+  html[lang='ja'] .nv-hero__intro {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 16px;
   }
