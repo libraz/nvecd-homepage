@@ -7,7 +7,7 @@ description: Run the published nvecd container image with a mounted configuratio
 
 This page is for deploying nvecd from its published container image. It covers running the image with your own configuration and a persistent volume, the health check, Compose, building the image yourself and running a primary and a replica in containers.
 
-<DocDiagram name="deployment-topology" alt="The application sends events, vectors and queries to one nvecd process over TCP port 11017, or over HTTP port 8080 when the HTTP API is enabled, and gets ranked item IDs back." />
+<DocDiagram name="deployment-topology" alt="The application, through nvecd-cli, libnvecdclient or any client of the TCP protocol or the HTTP API, reports interactions with EVENT, stores embeddings with VECSET and asks for neighbours with SIM, SIMV, REC and TOP, over TCP port 11017, or over HTTP port 8080 when the HTTP API is enabled. One nvecd process holds both signals: a co-occurrence index built from the event stream as it arrives, a vector index that is flat, HNSW or IVF over the stored embeddings, and a similarity engine that ranks by events, by vectors or by both fused and returns ranked items and scores. On local disk it keeps a snapshot holding both signals and an optional write-ahead log replayed on restart. Optionally, the WAL streams over port 11019 to replicas that serve reads, and every node holds the whole data set in memory." />
 
 ## The image
 
