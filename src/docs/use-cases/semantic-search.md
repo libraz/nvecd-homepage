@@ -5,9 +5,45 @@ description: "Build semantic search over a corpus in nvecd with SIMV: index docu
 
 # Semantic search
 
-This guide builds retrieval over a document corpus, where the query is a piece of text the user typed rather than an item already in the store. `VECSET` and `METASET` index the documents, `SIMV` searches from the query vector, `min_score` cuts off irrelevant hits, `filter=` scopes the search by metadata, and `similarity.index_type` picks the index and with it the recall a query gets.
+A search box that finds documents by meaning rather than by keyword, and "related articles" under the one being read. If the application can turn text into an embedding with a model of its own, this is the guide. nvecd stores and searches the vectors. It does not produce them.
 
-Events play no part here. Nothing on this page needs `EVENT`, and the co-occurrence index stays empty.
+## The short version
+
+Send each document's embedding:
+
+- `VECSET <doc> <f1> … <fN>`, plus `METASET` for any field the search filters on.
+
+Then ask:
+
+- `SIMV <k> [min_score=<x>] <f1> … <fN>` with the embedding of the text the user typed.
+- `SIM <doc> <k> mode=vectors` for the documents related to one already stored.
+
+```bash
+nvecd-cli -p 11017 VECSET doc_sorting  0.91 0.22 0.10 0.04
+nvecd-cli -p 11017 VECSET doc_indexing 0.86 0.31 0.15 0.07
+nvecd-cli -p 11017 VECSET doc_billing  0.09 0.14 0.90 0.35
+nvecd-cli -p 11017 SIMV 3 min_score=0.8 0.90 0.25 0.12 0.05
+```
+
+```text
+(2 results)
+1) doc_sorting (score: 0.9992)
+2) doc_indexing (score: 0.9964)
+```
+
+The query asked for three results and got two. `doc_billing` is about something else, and its score is below `min_score`. The related documents of `doc_sorting` come from the same store:
+
+```bash
+nvecd-cli -p 11017 SIM doc_sorting 2 mode=vectors
+```
+
+```text
+(2 results)
+1) doc_indexing (score: 0.9921)
+2) doc_billing (score: 0.2347)
+```
+
+The rest of this guide covers why a typed query needs `SIMV`, `min_score` as a relevance cutoff, scoping with a metadata filter, and how `similarity.index_type` sets the recall a query gets. Events play no part here. Nothing on this page needs `EVENT`, and the co-occurrence index stays empty.
 
 ## Why `SIMV` and not `SIM`
 

@@ -5,9 +5,45 @@ description: nvecd の SIMV で文書コーパスの意味検索を組みます�
 
 # 意味検索
 
-このガイドでは、文書コーパスに対する検索を組み立てます。クエリはストアにあるアイテムではなく、利用者が入力したテキストです。文書は `VECSET` と `METASET` で投入し、クエリベクトルからの検索は `SIMV` で行います。無関係な結果は `min_score` で切り、検索範囲は `filter=` でメタデータを使って絞ります。`similarity.index_type` で選ぶ索引が、検索の再現率を決めます。
+キーワードではなく意味で文書を探す検索ボックスと、読んでいる記事の下に出す「関連記事」を作ります。アプリケーションが自前のモデルでテキストを埋め込みに変換できるなら、このガイドが当てはまります。nvecd はベクトルを保存して検索します。埋め込みを作ることはしません。
 
-イベントはここでは登場しません。このページの内容に `EVENT` は不要で、共起索引は空のままです。
+## 最短の手順
+
+文書ごとに埋め込みを送ります。
+
+- `VECSET <doc> <f1> … <fN>`。検索を絞り込むときに使う項目があれば、`METASET` も送ります。
+
+そのうえで次のように問い合わせます。
+
+- `SIMV <k> [min_score=<x>] <f1> … <fN>`。利用者が入力したテキストの埋め込みで検索します。
+- `SIM <doc> <k> mode=vectors`。保存済みの文書に関連する文書を返します。
+
+```bash
+nvecd-cli -p 11017 VECSET doc_sorting  0.91 0.22 0.10 0.04
+nvecd-cli -p 11017 VECSET doc_indexing 0.86 0.31 0.15 0.07
+nvecd-cli -p 11017 VECSET doc_billing  0.09 0.14 0.90 0.35
+nvecd-cli -p 11017 SIMV 3 min_score=0.8 0.90 0.25 0.12 0.05
+```
+
+```text
+(2 results)
+1) doc_sorting (score: 0.9992)
+2) doc_indexing (score: 0.9964)
+```
+
+3 件を求めて、返ったのは 2 件です。`doc_billing` は別の話題の文書で、スコアが `min_score` を下回ったためです。`doc_sorting` の関連文書も、同じストアから返ります。
+
+```bash
+nvecd-cli -p 11017 SIM doc_sorting 2 mode=vectors
+```
+
+```text
+(2 results)
+1) doc_indexing (score: 0.9921)
+2) doc_billing (score: 0.2347)
+```
+
+このあとの節では、入力されたテキストの検索に `SIMV` を使う理由、関連の薄い結果を切る `min_score`、メタデータによる検索範囲の絞り込み、`similarity.index_type` の選択で再現率がどう変わるかを説明します。イベントはここでは登場しません。このページの内容に `EVENT` は不要で、共起索引は空のままです。
 
 ## `SIM` ではなく `SIMV` を使う理由
 
