@@ -9,7 +9,7 @@ description: "libnvecdclient のリファレンスです。ビルドとリンク
 
 ## クイックスタート
 
-ライブラリを使うには、クライアントを作り、接続し、コマンドを送って応答を読みます。既定の設定では `127.0.0.1:11017` に接続します。次の例はサーバーの `INFO` 応答を読むもので、リンクの方法は[ライブラリに対してビルドする](/ja/docs/client-library#ライブラリに対してビルドする)のとおりです。
+ライブラリを使うには、クライアントを作り、接続し、コマンドを送って応答を読みます。既定の設定では `127.0.0.1:11017` に接続します。次の例はサーバーの `INFO` 応答を読むもので、リンクの方法は[ライブラリのリンク方法](/ja/docs/client-library#ライブラリのリンク方法)のとおりです。
 
 ```cpp
 #include <iostream>
@@ -92,7 +92,7 @@ int main(void) {
 
 マクロ `NVECDCLIENT_VERSION_NUMBER` と `NVECDCLIENT_VERSION_STRING` は `nvecd/client/export.h` で定義されます。数値は `0xMMmmpp` 形式で、`0x000900` は 0.9.0 です。`nvecdclient_version()` はロードされたライブラリ自身のバージョン文字列を返すので、プログラムはコンパイル時のヘッダの値と比べられます。
 
-## ライブラリに対してビルドする
+## ライブラリのリンク方法
 
 CMake であれば、エクスポートされたターゲットが、インクルードパスとリンクの両方を設定します。
 
@@ -318,7 +318,7 @@ struct ContextState {
 |---|---|
 | `Expected<SearchResponse> Sim(const std::string& id, uint32_t top_k, SearchMode mode, const SimOptions& options = {}) const` | アイテム `id` に似た行 |
 | `Expected<SearchResponse> Simv(const std::vector<float>& vector, uint32_t top_k, const SimvOptions& options = {}) const` | クエリベクトルに似た行 |
-| `Expected<SearchResponse> Rec(const std::string& ctx, uint32_t top_k, SearchMode mode, const RecOptions& options = {}) const` | コンテキストの履歴からの推薦 |
+| `Expected<SearchResponse> Rec(const std::string& ctx, uint32_t top_k, SearchMode mode, const RecOptions& options = {}) const` | コンテキストの履歴からのレコメンド |
 | `Expected<SearchResponse> Top(uint32_t top_k, const FilterOptions& options = {}) const` | 人気の高いアイテム |
 
 `top_k` はすべての検索で必須で、既定値はありません。空のクエリベクトルは `kInvalidClientArgument` でローカルに拒否されます。
@@ -640,7 +640,7 @@ for (const auto& item : result->results) {
 | 通信路のエラー | クライアントが自分で切断する |
 | 応答がまだ届いている途中で見つかるプロトコルエラー（応答が完結する前にサーバーが閉じた場合、応答が 64 MiB の上限を超えた場合） | クライアントが切断する。次の応答がストリームのどこから始まるかが分からなくなるため |
 
-### 完全な例
+### 一通り動かす例
 
 ```cpp
 #include <iostream>
@@ -957,7 +957,7 @@ C のエラーの枠には、次の規則があります。
 - メッセージのバッファは呼び出したスレッドのもので、そのスレッドがハンドルに対して次に呼び出すまで有効です。解放してはいけません。次の呼び出しより長く保つ必要があるときは、コピーしてください。
 - コードとメッセージは、`-1` が返った直後に読みます。
 
-### 完全な例
+### 一通り動かす例
 
 ```c
 #include <stdio.h>

@@ -32,7 +32,7 @@ nvecd に変更を加えるときは、`make` でビルドし、`make test` で�
 
 新しいモジュールを足すときは、専用のサブディレクトリを作り、`src/CMakeLists.txt` に静的ライブラリを追加して、同ファイル末尾の `-Werror=switch` 対象リストに登録します。依存は内向きです。`nvecd_utils` は nvecd の他のどれにも依存せず、`nvecd_server` はすべてに依存してかまいません。
 
-## ビルドと反復
+## ビルドとテストの回し方
 
 ```bash
 make            # 必要なら configure してからコア数だけ並列にビルド
@@ -112,7 +112,7 @@ make test TEST_DEBUG=1                 # CTest に --debug を渡す
 | `CLANG_FORMAT` | フォーマッターのバイナリ |
 | `CMAKE_OPTIONS` | configure への追加引数 |
 
-## テストの層
+## テストの種類
 
 種類は 3 つあります。既定の `ctest` の実行で実行されるのは最初の 2 つで、Python のエンドツーエンドスイートは明示的に呼び出したときだけ実行されます。
 
