@@ -429,3 +429,10 @@ The language comes from the same lineage as the protocol: nvecd shares its serve
 ### Who maintains it?
 
 nvecd is a personal project by libraz, released under the MIT License. Report a bug as an issue on [GitHub](https://github.com/libraz/nvecd/issues), and a security issue through a private GitHub security advisory rather than a public issue.
+
+## Where to go next
+
+- [Getting started](/docs/getting-started) - one session end to end: events, vectors, the three search modes and a snapshot.
+- [Why nvecd](/why) - the problem it addresses and what it does not try to do.
+- [Comparison](/comparison) - nvecd against the alternatives, including when not to use it.
+- [Glossary](/docs/glossary) - the terms these answers use.
