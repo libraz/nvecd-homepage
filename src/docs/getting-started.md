@@ -5,7 +5,7 @@ description: "Run one nvecd session from build to snapshot: record events, store
 
 # Getting started
 
-This page is for a first run of nvecd. It takes one session from an empty server to a saved snapshot: a handful of events, the three search modes, a query vector, a metadata filter and the server statistics.
+By the end of this page, a running nvecd server answers three questions about a small catalogue: which items are chosen together, which items have similar content, and both at once in one ranking. It is the first run of nvecd, and it takes one session from an empty server to a saved snapshot: a handful of events, the three search modes, a query vector, a metadata filter and the server statistics.
 
 Run every command below against the same running server, in order. The exhaustive syntax for each command is in [TCP protocol](/docs/protocol); this page explains what the answers mean.
 
