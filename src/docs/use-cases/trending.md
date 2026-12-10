@@ -1,5 +1,5 @@
 ---
-title: "nvecd trending now: popular items with TOP and decay"
+title: Trending and best-seller lists with TOP and time decay
 description: "Build a trending or best-seller list in nvecd with TOP: popularity from user actions, decay that defines now, category filters and per-category caps."
 ---
 
