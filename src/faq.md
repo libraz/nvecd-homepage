@@ -446,7 +446,7 @@ The wire protocol and the configuration keys can still change between versions. 
 
 - Take a `DUMP SAVE` before stopping the old server, and start the new one from it.
 - A newer server reads older snapshots, but an older server may refuse a snapshot the newer one wrote. Keep the last older snapshot if a rollback may be needed.
-- In a replica set, a node may be unable to follow a primary that runs a newer version. Upgrade it before it follows.
+- In a replica set, upgrade the replicas first, then move the primary role to an upgraded replica with `REPLICATION HANDOVER`, then upgrade the old primary. A replica can follow a primary only when the primary's WAL, snapshot and protocol versions fall within what the replica supports, so an old node may be unable to follow a new primary. The handover reply says so with `follow_blocked=true`.
 
 See [Persistence](/docs/persistence#backups-and-copying-state-between-machines) for the upgrade notes.
 
@@ -471,7 +471,7 @@ The language comes from the same lineage as the protocol: nvecd shares its serve
 
 ### Who maintains it?
 
-nvecd is a personal project by libraz, released under the MIT License. Report a bug as an issue on [GitHub](https://github.com/libraz/nvecd/issues), and a security issue through a private GitHub security advisory rather than a public issue.
+nvecd is a personal project by libraz, released under the MIT License, and one person maintains it. No release schedule or support period is promised, and before 1.0 no compatibility between versions is promised either. Report a bug as an issue on [GitHub](https://github.com/libraz/nvecd/issues), and a security issue through a private GitHub security advisory rather than a public issue.
 
 ## Where to go next
 
