@@ -2,8 +2,8 @@
 import { useLocaleCopy } from '../../locale'
 
 /**
- * What a caller brings: the events lane (required) and the vectors lane
- * (optional) running side by side across a full-width band, then turning in
+ * What a caller brings: the events lane and the vectors lane, either usable
+ * alone and blended when both are present, running side by side across a full-width band, then turning in
  * to meet in one query. The lanes differ by stroke as well as hue, segmented
  * for events and solid for vectors. Each command is a line of the Try it session
  * further down, so the merge query returns that session's ranking.
@@ -14,45 +14,45 @@ const COPY = {
     eyebrow: 'What you bring',
     title: 'Events from your app, and vectors only if you have them',
     events: {
-      tag: 'Required',
+      tag: 'Behaviour',
       label: 'From events: chosen together',
-      body: 'Send what users do as it happens: who (a user or a session), which item, and how strongly. Items chosen by the same user are linked, and the links are the ranking.',
+      body: 'Send what users do as it happens: who (a user or a session), which item, and how strongly. Items chosen by the same user are linked, and the strength of those links sets the ranking.',
       cmd: 'EVENT alice ADD camera 100'
     },
     vectors: {
-      tag: 'Optional',
+      tag: 'Content',
       label: 'From vectors: similar',
       body: 'If you already have embeddings, store them per item. nvecd stores and searches vectors; it does not produce them.',
       cmd: 'VECSET camera 0.10 0.20 0.30 0.40'
     },
     merge: {
       label: 'One query, one ranking',
-      body: 'SIM and REC blend both by default. Ask for one lane alone with mode=events or mode=vectors.',
+      body: 'SIM and REC blend both by default. Either lane also works on its own: ask for it with mode=events or mode=vectors.',
       cmd: 'SIM camera 10 mode=fusion'
     },
     none: ['No model to train', 'No embedding model on the server', 'No batch job between an event and the answer']
   },
   ja: {
     eyebrow: '用意するもの',
-    title: 'アプリの行動の記録と、あればベクトル',
+    title: 'ユーザー行動の記録と、（あれば）ベクトル',
     events: {
-      tag: '必須',
+      tag: '行動',
       label: '行動から: 一緒に選ばれるもの',
-      body: 'ユーザーの行動を、起きたときに送ります。誰が（ユーザーやセッション）、どのアイテムに、どれだけ強く。同じユーザーが選んだアイテム同士が結ばれ、その結びつきが順位になります。',
+      body: 'ユーザーの行動を、起きたときに送ります。誰が（ユーザーやセッション）、どのアイテムに、どれだけ強く。同じユーザーが選んだアイテム同士が結ばれ、その結びつきの強さで順位が決まります。',
       cmd: 'EVENT alice ADD camera 100'
     },
     vectors: {
-      tag: '任意',
+      tag: '内容',
       label: 'ベクトルから: 似ているもの',
-      body: '埋め込みがすでにあれば、アイテムごとに保存します。nvecd はベクトルを保存して検索するだけで、ベクトルを作りはしません。',
+      body: '埋め込みがすでにあれば、アイテムごとに保存します。nvecd はベクトルを保存して検索するだけで、ベクトルは作りません。',
       cmd: 'VECSET camera 0.10 0.20 0.30 0.40'
     },
     merge: {
       label: '1 回のクエリで、1 つの順位に',
-      body: 'SIM と REC は、既定で両方を混ぜて答えます。片方だけ使うときは mode=events か mode=vectors を付けます。',
+      body: 'SIM と REC は、既定で両方を混ぜて答えます。どちらか片方だけでも使えます。そのときは mode=events か mode=vectors を付けます。',
       cmd: 'SIM camera 10 mode=fusion'
     },
-    none: ['学習させるモデルは不要', 'サーバー側に埋め込みモデルは不要', 'イベントから答えまでのバッチ処理は不要']
+    none: ['学習させるモデルは不要', 'サーバー側に埋め込みモデルは不要', 'イベントを反映させるためのバッチ処理は不要']
   }
 }
 
