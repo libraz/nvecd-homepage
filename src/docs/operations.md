@@ -23,6 +23,42 @@ When the file parses and validates, the exit status is zero. The command prints 
 
 `CONFIG VERIFY <filepath>` runs the same validation from a client connection. It does not apply the file.
 
+## Loading existing data
+
+A new deployment usually starts from data the application already has: past orders or views, and embeddings for a catalogue or a corpus. Both load through the ordinary write commands. There is no separate import format.
+
+### Past events
+
+Send each past action as an `EVENT` with its original time in `timestamp=`. The timestamp decides which states are a context's newest, which `REC` seeds from first, and how `temporal_cooccurrence` weights each pair. An event without `timestamp=` is stamped with the time of the load, and the whole history then looks like one moment.
+
+```bash
+nvecd-cli -p 11017 EVENT user_1042 SET camera 100 timestamp=1764547200
+nvecd-cli -p 11017 EVENT user_1042 SET lens 100 timestamp=1764633600
+```
+
+- Send each context's events oldest first. A full context (`events.context_buffer_size`, default 50) drops the states changed longest ago, so the newest history survives only if it arrives last.
+- Prefer one `SET` per context and item, carrying the score the history adds up to, over replaying every `ADD`. Two `ADD`s of the same context, item and score whose timestamps lie within `events.dedup_window_sec` (default 60) of each other count once. A load of `SET` and `DEL` events can also be run again after an interruption without counting anything twice, under the conditions in [Events that change nothing](/docs/events-and-co-occurrence#events-that-change-nothing).
+- The decay scheduler does not read timestamps. Every loaded pair enters at full weight and starts ageing when it is written, so a purchase from last year counts as much as one from yesterday. To weight history by age, load only a recent window, or lower the scores of older events before sending them.
+
+### Existing vectors
+
+Send each vector with `VECSET <id> <f1> ... <fN>`, and the fields that queries filter on with `METASET`. The first vector fixes the dimension for the server. nvecd stores the vectors it is given and computes none.
+
+### Sending many writes
+
+| Path | How it batches | Notes |
+|---|---|---|
+| TCP | Pipelining: write several commands before reading their replies; the server answers in order | Fastest path for a large load. Keep reading replies while writing: a client that writes the whole load first fills its connection's 16 MiB response buffer, and the server closes the connection |
+| HTTP `POST /events` | Up to 1000 events per request | Each element is applied and logged on its own, and the reply lists `accepted`, `rejected` and one result per element. See [`POST /events`](/docs/http-api#post-events) |
+| HTTP `POST /vecset` | One vector per request | No batch route for vectors |
+| `nvecd-cli` | None: reads one command per line from standard input, sends it and waits for the reply | `nvecd-cli -p 11017 < load.txt`. Refused lines are printed on standard error and the run continues; the exit status does not count them |
+
+Check every reply. A refused write is answered with an error and the load goes on past it. While `memory.limit_mb` is reached, `EVENT ADD`, `EVENT SET`, `VECSET` and `METASET` are refused with `NOMEMORY` ([Memory limit](#memory-limit)).
+
+### After the load
+
+With the write-ahead log on, every loaded write is also a log record. Take a snapshot when the load finishes, with `DUMP SAVE`, so that a restart reads one file instead of replaying the whole load ([Rotation and truncation](/docs/persistence#rotation-and-truncation)). `INFO` reports `contexts` and `total_events` for a first check of what arrived.
+
 ## Runtime variables
 
 `SHOW VARIABLES` lists every variable with its value and mutability. `GET` reads one variable and `SET` writes one. `SET` is a write command, so it needs `AUTH` when `security.requirepass` is set.
