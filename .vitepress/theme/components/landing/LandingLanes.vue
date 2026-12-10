@@ -5,7 +5,8 @@ import { useLocaleCopy } from '../../locale'
  * What a caller brings: the events lane (required) and the vectors lane
  * (optional) running side by side across a full-width band, then turning in
  * to meet in one query. The lanes differ by stroke as well as hue, segmented
- * for events and solid for vectors.
+ * for events and solid for vectors. Each command is a line of the Try it session
+ * further down, so the merge query returns that session's ranking.
  */
 
 const COPY = {
@@ -16,18 +17,18 @@ const COPY = {
       tag: 'Required',
       label: 'From events: chosen together',
       body: 'Send what users do as it happens: who (a user or a session), which item, and how strongly. Items chosen by the same user are linked, and the links are the ranking.',
-      cmd: 'EVENT alice ADD widget 100'
+      cmd: 'EVENT alice ADD camera 100'
     },
     vectors: {
       tag: 'Optional',
       label: 'From vectors: similar',
       body: 'If you already have embeddings, store them per item. nvecd stores and searches vectors; it does not produce them.',
-      cmd: 'VECSET widget 0.10 0.20 0.30 0.40'
+      cmd: 'VECSET camera 0.10 0.20 0.30 0.40'
     },
     merge: {
       label: 'One query, one ranking',
       body: 'SIM and REC blend both by default. Ask for one lane alone with mode=events or mode=vectors.',
-      cmd: 'SIM widget 10 mode=fusion'
+      cmd: 'SIM camera 10 mode=fusion'
     },
     none: ['No model to train', 'No embedding model on the server', 'No batch job between an event and the answer']
   },
@@ -38,18 +39,18 @@ const COPY = {
       tag: '必須',
       label: '行動から: 一緒に選ばれるもの',
       body: 'ユーザーの行動を、起きたときに送ります。誰が（ユーザーやセッション）、どのアイテムに、どれだけ強く。同じユーザーが選んだアイテム同士が結ばれ、その結びつきが順位になります。',
-      cmd: 'EVENT alice ADD widget 100'
+      cmd: 'EVENT alice ADD camera 100'
     },
     vectors: {
       tag: '任意',
       label: 'ベクトルから: 似ているもの',
       body: '埋め込みがすでにあれば、アイテムごとに保存します。nvecd はベクトルを保存して検索するだけで、ベクトルを作りはしません。',
-      cmd: 'VECSET widget 0.10 0.20 0.30 0.40'
+      cmd: 'VECSET camera 0.10 0.20 0.30 0.40'
     },
     merge: {
       label: '1 回のクエリで、1 つの順位に',
       body: 'SIM と REC は、既定で両方を混ぜて答えます。片方だけ使うときは mode=events か mode=vectors を付けます。',
-      cmd: 'SIM widget 10 mode=fusion'
+      cmd: 'SIM camera 10 mode=fusion'
     },
     none: ['学習させるモデルは不要', 'サーバー側に埋め込みモデルは不要', 'イベントから答えまでのバッチ処理は不要']
   }

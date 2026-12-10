@@ -9,7 +9,7 @@ export type UseCase = {
   id: string
   /** The replay cast this case is told with. */
   scenario: Scenario
-  /** Commands copied verbatim from the linked guide's worked session. */
+  /** A session in the linked guide's cast that, run in order on an empty server, returns the result the card describes. */
   commands: { text: string; lane: Lane }[]
   guide: Record<Locale, string>
   copy: Record<Locale, { chip: string; title: string; want: string; guideName: string }>
@@ -20,9 +20,9 @@ export const USE_CASES: UseCase[] = [
     id: 'also-viewed',
     scenario: 'store',
     commands: [
-      { text: 'EVENT alice ADD widget 100', lane: 'events' },
-      { text: 'EVENT bob ADD widget 100', lane: 'events' },
-      { text: 'SIM widget 10 mode=events', lane: 'events' }
+      { text: 'EVENT user_alice ADD lamp 100', lane: 'events' },
+      { text: 'EVENT user_alice ADD bulb 100', lane: 'events' },
+      { text: 'SIM lamp 5 mode=events', lane: 'events' }
     ],
     guide: { en: '/docs/use-cases/recommendations#the-short-version', ja: '/ja/docs/use-cases/recommendations#最短の手順' },
     copy: {
@@ -44,9 +44,11 @@ export const USE_CASES: UseCase[] = [
     id: 'similar-items',
     scenario: 'store',
     commands: [
-      { text: 'VECSET lamp 0.82 0.31 0.11 0.05', lane: 'vectors' },
       { text: 'EVENT alice ADD lamp 85', lane: 'events' },
-      { text: 'SIM lamp 5 mode=fusion', lane: 'fusion' }
+      { text: 'EVENT alice ADD bulb 100', lane: 'events' },
+      { text: 'VECSET lamp 0.82 0.31 0.11 0.05', lane: 'vectors' },
+      { text: 'VECSET desk_lamp 0.80 0.33 0.12 0.06', lane: 'vectors' },
+      { text: 'SIM lamp 5', lane: 'fusion' }
     ],
     guide: { en: '/docs/use-cases/e-commerce#the-short-version', ja: '/ja/docs/use-cases/e-commerce#最短の手順' },
     copy: {
@@ -68,7 +70,10 @@ export const USE_CASES: UseCase[] = [
     id: 'for-you',
     scenario: 'store',
     commands: [
-      { text: 'REC alice 5 mode=events', lane: 'events' },
+      { text: 'EVENT user_alice ADD lamp 100', lane: 'events' },
+      { text: 'EVENT user_alice ADD bulb 100', lane: 'events' },
+      { text: 'EVENT user_carol ADD lamp 60', lane: 'events' },
+      { text: 'REC user_carol 5 mode=events', lane: 'events' },
       { text: 'TOP 5', lane: 'events' }
     ],
     guide: { en: '/docs/use-cases/recommendations#the-short-version', ja: '/ja/docs/use-cases/recommendations#最短の手順' },
@@ -91,9 +96,12 @@ export const USE_CASES: UseCase[] = [
     id: 'feed',
     scenario: 'video',
     commands: [
-      { text: 'EVENT u_alice ADD clip_sunset 90 timestamp=1788400000', lane: 'events' },
-      { text: 'EVENT u_alice DEL clip_reef', lane: 'events' },
-      { text: 'REC u_alice 20 explore=0.1:5', lane: 'fusion' }
+      { text: 'EVENT u_bob ADD clip_sunset 90', lane: 'events' },
+      { text: 'EVENT u_bob ADD clip_beach 80', lane: 'events' },
+      { text: 'EVENT u_bob ADD clip_reef 70', lane: 'events' },
+      { text: 'EVENT u_carol ADD clip_sunset 100', lane: 'events' },
+      { text: 'EVENT u_carol DEL clip_reef', lane: 'events' },
+      { text: 'REC u_carol 5 mode=events', lane: 'events' }
     ],
     guide: { en: '/docs/use-cases/real-time-feed#the-short-version', ja: '/ja/docs/use-cases/real-time-feed#最短の手順' },
     copy: {
@@ -116,6 +124,7 @@ export const USE_CASES: UseCase[] = [
     scenario: 'articles',
     commands: [
       { text: 'VECSET doc_sorting 0.91 0.22 0.10 0.04', lane: 'vectors' },
+      { text: 'VECSET doc_billing 0.09 0.14 0.90 0.35', lane: 'vectors' },
       { text: 'SIMV 3 min_score=0.8 0.90 0.25 0.12 0.05', lane: 'vectors' }
     ],
     guide: { en: '/docs/use-cases/semantic-search#the-short-version', ja: '/ja/docs/use-cases/semantic-search#最短の手順' },
