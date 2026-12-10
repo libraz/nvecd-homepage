@@ -257,10 +257,10 @@ Controls where snapshots are written, how often, and how many automatic ones are
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `dir` | string | "/var/lib/nvecd/snapshots" | Snapshot directory path |
-| `default_filename` | string | "nvecd.nvec" | Filename an argument-less DUMP SAVE writes inside the snapshot directory; validated like a client-supplied path, so an absolute or escaping name is refused (empty = fall back to a timestamped name). Must end in .nvec or .dmp, the extensions startup recovery scans for; any other name is rejected when the configuration loads |
+| `default_filename` | string | "nvecd.nvec" | Filename an argument-less DUMP SAVE writes inside the snapshot directory; validated like a client-supplied path, so a name holding whitespace or a control character, a name with a `..` component, and a name that resolves to the snapshot directory itself or outside it are refused (empty = fall back to a timestamped name). Must end in .nvec or .dmp, the extensions startup recovery scans for; any other name is rejected when the configuration loads |
 | `interval_sec` | int | 0 | Snapshot interval in seconds (0 = disabled) (0-86400) |
 | `retain` | int | 3 | Number of automatic snapshots to retain; only files named auto_*.nvec are pruned (0 = keep every file) (0-100) |
-| `mode` | string | "fork" | Snapshot consistency mode: fork (COW, non-blocking) or lock (global write lock, blocking) (`fork` `lock`) |
+| `mode` | string | "fork" | Snapshot consistency mode: fork (copy-on-write; writes pause only across the sequence capture and fork()) or lock (global write lock, blocking) (`fork` `lock`) |
 <!-- END GENERATED: options snapshot -->
 
 `interval_sec` and `retain` must not be negative, and `mode` must be one of the two values.
@@ -342,7 +342,7 @@ The native protocol listener. It is on by default; change `bind` and `port` to m
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `enabled` | bool | true | Enable the TCP listener (at least one of TCP, HTTP and the Unix socket must be enabled) |
-| `bind` | string | "127.0.0.1" | TCP bind address ("0.0.0.0" listens on every interface) |
+| `bind` | string | "127.0.0.1" | TCP IPv4 bind address ("0.0.0.0" listens on every interface) |
 | `port` | int | 11017 | TCP port (1-65535) |
 <!-- END GENERATED: options api.tcp -->
 
@@ -369,7 +369,7 @@ The HTTP API, off by default. Set `enabled` to open it. Set `cors_enabled` and `
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `enabled` | bool | false | Enable HTTP server |
-| `bind` | string | "127.0.0.1" | HTTP bind address ("0.0.0.0" listens on every interface) |
+| `bind` | string | "127.0.0.1" | HTTP IPv4 bind address ("0.0.0.0" listens on every interface) |
 | `port` | int | 8080 | HTTP port (1-65535) |
 | `cors_enabled` | bool | false | Enable CORS headers |
 | `cors_allow_origin` | string | "" | Value for Access-Control-Allow-Origin header when CORS is enabled |
@@ -761,7 +761,7 @@ Replicas rebuild their data from the write-ahead log. With `listen.enabled` true
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `enabled` | bool | false | Open the replication listener; requires wal.enabled, wal.include_vectors and an explicit initial_role |
-| `bind` | string | "127.0.0.1" | Replication bind address ("0.0.0.0" listens on every interface) |
+| `bind` | string | "127.0.0.1" | Replication IPv4 bind address ("0.0.0.0" listens on every interface) |
 | `port` | int | 11019 | Replication port (0 = the OS picks a free port) (0-65535) |
 <!-- END GENERATED: options replication.listen -->
 
