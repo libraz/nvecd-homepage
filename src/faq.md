@@ -377,7 +377,20 @@ From the rankings, immediately; from disk, only as newer files replace older one
 - a pair trimmed by `events.max_neighbors_per_item` or `events.min_support`;
 - a negative signal.
 
-On disk, the earlier events stay in WAL segments until a completed snapshot truncates them. A replication listener keeps `replication.wal_retain_mb` (default 1024) of WAL beyond that. The next snapshot no longer holds the context, but older snapshot files still do. `snapshot.retain` (default 3) keeps that many automatic snapshots, and files saved under another name with `DUMP SAVE` are never pruned. No command scrubs older files; delete them yourself. Restoring an older snapshot brings the context back, so re-send the deletes after a restore. Each replica keeps its own files. See [`CTXDEL`](/docs/protocol#ctxdel) and [Retraction](/docs/events-and-co-occurrence#retraction).
+Where a deleted context remains:
+
+| Where | Holds the context | Until |
+|---|---|---|
+| rankings (co-occurrence and popularity) | no, apart from the contributions listed above | — |
+| WAL segments | yes, the earlier events | a completed snapshot truncates them |
+| WAL kept for a replication listener | yes, up to `replication.wal_retain_mb` (default 1024) beyond the truncation | it falls out of that budget |
+| the next snapshot | no | — |
+| older automatic snapshots | yes | `snapshot.retain` (default 3) prunes them as newer ones are written |
+| files saved under another name with `DUMP SAVE` | yes | never pruned; delete them yourself |
+| replicas | each keeps its own WAL and snapshot files | the rows above, applied on each replica |
+| a restore of an older snapshot | brings the context back | re-send the deletes after the restore |
+
+No command scrubs older files. See [`CTXDEL`](/docs/protocol#ctxdel) and [Retraction](/docs/events-and-co-occurrence#retraction).
 
 ### How do I remove an item completely?
 
