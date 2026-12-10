@@ -123,7 +123,7 @@ Two keys depend on a switch:
 | at least one state at score 0 | the state at score 0 changed longest ago |
 | no state at score 0 | the state changed longest ago |
 
-An event that would add a state at score 0 for a new item, at a full context with no state at score 0, would drop its own new state. That event changes nothing and is not counted in `total_events`.
+Suppose a context is full and none of its states is at score 0. An event that adds a new item at score 0 then drops its own new state. That event changes nothing and is not counted in `total_events`.
 
 `max_contexts` evicts the context written least recently; reading never refreshes it. While a nonzero `max_contexts` is reached, a `DEL`, `SET 0` or `ADD 0` for a context that does not exist changes nothing:
 
@@ -156,7 +156,7 @@ The key is read at startup. Before changing it, note how a change takes effect:
 
 A snapshot loaded under a smaller `context_buffer_size` or `max_contexts` than it was written with keeps its newest states and contexts. With `retract_on_evict: true`, the load also subtracts the contribution of the rest. That subtraction takes time that grows with the number of contexts dropped. To drop them without it, set `retract_on_evict: false` for that start.
 
-`seed_recency_floor` is the lower bound on the recency factor of a `REC` seed. A state older than a few half-lives keeps `score × seed_recency_floor` instead of fading to nothing. [`REC`](/docs/protocol#rec) draws how the floor shares out the seed weight. Its range is `1e-6` to 1:
+`seed_recency_floor` is the lower bound on the recency factor of a `REC` seed. A state older than a few half-lives keeps `score × seed_recency_floor` instead of fading to nothing. The diagram under [`REC`](/docs/protocol#rec) shows how the floor shares out the seed weight. Its range is `1e-6` to 1:
 
 | Value | Seed weights |
 |---|---|
@@ -168,7 +168,11 @@ With `0.25` and `temporal_half_life_sec: 86400`, a state two days or more older 
 
 The floor applies to a user's own old actions as well. With `0.25`, 99 old actions and one new one, all at score 100, give the new action about 3.9% of the weight. [TCP protocol](/docs/protocol#rec) works the example through.
 
-Changing `temporal_half_life_sec` or `temporal_cooccurrence` and then restarting changes the weight that a retraction computes for states loaded before the restart. With `temporal_cooccurrence: true`, the subtraction is then approximate. This covers the subtraction made by `DEL`, `CTXDEL` and an eviction under `retract_on_evict`. It stops at zero and never goes negative, but may not equal what was added. Replaying the events restores exactness.
+After a restart that changes `temporal_half_life_sec` or `temporal_cooccurrence`, the retraction of a state loaded before the restart computes a different weight. With `temporal_cooccurrence: true`, the subtraction is then approximate:
+
+- It covers the subtraction made by `DEL`, `CTXDEL` and an eviction under `retract_on_evict`.
+- It stops at zero and never goes negative, but may not equal what was added.
+- Replaying the events restores exactness.
 
 ## `vectors`
 
@@ -221,7 +225,11 @@ Cross-key rules:
 
 - `default_top_k` must be greater than zero and `max_top_k` must be at least `default_top_k`.
 - `adaptive_min_vector_weight` must not exceed `adaptive_max_vector_weight`, and `adaptive_maturity_threshold` must be greater than zero. The three take effect only when `adaptive_fusion` is true or a request passes `adaptive=on`.
-- The IVF keys are validated only when the index is IVF, that is when `index_type: ivf`. `ivf_nprobe` and `ivf_train_threshold` must be greater than zero. `ivf_nprobe` must not exceed `ivf_nlist`, unless `ivf_nlist` is `0`. With `ivf_nlist: 0` the cell count is the square root of the vector count, capped at 1024. Training reads at most 10,000 sampled vectors.
+- The IVF keys are validated only when `index_type: ivf`:
+  - `ivf_nprobe` and `ivf_train_threshold` must be greater than zero.
+  - `ivf_nprobe` must not exceed `ivf_nlist`, unless `ivf_nlist` is `0`.
+  - With `ivf_nlist: 0` the cell count is the square root of the vector count, capped at 1024.
+  - Training reads at most 10,000 sampled vectors.
 - The HNSW keys are validated only when `index_type: hnsw`. `hnsw_m` must be at least 2, and both `ef` values must be greater than zero.
 - `fusion_vector_weight` and `fusion_event_weight` are independent numbers, not two halves of one budget, so they are not required to sum to 1. Validation rejects them when both are 0, because fusion would then have nothing to rank by.
 
@@ -549,11 +557,18 @@ Each line names what happened in its `event` field. A line under `server_warning
 | `per_ip_limit_reached` | warn | `server_warning` | a connection was refused at accept because `performance.max_connections_per_ip` was reached |
 | `request_rejected_acl` | warn | `server_warning` | an HTTP request was refused because the allow-list of its route does not admit the address; counted in `requests_refused_acl`, and in `failed_commands` on a command route |
 | `request_rate_limited` | warn | `server_warning` | a TCP or HTTP request found its rate-limit bucket empty; counted in `requests_refused_rate_limit`, and in `failed_commands` on a command route |
-| `request_buffer_limit_reached` | warn | `server_warning` | a request was longer than `performance.max_query_bytes` (on TCP and the Unix socket, also when the backlog of unread requests exceeds twice that), or an HTTP request body exceeded `performance.max_query_bytes` or its request target exceeded 8192 bytes; it is refused and counted in `requests_refused_buffer_limit`, and also in `failed_commands` when it names a command (any TCP or Unix-socket line, or an HTTP command route), and a TCP or Unix-socket connection is closed after the reply |
+| `request_buffer_limit_reached` | warn | `server_warning` | a request exceeded a size limit; the conditions and counters follow the table |
 | `response_buffer_limit_reached` | warn | `server_warning` | a reply on a TCP or Unix-socket connection did not fit the 16 MiB per-connection response buffer or `performance.reactor_max_total_buffered_bytes`; the connection is closed and counted in `connections_closed_response_buffer_limit` |
 | `request_rejected_busy` | warn | `server_warning` | a TCP or Unix-socket request was refused with `SERVER_BUSY` because the worker pool did not accept it; it is counted in `requests_refused_busy` and `failed_commands`, and the connection is closed after its earlier replies are flushed |
 | `request_rejected_auth` | warn | `server_warning` | a TCP, Unix-socket or HTTP request was refused because `security.requirepass` is set and the request carried no password or a wrong one; `code` is `NOAUTH` or `WRONGPASS`, and the request is counted in `requests_refused_auth` and `failed_commands` |
 | `replication_handshake_refused` | warn | `server_warning` | the replication listener refused a replica's handshake; `refuse_code` names the refusal (for example `auth`), and it is counted in `replication_handshakes_refused` |
+
+`request_buffer_limit_reached` is written when:
+
+- a request was longer than `performance.max_query_bytes`; on TCP and the Unix socket, also when the backlog of unread requests exceeds twice that;
+- an HTTP request body exceeded `performance.max_query_bytes`, or its request target exceeded 8192 bytes.
+
+The request is refused and counted in `requests_refused_buffer_limit`. It is also counted in `failed_commands` when it names a command (any TCP or Unix-socket line, or an HTTP command route). A TCP or Unix-socket connection is closed after the reply.
 
 The refusal lines carry these fields:
 
@@ -700,7 +715,7 @@ The write-ahead log, which makes crash recovery possible. Set `enabled` to turn 
 - A `VECDEL` in the log for a vector the snapshot does not contain is skipped, counted, and reported by `INFO` as `wal_replay_records_skipped`.
 - A `METASET` replays whether or not the vector exists.
 
-Turning it off is a decision to make snapshots the durability boundary for vector data. It keeps the server startable rather than failing recovery on the resulting gap.
+Turning it off is a decision to make snapshots the durability boundary for vector data. With it off, recovery skips the resulting gap instead of failing, so the server still starts.
 
 :::
 

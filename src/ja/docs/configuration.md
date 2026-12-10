@@ -5,11 +5,11 @@ description: "nvecd の config.yaml のリファレンスです。events、vecto
 
 # 設定
 
-nvecd は起動時に YAML ファイルを 1 つ読みます。このページはパーサーが受け付けるすべてのキーをセクションごとに列挙し、オプション表が扱わないキーどうしの規則と運用上の帰結を説明します。
+nvecd は起動時に YAML ファイルを 1 つ読みます。このページはパーサーが受け付けるすべてのキーをセクションごとに列挙し、オプション表が扱わないキーどうしの規則と運用への影響を説明します。
 
 ::: info 生成されるオプション表
 
-以下のオプション表は `src/config/config-schema.json` から描画されています。型、既定値、範囲、説明のすべてについて権威となるのはこのスキーマです。表を手で編集しても効果はありません。スキーマを直して再生成します。
+以下のオプション表は `src/config/config-schema.json` から生成されています。型、既定値、範囲、説明は、すべてこのスキーマを正とします。表を手で編集しても効果はありません。スキーマを直して再生成します。
 
 :::
 
@@ -44,7 +44,7 @@ nvecd -t -c /etc/nvecd/config.yaml
 
 ファイルを読めない、解析できない、検証を通らない場合は、終了ステータス 1 で終了します。サーバーの起動中に起きた失敗もすべて同じで、stderr に `Error: <message>` を出力します。たとえば `Error: snapshot.dir /var/lib/nvecd/snapshots: Permission denied` です。
 
-`examples/config.yaml` は同じスキーマから描画されており、すべてのキーを既定値のまま載せています。
+`examples/config.yaml` は同じスキーマから生成されており、すべてのキーを既定値のまま載せています。
 
 ## 検証の流れ
 
@@ -52,7 +52,7 @@ nvecd -t -c /etc/nvecd/config.yaml
 
 1. YAML を解析して JSON に変換します。
 2. その JSON を埋め込みスキーマと照合します（型、列挙、キーごとの数値範囲）。
-3. 解析済みの構造を意味の面で検査します。各セクションに挙げるキーどうしの規則はここで検査されます。
+3. 解析済みの構造を、意味の検査にかけます。各セクションに挙げるキーどうしの規則は、ここで検査されます。
 
 スキーマはルートとすべてのセクションで `additionalProperties: false` を指定しています。そのため、綴りを誤ったキーは黙って無視されず、拒否されます。
 
@@ -67,7 +67,7 @@ nvecd -t -c /etc/nvecd/config.yaml
 
 YAML としては正しくても、読み込み先の型に収まらない値は、そのキーを名指しして報告されます。たとえば `Invalid value for events.context_buffer_size: '...' is out of range for this setting` です。
 
-スキーマの違反は、キーのドット区切りのパスを付けて、同じキーと値に対する `SET` と同じ形で報告されます。先頭には `Configuration validation failed: ` が付きます。
+スキーマの違反は、キーのドット区切りのパスを付けて、同じキーと値に対する `SET` と同じ書式で報告されます。先頭には `Configuration validation failed: ` が付きます。
 
 | 違反 | 文言 |
 |---|---|
@@ -79,7 +79,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 ## `events`
 
-各コンテキストが何を覚えるか、共起スコアがどう増え、薄れ、刈られるかを決めます。1 つのコンテキストが持つアイテム数は `context_buffer_size` で変えます。メモリの上限は `max_contexts`、`max_neighbors_per_item`、`min_support` で決めます。古い関連付けが薄れる速さは `decay_interval_sec` と `decay_factor` で変えます。[イベントと共起](/ja/docs/events-and-co-occurrence) を参照してください。
+各コンテキストが何を覚えるか、共起スコアがどう増え、薄れ、刈り込まれるかを決めます。1 つのコンテキストが持つアイテム数は `context_buffer_size` で変えます。メモリの上限は `max_contexts`、`max_neighbors_per_item`、`min_support` で決めます。古い関連付けが薄れる速さは `decay_interval_sec` と `decay_factor` で変えます。[イベントと共起](/ja/docs/events-and-co-occurrence) を参照してください。
 
 <!-- BEGIN GENERATED: options events -->
 | オプション | 型 | 既定値 | 説明 |
@@ -100,7 +100,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `negative_weight` | float | 0.5 | 負のシグナルに適用する減少の重み (0.0-1.0) |
 <!-- END GENERATED: options events -->
 
-上の範囲に加えて、意味の面で検査される規則があります。
+上の範囲に加えて、意味の検査で確認される規則があります。
 
 - `min_support` は負であってはなりません。
 - `decay_factor` は 0.0〜1.0 に収まる必要があります。
@@ -123,9 +123,9 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | スコア 0 の状態が 1 つ以上ある | スコア 0 の状態のうち、最後に変更されてから最も時間が経ったもの |
 | スコア 0 の状態がない | 最後に変更されてから最も時間が経った状態 |
 
-スコア 0 の状態を持たない満杯のコンテキストに、新しいアイテムのスコア 0 の状態を加えるイベントが届くと、加えた状態自身が捨てられます。このイベントは何も変えず、`total_events` にも数えられません。
+コンテキストが満杯で、スコア 0 の状態が 1 つもないとします。このとき、新しいアイテムをスコア 0 で加えるイベントが届くと、加えた状態自身が捨てられます。このイベントは何も変えず、`total_events` にも数えられません。
 
-`max_contexts` は、最後に書かれてから最も時間が経ったコンテキストを追い出します。読み取りで更新されることはありません。0 以外の `max_contexts` に達しているあいだ、まだ無いコンテキストへの `DEL`、`SET 0`、`ADD 0` は何も変えません。
+`max_contexts` は、最後に書かれてから最も時間が経ったコンテキストを追い出します。読み取りで更新されることはありません。0 以外の `max_contexts` に達しているあいだ、まだないコンテキストへの `DEL`、`SET 0`、`ADD 0` は何も変えません。
 
 - `total_events` に数えられません。
 - WAL に書かれません。
@@ -142,7 +142,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `retract_on_evict` | 捨てられた状態の寄与 |
 |---|---|
 | `false` | 残り、減衰で薄れていく。`decay_interval_sec` が 0 なら残り続ける |
-| `true` | 状態が捨てられた時点で引かれる。この書き込みのたびに、捨てられた状態のペアの更新が 1 回増える。追い出されたコンテキストでは、状態数の 2 乗で増える数の更新が必要になる |
+| `true` | 状態が捨てられた時点で引かれる。この書き込みのたびに、捨てられた状態のペアの更新が 1 回増える。追い出されたコンテキストでは、状態数の 2 乗に比例する回数の更新が必要になる |
 
 2 つの挙動とその近似は [イベントと共起](/ja/docs/events-and-co-occurrence#%E6%8D%A8%E3%81%A6%E3%82%89%E3%82%8C%E3%81%9F%E7%8A%B6%E6%85%8B%E3%81%8B%E3%82%99%E6%AE%8B%E3%81%99%E3%82%82%E3%81%AE) に記載しています。
 
@@ -154,9 +154,9 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 <DocDiagram name="retract-on-evict-switch" alt="retract_on_evict を false から true に変えたとき、スナップショットはそれ以前に捨てた状態の寄与を保ったままになり、その後の WAL のレコードは新しい設定で再生されて、捨てた状態の寄与が引かれる。小さい上限で読み込んだスナップショットが余りを引くのは、キーが true のときだけ" />
 
-書き込んだときより小さい `context_buffer_size` や `max_contexts` でスナップショットを読み込むと、新しい状態とコンテキストだけが残ります。`retract_on_evict: true` なら、読み込みで残りの寄与も引かれます。この取り消しには、捨てるコンテキストの数に応じて長くなる時間がかかります。取り消さずに捨てたいときは、その起動だけ `retract_on_evict: false` にします。
+書き込んだときより小さい `context_buffer_size` や `max_contexts` でスナップショットを読み込むと、新しい状態とコンテキストだけが残ります。`retract_on_evict: true` なら、読み込みで残りの寄与も引かれます。この取り消しにかかる時間は、捨てるコンテキストの数に応じて長くなります。取り消さずに捨てたいときは、その起動だけ `retract_on_evict: false` にします。
 
-`seed_recency_floor` は、`REC` のシードの新しさの係数に下限を設けます。数半減期より古い状態は、ゼロに向かって薄れる代わりに、`score × seed_recency_floor` の重みを保ちます。下限によってシードの重みがどう配分されるかは、[`REC`](/ja/docs/protocol#rec) の図にあります。範囲は `1e-6` から 1 です。
+`seed_recency_floor` は、`REC` のシードの新しさの係数に下限を設けます。数半減期より古い状態は、ゼロに向かって薄れる代わりに、`score × seed_recency_floor` の重みを保ちます。下限によってシードの重みがどう配分されるかは、[`REC`](/ja/docs/protocol#rec) の項にある図で確認できます。範囲は `1e-6` から 1 です。
 
 | 値 | シードの重み |
 |---|---|
@@ -168,7 +168,11 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 下限は、利用者自身の古い行動にも同じように効きます。`0.25` で、古い行動 99 件と新しい行動 1 件がすべてスコア 100 なら、新しい行動の重みは約 3.9% です。例は [TCP プロトコル](/ja/docs/protocol#rec) で順を追って示しています。
 
-`temporal_half_life_sec` や `temporal_cooccurrence` を変えて再起動すると、再起動前に読み込まれた状態について、取り消しが計算する重みが変わります。`temporal_cooccurrence: true` では、そのあとの取り消しが近似になります。対象は `DEL`、`CTXDEL`、`retract_on_evict` による追い出しの取り消しです。引き算は 0 で止まり、負にはなりませんが、足した量と一致しないことがあります。イベントを流し直すと、厳密さが戻ります。
+`temporal_half_life_sec` や `temporal_cooccurrence` を変えて再起動すると、再起動前に読み込まれた状態の取り消しで、計算される重みが変わります。`temporal_cooccurrence: true` では、この取り消しが近似になります。
+
+- 対象は `DEL`、`CTXDEL`、`retract_on_evict` による追い出しの取り消しです。
+- 引き算は 0 で止まり、負にはなりませんが、足した量と一致しないことがあります。
+- イベントを流し直すと、厳密さが戻ります。
 
 ## `vectors`
 
@@ -221,11 +225,15 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 - `default_top_k` は 0 より大きく、`max_top_k` は `default_top_k` 以上である必要があります。
 - `adaptive_min_vector_weight` は `adaptive_max_vector_weight` 以下、`adaptive_maturity_threshold` は 0 より大きい必要があります。この 3 つは、`adaptive_fusion` が true のとき、またはリクエストが `adaptive=on` を渡したときにだけ効きます。
-- IVF 系のキーは、インデックスが IVF のとき、つまり `index_type: ivf` のときにだけ検証されます。`ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。`ivf_nprobe` は `ivf_nlist` 以下である必要がありますが、`ivf_nlist` が `0` のときは除きます。`ivf_nlist: 0` のセル数はベクトル数の平方根で、上限は 1024 です。学習に使うのは、サンプリングした最大 10,000 個のベクトルです。
+- IVF 系のキーは、`index_type: ivf` のときにだけ検証されます。
+  - `ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。
+  - `ivf_nprobe` は `ivf_nlist` 以下である必要があります。ただし `ivf_nlist` が `0` のときは除きます。
+  - `ivf_nlist: 0` のセル数はベクトル数の平方根で、上限は 1024 です。
+  - 学習に使うのは、サンプリングした最大 10,000 個のベクトルです。
 - HNSW 系のキーは、`index_type: hnsw` のときにだけ検証されます。`hnsw_m` は 2 以上、2 つの `ef` はどちらも 0 より大きい必要があります。
 - `fusion_vector_weight` と `fusion_event_weight` は独立した 2 つの数値で、1 つの配分を分け合う関係ではありません。合計が 1 になる必要はありません。ただし、両方が 0 だと検証で拒否されます。統合検索に順位付けの根拠がなくなるためです。
 
-`sample_size` の既定値は 0 なので、flat の走査はコーパスの大きさによらず厳密です。サンプリングは任意に有効にするものです。正の値を設定すると、次の 2 つの条件がそろったときだけサンプリングが始まります。
+`sample_size` の既定値は 0 なので、flat の走査はコーパスの大きさによらず厳密です。サンプリングは、明示的に有効にしたときだけ使われます。正の値を設定すると、次の 2 つの条件がそろったときだけサンプリングが始まります。
 
 - 走査にフィルタがない。
 - 生存しているベクトル（削除済みの行は数えません）が、その値の 2 倍を超えている。
@@ -264,9 +272,9 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 どちらかに失敗すると起動を中止し、`Error: snapshot.dir <path>: <reason>` を出力して終了ステータス 1 で終了します。たとえば `Error: snapshot.dir /var/lib/nvecd/snapshots: Permission denied` です。
 
-`default_filename` は、クライアントが渡したパスとまったく同じように検証されます。絶対パスやディレクトリから逃げる名前は、`dir` に対して解決されず、拒否されます。値が空の場合は、タイムスタンプ付きの名前にフォールバックします。
+`default_filename` は、クライアントが渡したパスとまったく同じように検証されます。絶対パスや `dir` の外を指す名前は、`dir` に対して解決されず、拒否されます。値が空の場合は、タイムスタンプ付きの名前にフォールバックします。
 
-`retain` は名前で選びます。数えて刈り取るのは、`dir` 内の `auto_*.nvec` という名前、つまりスケジューラが書く名前のファイルだけです。そのため、明示的な `DUMP SAVE` が作ったファイルは、そうした名前を付けない限り削除されません。
+`retain` は名前で選びます。数えて刈り込むのは、`dir` 内の `auto_*.nvec` という名前、つまりスケジューラが書く名前のファイルだけです。そのため、明示的な `DUMP SAVE` が作ったファイルは、そうした名前を付けない限り削除されません。
 
 `mode` は、書き込み側のブロックとメモリ使用量のどちらを取るかを決めます。`DUMP SAVE` の応答も変わります。
 
@@ -299,7 +307,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 `thread_pool_size` は、サーバーが起動時に作る HTTP のワーカースレッドの本数です。TCP と同じ方法で解決されるので、`0` はどちらでも、検出したハードウェアスレッドごとに 1 本を意味します。HTTP は、処理中のリクエストに応じてスレッドを増やします。増える上限は、`max_connections` と `thread_pool_size` の大きいほうです。
 
-2 つの接続数の上限は、複数の面を合わせて数えます。
+2 つの接続数の上限は、複数の種類の接続をまとめて数えます。
 
 | キー | 合わせて数えるもの |
 |---|---|
@@ -318,7 +326,7 @@ HTTP の接続は、受け付けた時点から閉じるまで数えられます
 
 待機中の HTTP 接続を早く閉じるためにこの値を下げると、TCP の 2 つの上限も短くなります。
 
-`max_query_bytes` は、両方の面でリクエストボディの上限です。超えるボディは拒否されます。HTTP は、リクエストターゲットが 8192 バイトを超えるリクエストも `TOOLARGE` で拒否します。
+`max_query_bytes` は、TCP と HTTP の両方でリクエストボディの上限です。超えるボディは拒否されます。HTTP は、リクエストターゲットが 8192 バイトを超えるリクエストも `TOOLARGE` で拒否します。
 
 ## `api`
 
@@ -413,9 +421,9 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 | ピアのアドレスを読めない | 同じくアドレスを読めないほかのすべての接続と共有する 1 つのバケット |
 | Unix ソケット | なし。レート制限の対象外 |
 
-上限を超えたリクエストへの応答は、面によって異なります。
+上限を超えたリクエストへの応答は、TCP と HTTP で異なります。
 
-| 面 | 応答 |
+| 対象 | 応答 |
 |---|---|
 | HTTP | `429` |
 | TCP | `ERROR RATELIMIT Rate limit exceeded`。接続は開いたまま |
@@ -437,7 +445,7 @@ Unix ソケットは TCP ポートと同じプロトコルを提供しますが�
 
 `allow_cidrs` を検査する場所は次のとおりです。
 
-| 面 | 検査 |
+| 対象 | 検査 |
 |---|---|
 | TCP リスナー | する |
 | HTTP | する。接続を受け付けた時点と、各ルートで検査する |
@@ -478,7 +486,7 @@ network:
     - "127.0.0.1/32"
 ```
 
-ほかのホストにもサービスする配備では、そのホストの範囲を並べます。
+ほかのホストからも接続を受ける構成では、そのホストの範囲を並べます。
 
 ```yaml
 network:
@@ -503,99 +511,106 @@ network:
 
 ファイルは追記モードで開くため、再起動しても前回のログは残ります。開けない `file` は起動エラーとして標準出力に報告され、サーバーは終了ステータス 1 で終了します。
 
-`json: true` のとき、1 行は 1 つの JSON オブジェクトです。鍵は次の順に並びます。
+`json: true` のとき、1 行は 1 つの JSON オブジェクトです。キーは次の順に並びます。
 
 1. `time`。ミリ秒とオフセット付きの RFC 3339 のローカル時刻です（`2026-12-10T12:34:56.789+09:00`）。
 2. `level`。`level` に書ける 5 つの語のどれかです。
 3. `event`
 4. `message`。その行に `message` があるときだけです。
-5. その行ごとの欄
+5. その行ごとのフィールド
 
-`json: false` のときは、同じ時刻とレベルの語を使った `[<time>] [<level>] ` で行が始まります。残りの値は `key=value` の形で続くので、警告の行は `[<time>] [warn] event=...` のようになります。
+`json: false` のときは、同じ時刻とレベルの語を使った `[<time>] [<level>] ` で行が始まります。残りの値は `key=value` の書式で続くので、警告の行は `[<time>] [warn] event=...` のようになります。
 
 `config_load_failed` のように、設定を読む前に書かれる行は、常に JSON です。
 
-### Log events
+### ログイベント
 
-各行は、起きたことを `event` 欄で示します。`server_warning` と `server_error` の行は、詳細を `type` 欄で、または失敗した手順を `operation` 欄で示します。この表には、各ガイドが触れる語を載せています。Level はその行自身のレベルで、`logging.level` がその値か、それより詳しい値のときに書かれます。
+各行は、起きたことを `event` フィールドで示します。`server_warning` と `server_error` の行は、詳細を `type` フィールドで、または失敗した手順を `operation` フィールドで示します。この表には、各ガイドが触れる語を載せています。レベルはその行自身のレベルで、`logging.level` がその値か、それより詳しい値のときに書かれます。
 
-| Word | Level | Event | Meaning |
+| 語 | レベル | イベント | 意味 |
 |---|---|---|---|
-| `config_loaded` | info | — | `path` の設定ファイルを読み、検証を通した。`path` がなければ、サーバーは既定値で動いています |
-| `config_load_failed` | error | — | 設定ファイルを読めなかった、検証を通らなかった、適用できなかった、そのディレクトリを解決できなかった、または設定ファイルなしで起動して既定値と環境変数の秘密の値が検証を通らなかった。サーバーは終了ステータス 1 で終了します |
-| `config_secret_from_env` | info | — | 起動時に環境変数が秘密の値を与えた。行は設定の鍵と変数の名前を示し、値は書きません |
-| `server_starting` | info | — | 設定を適用し、サーバーの起動を始めた。`version` と `simd` がビルドと使っている距離計算の実装を示します |
-| `network_acl_empty` | warn | — | TCP、HTTP、レプリケーションのいずれかのリスナーが有効なのに `network.allow_cidrs` が空。起動時に 1 回だけ書きます |
+| `config_loaded` | info | — | `path` の設定ファイルを読み、検証を通した。`path` がなければ、サーバーは既定値で動いている |
+| `config_load_failed` | error | — | 設定ファイルを読めなかった、検証を通らなかった、適用できなかった、そのディレクトリを解決できなかった、または設定ファイルなしで起動して既定値と環境変数の秘密の値が検証を通らなかった。サーバーは終了ステータス 1 で終了する |
+| `config_secret_from_env` | info | — | 起動時に環境変数が秘密の値を与えた。行は設定キーと変数の名前を示し、値は書かない |
+| `server_starting` | info | — | 設定を適用し、サーバーの起動を始めた。`version` と `simd` がビルドと使っている距離計算の実装を示す |
+| `network_acl_empty` | warn | — | TCP、HTTP、レプリケーションのいずれかのリスナーが有効なのに `network.allow_cidrs` が空。起動時に 1 回だけ書く |
 | `recovery_snapshot_loaded` | info | — | 起動時の復旧が `filepath` のスナップショットを読み込んだ |
 | `recovery_skipped` | warn | — | 起動時の復旧が、`reason` の理由で手元のデータを読み込まなかった |
-| `config_validated` | info | — | `path` の設定ファイルが検証を通った。読み込んだときと、`CONFIG VERIFY` のたびに書きます |
-| `listener_started` | info | — | リスナーが 1 つ開いた。`listener` は `tcp`、`unix_socket`、`http`、`replication` のどれかです |
-| `listener_start_failed` | error | — | 設定したリスナーを開けなかった。TCP とレプリケーションでは起動が止まり、Unix ソケットと HTTP では別のリスナーが開いていれば起動を続けます |
-| `server_started` | info | — | 開いたすべてのリスナーで要求を受け付けている |
-| `component_disabled` | info | — | `component` の裏方の部品が、`reason` の理由で動かない |
-| `decay_clock_untrusted` | error | — | 時計が保存された減衰の時刻より前か、366 日より後を指している。減衰は行わず、次の周期でやり直します |
+| `config_validated` | info | — | `path` の設定ファイルが検証を通った。読み込んだときと、`CONFIG VERIFY` のたびに書く |
+| `listener_started` | info | — | リスナーが 1 つ開いた。`listener` は `tcp`、`unix_socket`、`http`、`replication` のどれか |
+| `listener_start_failed` | error | — | 設定したリスナーを開けなかった。TCP とレプリケーションでは起動が止まり、Unix ソケットと HTTP では別のリスナーが開いていれば起動を続ける |
+| `server_started` | info | — | 開いたすべてのリスナーでリクエストを受け付けている |
+| `component_disabled` | info | — | `component` のバックグラウンドコンポーネントが、`reason` の理由で動かない |
+| `decay_clock_untrusted` | error | — | 時計が保存された減衰の時刻より前か、366 日より後を指している。減衰は行わず、次の周期でやり直す |
 | `snapshot_limits_enforced` | info | — | スナップショットの読み込みで、コンテキストと状態を今の上限まで切り詰めた |
 | `snapshot_refused` | warn | — | 別のスナップショットのセッションかバックグラウンドの保存が動いていたため、保存、読み込み、保持数による古いスナップショットの削除のいずれかを断った |
-| `wal_append_failed` | warn | — | WAL への追記に失敗した。再起動まで書き込みを断ります |
-| `replication_config_mismatch` | warn | — | 接続している複製の相手と、イベントの設定が違う |
-| `replication_link_refused` | warn | — | このレプリカのハンドシェイクを一次側が断った。`refuse_code` が拒否の理由を示し、リンクの状態もその理由を示し、間隔をおいて再接続します |
-| `replication_link_state_changed` | info | — | このレプリカのリンクが `replication_link_state` の示す状態に移った。`connecting` のときと、最後に書いた状態と同じときは書かないので、止まった一次側への再接続を繰り返すリンクが書くのは `disconnected` の 1 行です |
-| `replication_link_failed` | error | — | このレプリカがリンクを止め、永続化の失敗を記録した。一次側が順に適用できないレコードを送った（`reason`）か、適用に失敗した（`error`）ときです。再起動まで書き込みと役割の変更を断ります |
-| `replication_session_closed` | warn | — | 一次側がレプリカのセッションを終えた。`reason` が決まった原因を、`error` が下から上がってきた失敗を示し、`session` と `client_ip` がセッションを示します |
-| `server_warning` | warn | — | 詳細を `type`、または失敗した手順の `operation` と `error` に持つ警告。Event が `server_warning` の下の行は、その `type` の一部です |
+| `wal_append_failed` | warn | — | WAL への追記に失敗した。再起動まで書き込みを断る |
+| `replication_config_mismatch` | warn | — | 接続しているレプリケーションの相手と、イベントの設定が違う |
+| `replication_link_refused` | warn | — | このレプリカのハンドシェイクをプライマリが断った。`refuse_code` が拒否の理由を示し、リンクの状態もその理由を示し、間隔をおいて再接続する |
+| `replication_link_state_changed` | info | — | このレプリカのリンクが `replication_link_state` の示す状態に移った。`connecting` のときと、最後に書いた状態と同じときは書かないので、止まったプライマリへの再接続を繰り返すリンクが書くのは `disconnected` の 1 行 |
+| `replication_link_failed` | error | — | このレプリカがリンクを止め、永続化の失敗を記録した。プライマリが順に適用できないレコードを送った（`reason`）か、適用に失敗した（`error`）とき。再起動まで書き込みと役割の変更を断る |
+| `replication_session_closed` | warn | — | プライマリがレプリカのセッションを終えた。`reason` が決まった原因を、`error` が下位の処理から伝わった失敗を示し、`session` と `client_ip` がセッションを示す |
+| `server_warning` | warn | — | 詳細を `type`、または失敗した手順の `operation` と `error` に持つ警告。Event が `server_warning` の下の行は、その `type` の一部 |
 | `server_error` | error | — | 詳細を `type`、または失敗した手順の `operation` と `error` に持つエラー |
-| `connection_limit_reached` | warn | `server_warning` | リスナーの接続の枠が埋まっていたため、接続を受け付け時に断った。枠は TCP、Unix ソケット、HTTP では `performance.max_connections`、レプリケーションのリスナーでは 16 です |
+| `connection_limit_reached` | warn | `server_warning` | リスナーの接続の枠が埋まっていたため、接続を受け付け時に断った。枠は TCP、Unix ソケット、HTTP では `performance.max_connections`、レプリケーションのリスナーでは 16 |
 | `connection_rejected_acl` | warn | `server_warning` | `network.allow_cidrs` がアドレスを許さないため、TCP、HTTP、レプリケーションの接続を受け付け時に断った（HTTP では `network.allow_cidrs` も `network.monitoring_allow_cidrs` も許さないとき） |
 | `per_ip_limit_reached` | warn | `server_warning` | `performance.max_connections_per_ip` に達したため、接続を受け付け時に断った |
-| `request_rejected_acl` | warn | `server_warning` | ルートの許可リストがアドレスを許さないため、HTTP の要求を断った。`requests_refused_acl` に数え、コマンドのルートでは `failed_commands` にも数えます |
-| `request_rate_limited` | warn | `server_warning` | TCP か HTTP の要求で、レート制限のバケットが空だった。`requests_refused_rate_limit` に数え、コマンドのルートでは `failed_commands` にも数えます |
-| `request_buffer_limit_reached` | warn | `server_warning` | 要求が `performance.max_query_bytes` より長かった（TCP と Unix ソケットでは、読んでいない要求の滞留がその 2 倍を超えたときも）か、HTTP の要求で本文が `performance.max_query_bytes` を超えたか、リクエストターゲットが 8192 バイトを超えた。要求を断って `requests_refused_buffer_limit` に数え、コマンドを名指す要求（TCP と Unix ソケットのすべての行と、HTTP のコマンドのルート）は `failed_commands` にも数えます。TCP と Unix ソケットでは応答を送ってから接続を閉じます |
-| `response_buffer_limit_reached` | warn | `server_warning` | TCP か Unix ソケットの接続で、応答が接続ごとの 16 MiB のレスポンスバッファか `performance.reactor_max_total_buffered_bytes` に収まらなかった。接続を閉じ、`connections_closed_response_buffer_limit` に数えます |
-| `request_rejected_busy` | warn | `server_warning` | ワーカープールが受け付けなかったため、TCP か Unix ソケットの要求を `SERVER_BUSY` で断った。`requests_refused_busy` と `failed_commands` に数え、接続は先の応答を送り終えてから閉じます |
-| `request_rejected_auth` | warn | `server_warning` | `security.requirepass` が設定されていて、要求にパスワードが無いか違っていたため、TCP、Unix ソケットか HTTP の要求を断った。`code` は `NOAUTH` か `WRONGPASS` で、要求は `requests_refused_auth` と `failed_commands` に数えます |
-| `replication_handshake_refused` | warn | `server_warning` | レプリケーションのリスナーがレプリカのハンドシェイクを断った。`refuse_code` が拒否の理由を示し（例: `auth`）、`replication_handshakes_refused` に数えます |
+| `request_rejected_acl` | warn | `server_warning` | ルートの許可リストがアドレスを許さないため、HTTP のリクエストを断った。`requests_refused_acl` に数え、コマンドのルートでは `failed_commands` にも数える |
+| `request_rate_limited` | warn | `server_warning` | TCP か HTTP のリクエストで、レート制限のバケットが空だった。`requests_refused_rate_limit` に数え、コマンドのルートでは `failed_commands` にも数える |
+| `request_buffer_limit_reached` | warn | `server_warning` | リクエストが大きさの上限を超えた。条件と数える先は表の後に示す |
+| `response_buffer_limit_reached` | warn | `server_warning` | TCP か Unix ソケットの接続で、応答が接続ごとの 16 MiB のレスポンスバッファか `performance.reactor_max_total_buffered_bytes` に収まらなかった。接続を閉じ、`connections_closed_response_buffer_limit` に数える |
+| `request_rejected_busy` | warn | `server_warning` | ワーカープールが受け付けなかったため、TCP か Unix ソケットのリクエストを `SERVER_BUSY` で断った。`requests_refused_busy` と `failed_commands` に数え、接続は先の応答を送り終えてから閉じる |
+| `request_rejected_auth` | warn | `server_warning` | `security.requirepass` が設定されていて、リクエストにパスワードがないか違っていたため、TCP、Unix ソケットか HTTP のリクエストを断った。`code` は `NOAUTH` か `WRONGPASS` で、リクエストは `requests_refused_auth` と `failed_commands` に数える |
+| `replication_handshake_refused` | warn | `server_warning` | レプリケーションのリスナーがレプリカのハンドシェイクを断った。`refuse_code` が拒否の理由を示し（例: `auth`）、`replication_handshakes_refused` に数える |
 
-拒否の行が持つ欄は次のとおりです。
+`request_buffer_limit_reached` を書くのは、次のときです。
 
-| 行 | 欄 |
+- リクエストが `performance.max_query_bytes` より長かった。TCP と Unix ソケットでは、読んでいないリクエストの滞留がその 2 倍を超えたときも書く。
+- HTTP のリクエストで、本文が `performance.max_query_bytes` を超えたか、リクエストターゲットが 8192 バイトを超えた。
+
+リクエストは断られ、`requests_refused_buffer_limit` に数えられます。コマンドを名指すリクエスト（TCP と Unix ソケットのすべての行と、HTTP のコマンドのルート）は `failed_commands` にも数えられます。TCP と Unix ソケットでは、応答を送ってから接続を閉じます。
+
+拒否の行が持つフィールドは次のとおりです。
+
+| 行 | フィールド |
 |---|---|
 | `server_warning` の拒否の行すべて | `client_ip` と `suppressed_since_last_log` |
 | `request_rejected_auth` | さらに、エラーの分類を示す `code` |
 | `replication_handshake_refused` | さらに、レプリケーションの拒否の理由を示す `refuse_code` |
-| `connection_rejected_acl`、`request_rejected_acl` | `network.allow_cidrs` が空のとき、さらに `reason` 欄に `allow_cidrs_empty` |
+| `connection_rejected_acl`、`request_rejected_acl` | `network.allow_cidrs` が空のとき、さらに `reason` フィールドに `allow_cidrs_empty` |
 | レプリカ側の `replication_link_refused` | `refuse_code` と `detail`。アドレスは持たない |
 
 拒否の行をどれだけの頻度で書くかは、[パフォーマンス](/ja/docs/performance#info) で説明しています。
 
-### Log reasons
+### ログの理由
 
 `reason` は決まった語を持ちます。この表には、すべての語と、それを書くイベントを載せています。
 
-| Word | Event | Meaning |
+| 語 | イベント | 意味 |
 |---|---|---|
 | `allow_cidrs_empty` | `server_warning` | `connection_rejected_acl` か `request_rejected_acl` の拒否が、どのアドレスも断る空の許可リストによるものだった |
-| `background_save_in_progress` | `snapshot_refused` | バックグラウンドの保存が動いていた。子プロセスがあるあいだは `child_pid` がそれを示します |
+| `background_save_in_progress` | `snapshot_refused` | バックグラウンドの保存が動いていた。子プロセスがあるあいだは `child_pid` がそれを示す |
 | `checkpoint_not_durable` | `replication_session_closed` | `replication.timeout_ms` のうちに、WAL がスナップショットのチェックポイントまで永続化されなかった |
-| `config_not_available` | `server_warning` | `CONFIG SHOW` に示す設定が無かった（`operation` は `config_show`） |
-| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラーに、減衰させる共起索引が無い（`component` は `decay_scheduler`） |
+| `config_not_available` | `server_warning` | `CONFIG SHOW` に示す設定がなかった（`operation` は `config_show`） |
+| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラに、減衰させる共起索引がない（`component` は `decay_scheduler`） |
 | `decay_interval_sec_zero` | `component_disabled` | `events.decay_interval_sec` が 0 なので、定期的な減衰を行わない（`component` は `decay_scheduler`） |
-| `first_frame_not_hello` | `replication_session_closed` | レプリカの最初のフレームが hello ではなかった。`frame_type` がそのフレームを示します |
-| `frame_type_unexpected` | `replication_session_closed` | レプリカが、セッションの受け付けないフレームを送った。`frame_type` がそのフレームを示します |
-| `full_sync_interrupted` | `recovery_skipped` | このレプリカの前回のフル同期が終わっていない。途中のデータを捨て、最初から同期し直します |
+| `first_frame_not_hello` | `replication_session_closed` | レプリカの最初のフレームが hello ではなかった。`frame_type` がそのフレームを示す |
+| `frame_type_unexpected` | `replication_session_closed` | レプリカが、セッションの受け付けないフレームを送った。`frame_type` がそのフレームを示す |
+| `full_sync_interrupted` | `recovery_skipped` | このレプリカの前回の全体同期が終わっていない。途中のデータを捨て、最初から同期し直す |
 | `hello_not_received` | `replication_session_closed` | レプリカが `replication.timeout_ms` のうちに hello を送らなかった |
 | `interval_sec_zero` | `component_disabled` | `snapshot.interval_sec` が 0 なので、自動のスナップショットを取らない（`component` は `snapshot_scheduler`） |
 | `load_in_progress` | `snapshot_refused` | スナップショットの読み込みが動いていた |
 | `lock_mode_save_in_progress` | `snapshot_refused` | `lock` モードの保存が動いていた |
 | `max_lag_exceeded` | `replication_session_closed` | レプリカの遅れが `replication.max_lag_mb` を超えた |
 | `path_not_allowed` | `server_warning` | `CONFIG VERIFY` が設定ディレクトリの外のファイルを指した。設定ファイルなしで動いているときは `snapshot.dir` の外です（`operation` は `config_verify`） |
-| `promotion_answer_unexpected` | `replication_session_closed` | 昇格の依頼を送っていないのに、レプリカが昇格の応答を送った。`frame_type` がそのフレームを示します |
-| `receiver_thread_start_failed` | `replication_session_closed` | レプリカの確認応答を読むスレッドを起動できなかった。`error` が原因を示します |
+| `promotion_answer_unexpected` | `replication_session_closed` | 昇格の依頼を送っていないのに、レプリカが昇格の応答を送った。`frame_type` がそのフレームを示す |
+| `receiver_thread_start_failed` | `replication_session_closed` | レプリカの確認応答を読むスレッドを起動できなかった。`error` が原因を示す |
 | `records_sequence_mismatch` | `replication_link_failed` | `records` フレームの最初のレコードが、フレームの示すシーケンスを持っていない |
 | `records_trailing_bytes` | `replication_link_failed` | `records` フレームの最後のレコードの後ろにバイトが残っている |
-| `recovery_base_not_available` | `replication_session_closed` | 新しく取り直しても、続きの WAL が残っているスナップショットをフル同期のために見つけられなかった |
-| `snapshot_read_failed` | `replication_session_closed` | 送っているスナップショットを読めなかった。`filepath` がファイルを、`error` が原因を示します |
-| `snapshot_start_failed` | `replication_session_closed` | フル同期のためのバックグラウンドの保存を始められなかった。`error` が原因を示します |
-| `wal_not_available` | `replication_session_closed` | このノードに、送り出す WAL が無い |
+| `recovery_base_not_available` | `replication_session_closed` | 新しく取り直しても、続きの WAL が残っているスナップショットを全体同期のために見つけられなかった |
+| `snapshot_read_failed` | `replication_session_closed` | 送っているスナップショットを読めなかった。`filepath` がファイルを、`error` が原因を示す |
+| `snapshot_start_failed` | `replication_session_closed` | 全体同期のためのバックグラウンドの保存を始められなかった。`error` が原因を示す |
+| `wal_not_available` | `replication_session_closed` | このノードに、送り出す WAL がない |
 
 ## `cache`
 
@@ -612,7 +627,7 @@ network:
 | `eviction_batch_size` | int | 10 | 一度に退避するエントリ数。上限は読み込み先の型の範囲であり、チューニング上の制限ではない (1-2147483647) |
 <!-- END GENERATED: options cache -->
 
-意味の面で検査される規則は次のとおりです。
+意味の検査で確認される規則は次のとおりです。
 
 - `max_memory_mb` は、`enabled` が true のとき 0 より大きい必要があります。
 - `ttl_sec` は負であってはなりません。
@@ -638,14 +653,14 @@ write と admin のコマンドに必要なパスワードを決めます。パ�
 | `requirepass` | string | "" | write/admin コマンドに必要なパスワード（空 = 認証なし） |
 <!-- END GENERATED: options security -->
 
-`requirepass` を設定すると、両方の面が同時に閉じます。
+`requirepass` を設定すると、TCP と HTTP の両方が同時に閉じます。
 
-| 面 | クライアントが送るもの |
+| 対象 | クライアントが送るもの |
 |---|---|
 | TCP | 書き込みや管理のコマンドの前に、接続で `AUTH` を発行する |
 | HTTP | 対象のルートで、`Authorization: Bearer <password>`、またはパスワードが一致する `Basic` 資格情報を送る |
 
-読み取りコマンドとヘルスチェックは、どちらの面でも開放されたままです。
+読み取りコマンドとヘルスチェックは、TCP と HTTP のどちらでも開放されたままです。
 
 この値は、`CONFIG SHOW` と実行時変数 `security.requirepass` で `***` に伏せられます。長さは 4096 バイトまでで、CR、LF、NUL を含んではなりません。これは `nvecd-cli` がパスワードファイルに課す規則と同じです。どちらかに反する値は、読み込みを失敗させます。
 
@@ -700,7 +715,7 @@ write と admin のコマンドに必要なパスワードを決めます。パ�
 - スナップショットに含まれないベクトルを指すログ中の `VECDEL` は、読み飛ばされて数えられ、`INFO` の `wal_replay_records_skipped` として報告されます。
 - `METASET` は、ベクトルがあってもなくても再適用されます。
 
-これを切るのは、ベクトルデータの耐久性の境界をスナップショットに置くという判断です。欠落が生じても復旧を失敗させず、サーバーを起動できる状態に保ちます。
+これを切るのは、ベクトルデータの耐久性の境界をスナップショットに置くという判断です。その代わり、欠落があっても復旧は失敗せず、サーバーは起動できます。
 
 :::
 
@@ -718,7 +733,7 @@ write と admin のコマンドに必要なパスワードを決めます。パ�
 | `initial_role` | string | "primary" | レプリケーションの状態ファイルがまだ無いときに取る役割。listen.enabled が true のときは必須 (`primary` `replica`) |
 <!-- END GENERATED: options replication -->
 
-`initial_role` を読むのは、ノードにレプリケーションの状態がまだ無い間だけです。それ以降は、保存された状態が役割を決めます。
+`initial_role` を読むのは、ノードにレプリケーションの状態がまだない間だけです。それ以降は、保存された状態が役割を決めます。
 
 レプリカは、先行書き込みログからデータを組み立て直します。そのため、`listen.enabled` が true のときは、次の 3 つがすべて成り立たないと読み込みが失敗します。
 
@@ -761,7 +776,7 @@ write と admin のコマンドに必要なパスワードを決めます。パ�
 | `EVENT ADD`、`EVENT SET`、`VECSET`、`METASET` | 拒否される |
 | 読み取りと削除 | 通る |
 
-データを削除しても、常駐メモリ量が下がるのは、アロケータがシステムへ返した分だけです。確実に抜けるには、上限を上げます。`limit_mb` は実行時に変更できます。
+データを削除しても、常駐メモリ量が下がるのは、アロケータがシステムへ返した分だけです。この状態を確実に解消するには、上限を上げます。`limit_mb` は実行時に変更できます。
 
 ## 最小限の設定
 
@@ -788,7 +803,7 @@ network:
 この構成では、次の設定を行います。
 
 - 認証を有効にする。
-- 両方の面を、プライベートなインターフェースにバインドする。
+- TCP と HTTP の両方を、プライベートなインターフェースにバインドする。
 - レート制限を有効にする。
 - WAL と定期スナップショットを有効にする。
 - グラフに上限を設ける。
@@ -874,7 +889,7 @@ logging:
   file: "/var/log/nvecd/nvecd.log"
 ```
 
-再起動する前に検証します。`--config-test` はファイルを読んで検証するだけで、`logging.file` は開きません。そのため、稼働中のサーバーの横で設定を検査しても、そのサーバーのログには触れません。
+再起動する前に検証します。`--config-test` はファイルを読んで検証するだけで、`logging.file` は開きません。そのため、サーバーの稼働中に同じホストで設定を検査しても、そのサーバーのログには触れません。
 
 成功すると、次の順に出力します。
 
@@ -920,7 +935,7 @@ END
 
 `CONFIG HELP <path>` は、1 つのキーの型、既定値、許容値、説明を表示します。読み出し元は、ローダーが検証に使うのと同じスキーマです。
 
-HTTP の `GET /config` は、同じツリーを JSON で返します。`security.requirepass` と `replication.password` は `***` と表示されます。`nvecd -t` も同じ内容を表示します。3 つの面は 1 つの伏せ字規則を通るので、どの面でも秘密の値は隠れます。説明は [TCP プロトコル](/ja/docs/protocol) と [HTTP API](/ja/docs/http-api) にあります。
+HTTP の `GET /config` は、同じツリーを JSON で返します。`security.requirepass` と `replication.password` は `***` と表示されます。`nvecd -t` も同じ内容を表示します。この 3 つは 1 つの伏せ字規則を通るので、どこでも秘密の値は隠れます。説明は [TCP プロトコル](/ja/docs/protocol) と [HTTP API](/ja/docs/http-api) にあります。
 
 `CONFIG VERIFY <filepath>` は、別のファイルを適用せずに検証します。引数がなければ、応答は `CONFIG VERIFY requires 1 argument: <filepath>` です。パスはルートの内側で解決され、ルートの外側にあるものは拒否されます。
 
