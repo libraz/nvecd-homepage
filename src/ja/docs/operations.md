@@ -261,7 +261,7 @@ OK SET
 スナップショットの操作は、同時に 1 つしか実行されません。別の操作の実行中に届いた `DUMP SAVE` や `DUMP LOAD` は、待たされずに `ERROR SNAPSHOT_BUSY Another snapshot is already in progress` で拒否されます。
 
 ::: warning スナップショットなしで WAL を有効にするとディスクが埋まります
-WAL の領域を回収するのは切り詰めだけで、切り詰めはスナップショットの完了時にだけ実行されます。WAL を有効にしてスナップショットを一度も取らない構成では、セグメントが際限なく増えます。`wal.enabled` を true にするときは、`snapshot.interval_sec` も設定してください。
+WAL の領域が回収されるのは、スナップショットが完了したときと、レプリカがフル同期を受けたときだけです。WAL を有効にしてスナップショットを一度も取らない構成では、セグメントが際限なく増えます。`wal.enabled` を true にするときは、`snapshot.interval_sec` も設定してください。0 のままだと、サーバーは起動時に警告 `wal_without_snapshots` をログに出します。
 :::
 
 `DUMP LOAD` による復元、再起動時にリプレイされる範囲、fsync の方針ごとの耐久性の範囲は、[永続化](/ja/docs/persistence)で説明しています。

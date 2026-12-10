@@ -261,7 +261,7 @@ Copy only the snapshot file. The `.walseq` sidecar beside it is bound to the wri
 One snapshot operation runs at a time. A `DUMP SAVE` or `DUMP LOAD` that arrives while another is running is not queued. It is refused with `ERROR SNAPSHOT_BUSY Another snapshot is already in progress`.
 
 ::: warning Enabling the WAL without snapshots fills the disk
-Truncation is the only thing that reclaims write-ahead log space, and it runs only when a snapshot completes. A deployment that enables the WAL and never takes a snapshot accumulates segments without bound. Set `snapshot.interval_sec` whenever `wal.enabled` is true.
+Write-ahead log space is reclaimed only when a snapshot completes or a replica takes a full sync. A deployment that enables the WAL and never takes a snapshot accumulates segments without bound. Set `snapshot.interval_sec` whenever `wal.enabled` is true; with it at 0, the server logs the warning `wal_without_snapshots` at startup.
 :::
 
 [Persistence](/docs/persistence) covers restore with `DUMP LOAD`, what a restart replays and the durability window of each fsync policy.

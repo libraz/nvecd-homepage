@@ -172,14 +172,14 @@ With the defaults, everything written after the newest snapshot. The write-ahead
 | Configuration | What can be lost |
 |---|---|
 | Defaults, WAL off | Writes after the newest snapshot: the hourly maintenance snapshot or the last `DUMP SAVE` |
-| `wal.enabled: true`, fsync batched every `wal.sync_interval_ms` (default 100) | The writes acknowledged since the last fsync: about the last 100 ms, plus the time one fsync takes |
+| `wal.enabled: true`, fsync batched every `wal.sync_interval_ms` (default 100) | After a process crash, nothing acknowledged. After a power failure, the writes acknowledged since the last fsync: about the last 100 ms, plus the time one fsync takes |
 | `wal.enabled: true` and `wal.sync_on_write: true` | Nothing that was acknowledged |
 
 With `wal.include_vectors: false`, `VECSET` is not logged, so both WAL rows also lose the vectors written since the newest snapshot. On macOS, `fsync` does not flush the drive's own cache, so a power failure can lose more than the table says.
 
 A write is appended to the WAL before it is applied. If an append fails, writes are refused until restart rather than acknowledged without a log record. A record torn at the end of the newest WAL segment is cut off and replay continues. A checksum mismatch anywhere else stops startup rather than starting from partial data.
 
-With the WAL on, also set `snapshot.interval_sec`. Only a completed snapshot truncates the log, so a WAL without snapshots grows without bound. See [The durability window](/docs/persistence#the-durability-window).
+With the WAL on, also set `snapshot.interval_sec`. Only a completed snapshot or a replica's full sync reclaims log space, so a WAL without snapshots grows without bound, and the server warns with `wal_without_snapshots` at startup. See [The durability window](/docs/persistence#the-durability-window).
 
 ### How long does a restart take?
 
