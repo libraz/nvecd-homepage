@@ -120,6 +120,8 @@ nvecd-cli -p 11017 EVENT u_carol SET topic_travel 100 timestamp=1788000000
 nvecd-cli -p 11017 EVENT u_carol SET topic_food 100 timestamp=1788000000
 ```
 
+過去の行動の履歴をまとめて取り込む場合も同じ規則に従います。[既存のデータを取り込む](/ja/docs/operations#既存のデータを取り込む)を参照してください。
+
 `REC` は各状態を、スコアと、コンテキストの最新の状態に対する古さで重みづけします。古さは `events.temporal_half_life_sec` ごとに半減します。取り込んだ状態は、視聴者が来るまで薄れ続けます。そのため下限がなければ、取り込みが視聴者の最初の行動に対してどれだけの重みを持つかは、視聴者が来た日によって変わります。
 
 `events.seed_recency_floor` は、その薄れを一定の割合で止めます。

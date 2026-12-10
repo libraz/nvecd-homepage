@@ -279,6 +279,7 @@ The weighting rules, the normalisation and the single-source fallback are descri
 ## See also
 
 - [Fusion](/docs/fusion) - the weighting rules, the normalisation and the single-source fallback
+- [Loading existing data](/docs/operations#loading-existing-data) - order history and product vectors on day one
 - [Replication](/docs/replication) - spreading recommendation reads across replicas
 - [Protocol](/docs/protocol) - the full option list for `EVENT`, `VECSET`, `METASET` and `SIM`
 - [Configuration](/docs/configuration) - every key used above, with its default and range

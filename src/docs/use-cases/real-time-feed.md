@@ -120,6 +120,8 @@ nvecd-cli -p 11017 EVENT u_carol SET topic_travel 100 timestamp=1788000000
 nvecd-cli -p 11017 EVENT u_carol SET topic_food 100 timestamp=1788000000
 ```
 
+A whole history of past actions loads by the same rule; see [Loading existing data](/docs/operations#loading-existing-data).
+
 `REC` weights each state by its score and by its age against the newest state in the context, halving per `events.temporal_half_life_sec`. The import keeps fading until the viewer arrives. Without a floor, how much it counts against the viewer's first actions therefore depends on the day the viewer arrives.
 
 `events.seed_recency_floor` stops the fade at a fixed fraction:

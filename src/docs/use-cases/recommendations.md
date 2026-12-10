@@ -275,6 +275,7 @@ The scoring rules, decay and pruning are described in full in [Events and co-occ
 ## See also
 
 - [Events and co-occurrence](/docs/events-and-co-occurrence) - scoring rules, decay and pruning in full
+- [Loading existing data](/docs/operations#loading-existing-data) - replaying past orders and views with their timestamps
 - [Protocol](/docs/protocol) - the full option list for `EVENT`, `SIM` and `REC`
 - [E-commerce](/docs/use-cases/e-commerce) - adding product vectors and fusion
 - [Real-time feed](/docs/use-cases/real-time-feed) - settings that bound a high-write workload

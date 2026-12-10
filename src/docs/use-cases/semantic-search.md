@@ -252,6 +252,7 @@ The metrics, the index implementations and the exact search paths are described 
 ## See also
 
 - [Vector search](/docs/vector-search) - the metrics, the index implementations and the exact search paths
+- [Loading existing data](/docs/operations#loading-existing-data) - sending an existing corpus of embeddings
 - [Replication](/docs/replication) - spreading query traffic across read replicas
 - [Protocol](/docs/protocol#simv) - every `SIMV` option and its error messages
 - [Configuration](/docs/configuration#vectors) - the `vectors.*` and `similarity.*` keys with their defaults and ranges
