@@ -365,4 +365,6 @@ The scoring rules, both decay mechanisms and the pruning behaviour are described
 - [Fusion](/docs/fusion): rank-based fusion and weighting between the two sources.
 - [Protocol](/docs/protocol): the exact wire form of the exploration block.
 - [Replication](/docs/replication): serving feed reads from replicas.
+- [Configuration](/docs/configuration#events): every `events.*` key with its default and range.
+- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
 - [Benchmarks](/benchmarks): what has been measured, and on what hardware.
