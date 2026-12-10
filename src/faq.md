@@ -125,7 +125,9 @@ If none of those rows matter, the batch job is less to operate.
 
 ### Why a custom text protocol instead of an existing wire protocol or gRPC?
 
-There is no gRPC, and the protocol is compatible with no other. Any line-based socket client, including `nc`, can speak the TCP protocol, and the replies can be read as they are. Two surfaces reach the same engine and report the same scores:
+Because nvecd shares its server, protocol and configuration machinery with [MygramDB](https://mygramdb.libraz.net), a full-text search engine by the same author. The line-oriented protocol comes from that lineage, and admin commands such as `INFO` answer in the same format on both. There is no gRPC.
+
+The protocol can be driven with `nc` or `nvecd-cli`, and read as it is in a packet capture. Clients that want JSON use the HTTP API. Two surfaces reach the same engine and report the same scores:
 
 | | TCP | HTTP |
 |---|---|---|
@@ -221,7 +223,7 @@ The TCP protocol, the HTTP API and the replication stream are all plaintext, pas
 
 ### Is it safe to expose nvecd to the internet?
 
-No. Every port is plaintext, and searches and `CTXGET` answer without a password. The defaults bind to `127.0.0.1` and admit only loopback.
+No. Every port is plaintext, including the password when one is sent. The password guards only write and admin commands: searches and `CTXGET`, which returns a context's items, answer without it. The defaults bind to `127.0.0.1` and admit only loopback.
 
 Keep every port on a private network, with `network.allow_cidrs` limited to the application hosts and `security.requirepass` set. Put a TLS-terminating proxy or a tunnel in front where traffic crosses an untrusted network. Rate limiting, `api.rate_limiting`, is off by default and works per client address.
 
@@ -391,7 +393,7 @@ Send `ITEMDEL <id>`. It removes the item from every store: its states in every c
 
 ### Does nvecd send telemetry?
 
-No. The server makes no outbound connection other than replication to a primary you configure, and its source has no HTTP client. Building from source downloads pinned third-party dependencies at build time.
+No. nvecd's own code opens no outbound connection except replication to a primary you configure, and nothing is sent to the project or to any third party. None of the bundled third-party libraries makes a network call at run time. Building from source downloads pinned third-party dependencies at build time.
 
 ## Project maturity
 
@@ -422,7 +424,7 @@ There is no fuzzing and no UndefinedBehaviorSanitizer build. See [Development](/
 
 ### Why C++17, and what guards memory safety?
 
-The repository gives no reason for the language. What guards memory safety in CI is compiler warnings (`-Wall -Wextra -Wpedantic`, not treated as errors), unit tests in a Debug build, and clang-tidy on changed files. AddressSanitizer and ThreadSanitizer are CMake options that are run locally, not in CI.
+The language comes from the same lineage as the protocol: nvecd shares its server, protocol and configuration machinery with [MygramDB](https://mygramdb.libraz.net), the same author's full-text search engine, which is also written in C++17. What guards memory safety in CI is compiler warnings (`-Wall -Wextra -Wpedantic`, not treated as errors), unit tests in a Debug build, and clang-tidy on changed files. AddressSanitizer and ThreadSanitizer are CMake options that are run locally, not in CI.
 
 ### Who maintains it?
 
