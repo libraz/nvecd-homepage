@@ -11,6 +11,8 @@ Some TCP commands have no HTTP route: `AUTH`, the runtime-variable commands (`SE
 
 ## Enabling the server
 
+The server stays off until `api.http.enabled` is set. A client is served only if its address is in an allow-list.
+
 ```yaml
 api:
   http:
@@ -172,6 +174,8 @@ These refusals are logged as `request_rejected_auth` with their token in `code`.
 
 ## Request conventions
 
+These rules apply to every route: which methods a path accepts, which `Content-Type` a `POST` body needs, and how a `GET` route takes its arguments in the query string.
+
 ### Methods
 
 `GET` routes also answer `HEAD`, with the status and headers of the `GET` and an empty body.
@@ -248,6 +252,8 @@ Keys and values are percent-decoded. A `+` stays a `+` and is not turned into a 
 :::
 
 ## Status codes
+
+A successful request is answered `200`. A refused request gets an error status and a JSON body whose `code` token names the failure; the tables below list the statuses, the order of the checks and the tokens.
 
 <DocDiagram name="http-refusal-order" alt="The checks an HTTP request passes in order before its handler, with the status each returns: connection 403, address check 403, rate limit 429, unreadable message 400/413/415/416/501, route lookup 404/405 (not counted, 405 without authentication), authentication 401, Content-Type 415 and query string 400; all but the connection and route lookup count as a failed command" />
 
@@ -424,6 +430,8 @@ The response can be lost if the peer is not reading.
 
 ## Write routes
 
+Write routes change what the server stores: events, vectors, metadata and deletions.
+
 | Route | TCP equivalent | Success |
 |---|---|---|
 | `POST /event` | `EVENT` | `200` `{"status":"ok"}` |
@@ -437,6 +445,8 @@ The response can be lost if the peer is not reading.
 All of them need credentials when `security.requirepass` is set.
 
 ### `POST /event`
+
+Records one event for an item in a context, of type `ADD`, `SET` or `DEL`. The HTTP form of `EVENT`.
 
 ```json
 {"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100, "timestamp": 1730000000}
@@ -458,6 +468,8 @@ A float `score` is rejected rather than truncated, so the integer contract match
 
 ### `POST /events`
 
+Sends several events in one request. Each element of `events` takes the fields of `POST /event`. The body takes no other top-level field.
+
 ```json
 {"events": [
   {"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100},
@@ -465,8 +477,6 @@ A float `score` is rejected rather than truncated, so the integer contract match
   {"ctx": "user_alice", "id": "item2", "type": "SET", "score": 0, "timestamp": 1730000100}
 ]}
 ```
-
-Sends several events in one request. Each element of `events` takes the fields of `POST /event`. The body takes no other top-level field.
 
 ```json
 {"accepted":2,"rejected":1,"results":[{"status":"ok"},{"code":"ARG","error":"Score must be in range [0, 100], got 101","status":"error"},{"status":"ok"}],"status":"ok"}
@@ -501,6 +511,8 @@ An empty array is a valid batch, so a sender does not need a branch for "nothing
 The rate limiter counts the request once. Statistics count each element as one `EVENT`, so the `event` entry of `commandstats` grows by the batch size. A request refused as a whole, including one without credentials, counts as one failed `EVENT`.
 
 ### `POST /vecset`
+
+Stores the vector of an item, and its metadata when the request carries it. The HTTP form of `VECSET`.
 
 ```json
 {"id": "item1", "vector": [0.1, 0.2, 0.3, 0.4], "metadata": {"category": "books", "price": 19, "active": true}}
@@ -581,7 +593,11 @@ As on `POST /itemdel`, the value is read from the JSON body only. A missing `ctx
 
 ## Read routes
 
+Read routes return stored data and change nothing.
+
 ### `GET /ctxget`
+
+Returns the states a context holds. The HTTP form of `CTXGET`.
 
 ```bash
 curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
@@ -591,7 +607,7 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 {"count":2,"ctx":"user_alice","states":[{"id":"item1","score":100,"timestamp":1730000000},{"id":"item2","score":0,"timestamp":1730000100}],"status":"ok"}
 ```
 
-The HTTP form of `CTXGET`. The context is taken from the `ctx` query parameter; the route has no body.
+The context is taken from the `ctx` query parameter; the route has no body.
 
 - `states` is ordered by the time of the last change, oldest first, and lists states at score 0.
 - A context the server does not know answers `200` with `"count":0` and `"states":[]`.
@@ -601,6 +617,8 @@ The HTTP form of `CTXGET`. The context is taken from the `ctx` query parameter; 
 The response carries `Cache-Control: no-store`, so no cache between the server and the caller keeps a user's history. The context travels in the request line, so it appears in access and proxy logs.
 
 ## Search routes
+
+Search routes return ranked items. `/sim` finds items similar to a given item, `/simv` to a query vector, `/rec` recommends items for a context, and `/top` ranks by popularity.
 
 | Route | TCP equivalent | Success |
 |---|---|---|
@@ -631,6 +649,8 @@ Each route takes only the fields in its own table below; any other field is `400
 | `explore` | — | — | yes | — | |
 
 ### `POST /sim`
+
+Finds the items most similar to the item `id`. Without `mode`, it combines event and vector similarity (`fusion`).
 
 ```json
 {"id": "item1", "top_k": 3, "mode": "vectors", "filter": "category:books", "min_score": 0.1,
@@ -667,19 +687,16 @@ With `"explain": true`, each result carries an `explain` object holding the comp
 {"count":1,"mode":"fusion","results":[{"explain":{"event_score":10000.0,"event_score_normalized":1.0,"event_weight":0.4,"vector_score":0.994,"vector_score_normalized":1.0,"vector_weight":0.6},"id":"item7","score":1.0}],"status":"ok"}
 ```
 
-An `id` that nvecd has never seen, or has deleted, answers `200` with `"count":0`, in every mode. An `id` that is empty or carries whitespace or a control character is `400`. A deployment without vectors sets `"mode": "events"` on every `/sim` and `/rec` request.
+Rules for the fields:
 
-`top_k` must be positive and must not exceed `similarity.max_top_k`. Both violations are `400` with the message TCP gives for the same value. A value outside the integer range is rejected rather than wrapped.
-
-Without `min_score` no row is cut, and rows with a negative score are returned. `"min_score":0.0` keeps rows with a score of 0 or more. A `min_score` beyond the float range is `400`.
-
-A `filter` string uses the same grammar and the same [quoting](/docs/protocol#quoting) as the TCP `filter=` option — `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` and `nin(a|b|c)` — documented in [TCP protocol](/docs/protocol). It keeps any whitespace as part of the field or value. `filter` can also be an object, described under [Typed filter](#typed-filter).
-
-`exclude`, `diversify`, `explain`, `events_norm` and `fusion_method` follow the TCP options of the same names. `explore` belongs to `POST /rec` and is `400` here as `Unknown field: explore`.
-
-`exclude` is an array, so an ID containing `|` can be excluded here. An empty array excludes nothing, as an empty TCP list does. The list holds at most 10000 entries.
-
-`diversify` takes no other key than `field` and `limit`; another key is `Unknown field: diversify.<key>`.
+- An `id` that nvecd has never seen, or has deleted, answers `200` with `"count":0`, in every mode. An `id` that is empty or carries whitespace or a control character is `400`.
+- A deployment without vectors sets `"mode": "events"` on every `/sim` and `/rec` request.
+- `top_k` must be positive and must not exceed `similarity.max_top_k`. Both violations are `400` with the message TCP gives for the same value. A value outside the integer range is rejected rather than wrapped.
+- Without `min_score` no row is cut, and rows with a negative score are returned. `"min_score":0.0` keeps rows with a score of 0 or more. A `min_score` beyond the float range is `400`.
+- A `filter` string uses the same grammar and the same [quoting](/docs/protocol#quoting) as the TCP `filter=` option — `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` and `nin(a|b|c)` — documented in [TCP protocol](/docs/protocol). It keeps any whitespace as part of the field or value. `filter` can also be an object, described under [Typed filter](#typed-filter).
+- `exclude`, `diversify`, `explain`, `events_norm` and `fusion_method` follow the TCP options of the same names. `explore` belongs to `POST /rec` and is `400` here as `Unknown field: explore`.
+- `exclude` is an array, so an ID containing `|` can be excluded here. An empty array excludes nothing, as an empty TCP list does. The list holds at most 10000 entries.
+- `diversify` takes no other key than `field` and `limit`; another key is `Unknown field: diversify.<key>`.
 
 A field of the wrong JSON type is `400` with a message naming it:
 
@@ -721,6 +738,8 @@ All of these are `400` with the code `ARG`.
 
 ### `POST /simv`
 
+Finds the items most similar to a query vector you supply, instead of a stored item. The HTTP form of `SIMV`.
+
 ```json
 {"vector": [0.1, 0.2, 0.3, 0.4], "top_k": 3, "filter": "active:true", "min_score": 0.1}
 ```
@@ -743,6 +762,8 @@ All of these are `400` with the code `ARG`.
 This route always searches vectors and has no score breakdown to report, so the request takes no `mode`, no `adaptive` and no `explain`. `events_norm`, `fusion_method` and `explore` are `400` as `Unknown field: <name>`.
 
 ### `POST /rec`
+
+Recommends items for a context, from the states it holds. The HTTP form of `REC`.
 
 ```json
 {"ctx": "carol", "top_k": 10, "mode": "events"}
@@ -769,7 +790,7 @@ This route always searches vectors and has no score breakdown to report, so the 
 {"count":1,"mode":"events","results":[{"id":"tripod","score":4750.0}],"status":"ok"}
 ```
 
-The HTTP form of `REC`; [TCP protocol](/docs/protocol) describes how seeds are chosen and weighted. An unknown context, a context with no seeds, and a search with no candidates all answer `200` with `"count":0`, never an error.
+[TCP protocol](/docs/protocol) describes how seeds are chosen and weighted. An unknown context, a context with no seeds, and a search with no candidates all answer `200` with `"count":0`, never an error.
 
 With `"explain": true`, a result's `explain` object also carries `seeds`, an array of the seeds that contributed to its events score. A row with no events contribution omits it.
 
@@ -815,6 +836,8 @@ The slots are filled from items that have a vector, by similarity to the context
 
 ### `POST /top`
 
+Returns the most popular items.
+
 ```json
 {"top_k": 2, "filter": "in_stock:true", "exclude": ["camera"]}
 ```
@@ -845,6 +868,8 @@ The response's `mode` is always `"popularity"`. `mode`, `adaptive`, `min_score`,
 These are read routes: they stay open when `security.requirepass` is set.
 
 ### `GET /info`
+
+Returns server status and counters as JSON, one object per section.
 
 ```json
 {
@@ -1217,7 +1242,7 @@ Like every route, the probes draw on the connection budget, so a connection limi
 
 <DocDiagram name="health-endpoints" alt="Which client probes which health route, and when /health/live, /health/ready and /health/primary answer 200 or 503" />
 
-`GET /health` — a plain liveness answer, `200` for every address the listener admits. A source address outside `network.allow_cidrs` and outside `network.monitoring_allow_cidrs` is answered `403` when it connects, before any request is read. It therefore reaches none of the probes or `/metrics`:
+`GET /health` — a plain liveness answer. A source address outside `network.allow_cidrs` and outside `network.monitoring_allow_cidrs` is answered `403` when it connects, before any request is read. It therefore reaches none of the probes or `/metrics`:
 
 ```json
 {"status":"ok","timestamp":1788427653}
@@ -1288,7 +1313,7 @@ Point a virtual IP or a load balancer for writes at this probe; see [Replication
 
 ## Metrics
 
-`GET /metrics` serves the Prometheus text exposition format with content type `text/plain; version=0.0.4; charset=utf-8`.
+`GET /metrics` serves the counters and gauges for a Prometheus scrape, in the text exposition format with content type `text/plain; version=0.0.4; charset=utf-8`.
 
 A request is admitted when its source address is in `network.allow_cidrs`. For `GET /health`, `/health/live`, `/health/ready`, `/health/detail`, `/health/primary` and `/metrics`, an address in `network.monitoring_allow_cidrs` is admitted as well. A monitoring host can therefore scrape without being allowed to search or read. An address in neither list is answered `403` when it connects, before any request is read.
 

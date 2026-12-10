@@ -11,6 +11,8 @@ HTTP サーバーは [TCP プロトコル](/ja/docs/protocol)のデータ、検�
 
 ## サーバーを有効にする
 
+`api.http.enabled` を設定するまで、サーバーは起動しません。クライアントのアドレスが許可リストに入っている場合にだけ、リクエストを受け付けます。
+
 ```yaml
 api:
   http:
@@ -172,6 +174,8 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 ## リクエストの規約
 
+ここでの規則は全ルートに共通です。パスごとに受け付けるメソッド、`POST` のボディに必要な `Content-Type`、`GET` ルートが引数をクエリ文字列で受け取る方法を扱います。
+
 ### メソッド
 
 `GET` ルートは `HEAD` にも応答し、`GET` と同じステータスとヘッダを、空のボディで返します。
@@ -248,6 +252,8 @@ curl -X POST http://127.0.0.1:8080/vecset \
 :::
 
 ## ステータスコード
+
+成功したリクエストには `200` を返します。拒否したリクエストには、エラーのステータスと、失敗の種類を示す `code` トークンを含む JSON のボディを返します。以下の表で、ステータス、検査の順序、トークンを示します。
 
 <DocDiagram name="http-refusal-order" alt="HTTP リクエストがハンドラに届くまでに順に通る検査と、それぞれが返すステータス。接続時の 403、アドレスの検査の 403、レート制限の 429、読まないメッセージの 400/413/415/416/501、ルートの照合の 404/405（計上しない。405 は認証を経ない）、認証の 401、Content-Type の 415、クエリ文字列の 400。接続時とルートの照合以外は、失敗したコマンドとして計上する" />
 
@@ -424,6 +430,8 @@ Connection: close
 
 ## 書き込みルート
 
+書き込みルートは、イベント、ベクトル、メタデータ、削除など、サーバーが保存する内容を変更します。
+
 | ルート | 対応する TCP コマンド | 成功時 |
 |---|---|---|
 | `POST /event` | `EVENT` | `200` `{"status":"ok"}` |
@@ -437,6 +445,8 @@ Connection: close
 いずれも、`security.requirepass` を設定している場合は資格情報が必要です。
 
 ### `POST /event`
+
+コンテキスト内のアイテムに対するイベントを 1 件記録します。種別は `ADD`、`SET`、`DEL` のいずれかです。`EVENT` の HTTP の形です。
 
 ```json
 {"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100, "timestamp": 1730000000}
@@ -501,6 +511,8 @@ Connection: close
 レート制限は、このリクエストを 1 回と数えます。統計は各要素を 1 回の `EVENT` と数えるので、`commandstats` の `event` はバッチの要素数だけ増えます。全体として拒否されたリクエストは、資格情報のないものも含めて、失敗した `EVENT` 1 回と数えます。
 
 ### `POST /vecset`
+
+アイテムのベクトルを保存します。リクエストにメタデータがあれば、それも保存します。`VECSET` の HTTP の形です。
 
 ```json
 {"id": "item1", "vector": [0.1, 0.2, 0.3, 0.4], "metadata": {"category": "books", "price": 19, "active": true}}
@@ -583,7 +595,11 @@ TCP の `CTXDEL` と同じく、コンテキストを忘れます。コンテキ
 
 ## 読み取りルート
 
+読み取りルートは、保存されたデータを返すだけで、何も変更しません。
+
 ### `GET /ctxget`
+
+コンテキストが持つ状態を返します。`CTXGET` の HTTP の形です。
 
 ```bash
 curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
@@ -593,7 +609,7 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 {"count":2,"ctx":"user_alice","states":[{"id":"item1","score":100,"timestamp":1730000000},{"id":"item2","score":0,"timestamp":1730000100}],"status":"ok"}
 ```
 
-`CTXGET` の HTTP の形です。コンテキストはクエリパラメータ `ctx` から読み、このルートにボディはありません。
+コンテキストはクエリパラメータ `ctx` から読み、このルートにボディはありません。
 
 - `states` は最後に変更された順で、古いものが先です。スコア 0 の状態も載ります。
 - サーバーが知らないコンテキストには、`200` で `"count":0` と `"states":[]` を返します。
@@ -603,6 +619,8 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 応答には `Cache-Control: no-store` が付くので、サーバーと呼び出し元の間のキャッシュが利用者の履歴を保持することはありません。コンテキストはリクエスト行に載るため、アクセスログや中継のログに残ります。
 
 ## 検索ルート
+
+検索ルートは、順位付けしたアイテムを返します。`/sim` は指定したアイテムに似たアイテム、`/simv` はクエリベクトルに似たアイテムを探します。`/rec` はコンテキストに合うアイテムを推薦し、`/top` は人気順に並べます。
 
 | ルート | 対応する TCP コマンド | 成功時 |
 |---|---|---|
@@ -633,6 +651,8 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 | `explore` | — | — | あり | — | |
 
 ### `POST /sim`
+
+`id` で指定したアイテムに最も似たアイテムを探します。`mode` を省略すると、イベントとベクトルの類似度を組み合わせます（`fusion`）。
 
 ```json
 {"id": "item1", "top_k": 3, "mode": "vectors", "filter": "category:books", "min_score": 0.1,
@@ -669,19 +689,16 @@ curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
 {"count":1,"mode":"fusion","results":[{"explain":{"event_score":10000.0,"event_score_normalized":1.0,"event_weight":0.4,"vector_score":0.994,"vector_score_normalized":1.0,"vector_weight":0.6},"id":"item7","score":1.0}],"status":"ok"}
 ```
 
-nvecd が一度も見ていない `id` や削除済みの `id` は、どのモードでも `200` と `"count":0` を返します。空または空白や制御文字を含む `id` は `400` です。ベクトルを持たない配備では、すべての `/sim` と `/rec` のリクエストに `"mode": "events"` を指定します。
+フィールドごとの規則は次のとおりです。
 
-`top_k` は正で、かつ `similarity.max_top_k` 以下でなければなりません。どちらの違反も、同じ値に対して TCP が返すのと同じメッセージで `400` になります。整数の範囲を超える値は、折り返されずに拒否されます。
-
-`min_score` を省略するとどの行も削らず、スコアが負の行も返ります。`"min_score":0.0` ならスコアが 0 以上の行を残します。浮動小数点の範囲を超える `min_score` は `400` です。
-
-`filter` の文字列は、TCP の `filter=` と同じ文法（`=`、`:`、`!=`、`>`、`<`、`>=`、`<=`、`in(a|b|c)`、`nin(a|b|c)`）と同じ [引用符](/ja/docs/protocol#引用符) を使います。文法は [TCP プロトコル](/ja/docs/protocol) に記載しています。空白は、フィールドや値の一部としてそのまま扱われます。`filter` にはオブジェクトも書けます。詳しくは [型付きフィルタ](#型付きフィルタ) にあります。
-
-`exclude`、`diversify`、`explain`、`events_norm`、`fusion_method` は、同じ名前の TCP オプションに従います。`explore` は `POST /rec` のフィールドで、ここでは `Unknown field: explore` で `400` になります。
-
-`exclude` は配列なので、`|` を含む ID もここでは除外できます。空の配列は、空の TCP の並びと同じく何も除外しません。リストは 10000 件までです。
-
-`diversify` が取るキーは `field` と `limit` だけです。ほかのキーは `Unknown field: diversify.<key>` になります。
+- nvecd が一度も見ていない `id` や削除済みの `id` は、どのモードでも `200` と `"count":0` を返します。空または空白や制御文字を含む `id` は `400` です。
+- ベクトルを持たない配備では、すべての `/sim` と `/rec` のリクエストに `"mode": "events"` を指定します。
+- `top_k` は正で、かつ `similarity.max_top_k` 以下でなければなりません。どちらの違反も、同じ値に対して TCP が返すのと同じメッセージで `400` になります。整数の範囲を超える値は、折り返されずに拒否されます。
+- `min_score` を省略するとどの行も削らず、スコアが負の行も返ります。`"min_score":0.0` ならスコアが 0 以上の行を残します。浮動小数点の範囲を超える `min_score` は `400` です。
+- `filter` の文字列は、TCP の `filter=` と同じ文法（`=`、`:`、`!=`、`>`、`<`、`>=`、`<=`、`in(a|b|c)`、`nin(a|b|c)`）と同じ [引用符](/ja/docs/protocol#引用符) を使います。文法は [TCP プロトコル](/ja/docs/protocol) に記載しています。空白は、フィールドや値の一部としてそのまま扱われます。`filter` にはオブジェクトも書けます。詳しくは [型付きフィルタ](#型付きフィルタ) にあります。
+- `exclude`、`diversify`、`explain`、`events_norm`、`fusion_method` は、同じ名前の TCP オプションに従います。`explore` は `POST /rec` のフィールドで、ここでは `Unknown field: explore` で `400` になります。
+- `exclude` は配列なので、`|` を含む ID もここでは除外できます。空の配列は、空の TCP の並びと同じく何も除外しません。リストは 10000 件までです。
+- `diversify` が取るキーは `field` と `limit` だけです。ほかのキーは `Unknown field: diversify.<key>` になります。
 
 JSON の型が違うフィールドは、そのフィールドを名指しするメッセージで `400` になります。
 
@@ -723,6 +740,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 ### `POST /simv`
 
+保存済みのアイテムではなく、指定したクエリベクトルに最も似たアイテムを探します。`SIMV` の HTTP の形です。
+
 ```json
 {"vector": [0.1, 0.2, 0.3, 0.4], "top_k": 3, "filter": "active:true", "min_score": 0.1}
 ```
@@ -745,6 +764,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 このルートは常にベクトル検索を行い、報告するスコアの内訳もないため、リクエストに `mode`、`adaptive`、`explain` はありません。`events_norm`、`fusion_method`、`explore` は `Unknown field: <name>` で `400` になります。
 
 ### `POST /rec`
+
+コンテキストが持つ状態から、そのコンテキストに合うアイテムを推薦します。`REC` の HTTP の形です。
 
 ```json
 {"ctx": "carol", "top_k": 10, "mode": "events"}
@@ -817,6 +838,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 
 ### `POST /top`
 
+最も人気のあるアイテムを返します。
+
 ```json
 {"top_k": 2, "filter": "in_stock:true", "exclude": ["camera"]}
 ```
@@ -847,6 +870,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 いずれも読み取りルートなので、`security.requirepass` を設定していても開放されています。
 
 ### `GET /info`
+
+サーバーの状態とカウンターを、セクションごとの JSON オブジェクトで返します。
 
 ```json
 {
@@ -1221,7 +1246,7 @@ lock モードの保存はリクエストのスレッドで実行されるため
 
 <DocDiagram name="health-endpoints" alt="どのクライアントがどのヘルスルートを確認するか、/health/live・/health/ready・/health/primary がいつ 200 と 503 を返すか" />
 
-`GET /health` — 素朴な生存確認で、リスナーが受け付けるアドレスには `200` を返します。`network.allow_cidrs` の外側かつ `network.monitoring_allow_cidrs` の外側の送信元には、接続の時点でリクエストを読む前に `403` を返します。そのため、どのプローブにも `/metrics` にも届きません。
+`GET /health` — 素朴な生存確認です。`network.allow_cidrs` の外側かつ `network.monitoring_allow_cidrs` の外側の送信元には、接続の時点でリクエストを読む前に `403` を返します。そのため、どのプローブにも `/metrics` にも届きません。
 
 ```json
 {"status":"ok","timestamp":1788427653}
@@ -1292,7 +1317,7 @@ lock モードの保存はリクエストのスレッドで実行されるため
 
 ## メトリクス
 
-`GET /metrics` は Prometheus のテキスト表現形式を、コンテンツタイプ `text/plain; version=0.0.4; charset=utf-8` で返します。
+`GET /metrics` は Prometheus がスクレイプするカウンターとゲージを、テキスト表現形式で、コンテンツタイプ `text/plain; version=0.0.4; charset=utf-8` で返します。
 
 リクエストは、送信元アドレスが `network.allow_cidrs` に入っていれば受け付けられます。`GET /health`、`/health/live`、`/health/ready`、`/health/detail`、`/health/primary`、`/metrics` では、`network.monitoring_allow_cidrs` に入っているアドレスも受け付けられます。これにより、監視のホストは、検索や読み取りを許されないまま取得できます。どちらのリストにも入っていないアドレスには、接続の時点でリクエストを読む前に `403` を返します。
 
