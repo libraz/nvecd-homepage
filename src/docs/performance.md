@@ -395,7 +395,9 @@ A rising count means one of these:
 
 #### Refusal logging
 
-A listener logs each refusal type at most once per address in a 60-second window, and for at most 10 addresses per window. The lines held back are reported in `suppressed_since_last_log` on the first line of that type logged after the window ends. Until another refusal of that type arrives, they are not reported.
+A listener logs each refusal type at most once per address in a window, and for at most 10 addresses per window. A window is not a fixed slot on the clock: a new one starts with the first refusal of that type 60 seconds or more after the previous window started. That first line carries the number of lines the previous window held back in `suppressed_since_last_log`; every other line carries 0. Until another refusal of that type arrives, the held-back count is not reported.
+
+<DocDiagram name="refusal-log-window" alt="Refusal logging for one refusal type: each address is logged once per window and at most ten addresses per window, so an 11th address is held back; the first line of the next window carries suppressed_since_last_log with the count held back, and a count with no later refusal is never reported" />
 
 The log is suppressed; the counts are not. They stay exact:
 

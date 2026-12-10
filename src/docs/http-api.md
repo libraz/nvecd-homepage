@@ -249,6 +249,8 @@ Keys and values are percent-decoded. A `+` stays a `+` and is not turned into a 
 
 ## Status codes
 
+<DocDiagram name="http-refusal-order" alt="The checks an HTTP request passes in order before its handler, with the status each returns: connection 403, address check 403, rate limit 429, unreadable message 400/413/415/416/501, route lookup 404/405 (not counted, 405 without authentication), authentication 401, Content-Type 415 and query string 400; all but the connection and route lookup count as a failed command" />
+
 | Status | Condition |
 |---|---|
 | `200` | success |
@@ -279,12 +281,12 @@ Several refusals are answered before the route's handler runs. Their known order
 
 1. The address check: on connect for an address in neither allow-list, per route for an address only in `network.monitoring_allow_cidrs`.
 2. The rate limit.
-3. The refusals of a message the server will not read: `400` `Bad Request`, `415` for a `Content-Encoding` header, `416` and `501`. On a command route each counts as one failed command.
+3. The refusals of a message the server will not read: `400` `Bad Request`, `413` for a body or target past its limit, `415` for a `Content-Encoding` header, `416` and `501`. On a command route each counts as one failed command.
 4. Authentication (`401`).
 5. The `Content-Type` check (`415`).
 6. The query-string check on a `POST` command route (`400`).
 
-A `405` comes after the address check and skips authentication.
+A `404` or `405` comes from the route lookup, which runs after steps 1 to 3 and before authentication, so a `405` skips authentication. Neither counts as a command.
 
 Handler errors are mapped from the typed error code rather than sniffed from a message, so the same failure produces the same status on every route. Domain errors map as follows:
 
