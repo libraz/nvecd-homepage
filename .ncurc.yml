@@ -2,5 +2,6 @@
 # gone so the next run picks the package up again.
 #
 # Checked: nothing is currently held. npmMinimalAgeGate is 0 in .yarnrc.yml,
-# so no cooldown is needed here.
+# so no cooldown is needed here. vitepress 2 exists only as a pre-release on the
+# `next` tag, which ncu does not propose; the site stays on the 1.x line.
 reject: []
