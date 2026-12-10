@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 448" role="img">
+  <title>Retention bounds on events and co-occurrence</title>
+  <defs>
+    <marker id="rb-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rb-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rb-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- event store -->
+  <rect class="grp" x="24" y="24" width="444" height="368" rx="8"/>
+  <rect class="alt" x="40" y="60" width="412" height="76" rx="5"/>
+  <rect class="alt" x="40" y="148" width="412" height="76" rx="5"/>
+  <path class="ln3" d="M 246 224 V 254" marker-end="url(#rb-c)"/>
+  <rect class="chip" x="40" y="256" width="200" height="120" rx="5"/>
+  <rect class="chip" x="252" y="256" width="200" height="120" rx="5"/>
+
+  <!-- co-occurrence index -->
+  <rect class="grp" x="492" y="24" width="444" height="368" rx="8"/>
+  <rect class="alt" x="508" y="60" width="412" height="92" rx="5"/>
+  <rect class="alt" x="508" y="164" width="412" height="92" rx="5"/>
+  <rect class="chip" x="508" y="272" width="412" height="104" rx="5"/>
+
+  <path class="rule" d="M 24 408 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="56" y="84">context_buffer_size</text>
+  <text class="mono" x="56" y="172">max_contexts</text>
+  <text class="mono" x="256" y="244">retract_on_evict</text>
+  <text class="mono" x="524" y="84">max_neighbors_per_item</text>
+  <text class="mono" x="524" y="188">min_support</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">EVENT STORE: STATES KEPT</text>
+    <text class="s" x="436" y="84" text-anchor="end">default 50 per context</text>
+    <text class="s" x="56" y="104">a new item in a full context drops the state at score 0</text>
+    <text class="s" x="56" y="120">changed longest ago, or else the state changed longest ago</text>
+    <text class="s" x="436" y="172" text-anchor="end">default 0, unlimited</text>
+    <text class="s" x="56" y="192">a new context at the cap evicts the context written</text>
+    <text class="s" x="56" y="208">longest ago; reads do not count</text>
+
+    <text class="h" x="56" y="280">Off (default)</text>
+    <text class="s" x="56" y="300">the contribution stays</text>
+    <text class="s" x="56" y="316">and only fades with decay;</text>
+    <text class="s" x="56" y="332">with decay_interval_sec 0</text>
+    <text class="s" x="56" y="348">it stays for good</text>
+    <text class="h" x="268" y="280">On</text>
+    <text class="s" x="268" y="300">subtracted in the write</text>
+    <text class="s" x="268" y="316">that drops the state;</text>
+    <text class="s" x="268" y="332">DEL and CTXDEL stay exact;</text>
+    <text class="s" x="268" y="348">an evicted context costs</text>
+    <text class="s" x="268" y="364">as much as its CTXDEL</text>
+
+    <text class="lbl" x="508" y="46">CO-OCCURRENCE INDEX: EDGES KEPT</text>
+    <text class="s" x="904" y="84" text-anchor="end">default 0, unlimited</text>
+    <text class="s" x="524" y="104">past the cap, an item's neighbours are sorted by absolute</text>
+    <text class="s" x="524" y="120">score and the rest are erased in both directions; both</text>
+    <text class="s" x="524" y="136">endpoints of a write are checked, so hubs are trimmed too</text>
+    <text class="s" x="904" y="188" text-anchor="end">default 0, off</text>
+    <text class="s" x="524" y="208">erases any edge whose absolute score is below it; a pair</text>
+    <text class="s" x="524" y="224">forms only when one contribution clears it or lifts an</text>
+    <text class="s" x="524" y="240">existing edge: 5 × 5 = 25 never forms under 30</text>
+    <text class="h" x="524" y="296">Both run inside the write</text>
+    <text class="s" x="524" y="316">under the write lock, once for each ID the write touched,</text>
+    <text class="s" x="524" y="332">judging by magnitude, so a negative edge is trimmed too;</text>
+    <text class="s" x="524" y="348">an erased pair returns only if the two items are scored</text>
+    <text class="s" x="524" y="364">together again</text>
+
+    <text class="s" x="480" y="432" text-anchor="middle">Every bound discards for good. max_neighbors_per_item is the main lever on index memory, which grows with distinct pairs, not with events.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">イベントストア: 保持する状態</text>
+    <text class="s" x="436" y="84" text-anchor="end">デフォルトは 1 コンテキスト 50</text>
+    <text class="s" x="56" y="104">満杯のコンテキストに新しい項目が来ると、スコア 0 の状態の</text>
+    <text class="s" x="56" y="120">うち最も古く変更されたもの、なければ最も古い状態を落とす</text>
+    <text class="s" x="436" y="172" text-anchor="end">デフォルト 0 (無制限)</text>
+    <text class="s" x="56" y="192">上限に達した状態で新しいコンテキストが来ると、最も古く</text>
+    <text class="s" x="56" y="208">書き込まれたコンテキストを追い出す。読み取りは数えない</text>
+
+    <text class="h" x="56" y="280">オフ (デフォルト)</text>
+    <text class="s" x="56" y="300">寄与はインデックスに残り、</text>
+    <text class="s" x="56" y="316">減衰でのみ薄れる。</text>
+    <text class="s" x="56" y="332">decay_interval_sec が 0 なら</text>
+    <text class="s" x="56" y="348">残り続ける</text>
+    <text class="h" x="268" y="280">オン</text>
+    <text class="s" x="268" y="300">状態を落とす書き込みの</text>
+    <text class="s" x="268" y="316">中で寄与を差し引く。</text>
+    <text class="s" x="268" y="332">DEL と CTXDEL は正確なまま</text>
+    <text class="s" x="268" y="348">コンテキストの追い出しは</text>
+    <text class="s" x="268" y="364">その CTXDEL と同じコスト</text>
+
+    <text class="lbl" x="508" y="46">共起インデックス: 保持するエッジ</text>
+    <text class="s" x="904" y="84" text-anchor="end">デフォルト 0 (無制限)</text>
+    <text class="s" x="524" y="104">上限を超えると、項目の近傍を絶対値スコアで並べ、残りを</text>
+    <text class="s" x="524" y="120">両方向から消す。書き込みの両端を調べるため、人気の</text>
+    <text class="s" x="524" y="136">ハブ項目も同じく切り詰められる</text>
+    <text class="s" x="904" y="188" text-anchor="end">デフォルト 0 (無効)</text>
+    <text class="s" x="524" y="208">絶対値スコアがこれ未満のエッジを消す。ペアが残るのは、</text>
+    <text class="s" x="524" y="224">1 回の寄与で超えるか、既存のエッジを押し上げたときだけ。</text>
+    <text class="s" x="524" y="240">30 に対して 5 × 5 = 25 のペアは何度来ても作られない</text>
+    <text class="h" x="524" y="296">どちらも書き込みの中で実行</text>
+    <text class="s" x="524" y="316">書き込みロックの下で、触れた ID ごとに 1 回。絶対値で</text>
+    <text class="s" x="524" y="332">判定するため、負のエッジも切り詰められる。</text>
+    <text class="s" x="524" y="348">消えたペアは、2 つの項目が再び一緒にスコア付け</text>
+    <text class="s" x="524" y="364">されたときにだけ戻る</text>
+
+    <text class="s" x="480" y="432" text-anchor="middle">どの上限も破棄は恒久的です。インデックスのメモリはイベント数ではなく異なるペアの数で増えるため、max_neighbors_per_item が主な調整手段です。</text>
+  </g>
+</svg>
