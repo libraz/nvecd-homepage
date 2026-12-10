@@ -37,7 +37,7 @@ const SEO: Record<Locale, { title: string; description: string }> = {
       'nvecd is an in-memory server that ranks items by what was acted on together and by vector similarity, and blends both in one query. MIT licensed.'
   },
   ja: {
-    title: 'nvecd - 共起とベクトル検索で推薦するインメモリサーバー',
+    title: 'nvecd - 共起とベクトル検索で動くインメモリのレコメンドサーバー',
     description:
       'nvecd は、ユーザーの行動から「一緒に選ばれるアイテム」を、ベクトルから「内容が似ているアイテム」を求め、1 回のクエリで 1 つのランキングにまとめるインメモリサーバーです。MIT ライセンスで公開しています。'
   }
@@ -277,7 +277,7 @@ const LLMS_LOCALES: LlmsLocale[] = [
     prefix: '/ja',
     title: BRAND,
     summary:
-      'インメモリの推薦サーバーです。ユーザーの行動の共起とベクトルの近さでアイテムに順位を付け、1 回のクエリで両方を統合できます。1.0 未満で、Linux と macOS で動作します。',
+      'インメモリのレコメンドサーバーです。ユーザーの行動の共起とベクトルの近さでアイテムに順位を付け、1 回のクエリで両方を統合できます。1.0 未満で、Linux と macOS で動作します。',
     intro:
       'nvecd は同じアイテムについて 2 つのシグナルを保持します。ユーザーの行動（閲覧・購入・クリックなど）から分かる「一緒に選ばれるアイテム」と、ベクトルから分かる「内容が似ているアイテム」です。クエリにはどちらか一方でも、両方を 1 つの順位にまとめても答えます。ベクトルは保存と検索だけを行い、生成はしません。クライアントは TCP のテキストプロトコル、HTTP の JSON API、C/C++ クライアントライブラリのいずれかを使います。以下は日本語ドキュメントへのリンク一覧です。',
     overviewHeading: '主要ページ',

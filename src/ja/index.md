@@ -1,6 +1,6 @@
 ---
 layout: page
-title: nvecd - 共起とベクトル検索で推薦するインメモリサーバー
+title: nvecd - 共起とベクトル検索で動くインメモリのレコメンドサーバー
 titleTemplate: false
 description: nvecd は、ユーザーの行動から「一緒に選ばれるアイテム」を、ベクトルから「内容が似ているアイテム」を求め、1 回のクエリで 1 つのランキングにまとめるインメモリサーバーです。MIT ライセンスで公開しています。
 sidebar: false
