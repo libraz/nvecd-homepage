@@ -1,20 +1,20 @@
 {
   "en": [
     {
-      "q": "Does nvecd generate embeddings?",
-      "a": "No. nvecd stores vectors that were produced elsewhere, indexes them and measures distance between them. The application encodes each item with its own model and sends the result to nvecd."
+      "q": "Do I need an embedding model?",
+      "a": "Not for recommendations from user actions alone, which need only the events. An embedding model is needed for similar content, search by meaning and items with no events yet. nvecd does not generate embeddings: the application encodes each item with its own model and sends the result to nvecd."
     },
     {
-      "q": "How does nvecd handle cold start for new items?",
-      "a": "A new item with a vector and no events is ranked on its vector alone, because fusion drops an empty side and gives the other side a weight of 1. With adaptive fusion, the weight then shifts from the vector side towards the event side as the item gains co-occurrence neighbours."
+      "q": "It's in-memory. What exactly do I lose on a crash or a power failure?",
+      "a": "With the defaults, everything written after the newest snapshot: the write-ahead log is off, and the only automatic snapshot is the one written after each hourly decay pass. With the write-ahead log on, at most the last 100 ms of acknowledged writes are lost, and nothing acknowledged is lost with fsync on every write."
     },
     {
-      "q": "Can nvecd run on several machines?",
-      "a": "Yes, as one primary with asynchronous read replicas. The primary streams its write-ahead log to each replica, and writes go to the primary only. There is no sharding, clustering or distributed query, so every node holds the whole dataset in memory."
+      "q": "There's one writable node. What happens when the primary dies? Is failover automatic?",
+      "a": "No. nvecd does not detect a failed primary or elect a new one. An operator promotes a replica with REPLICATION PROMOTE, and because replication is asynchronous, writes no replica had received are lost. A planned handover loses no acknowledged write."
     },
     {
-      "q": "Does nvecd support TLS?",
-      "a": "No. The TCP protocol, the HTTP API and the replication stream are all plaintext, passwords included. Keep every port on a private network, or put a TLS-terminating proxy or a tunnel in front of it."
+      "q": "Is it safe to expose nvecd to the internet?",
+      "a": "No. Every port is plaintext, with no TLS, and searches answer without a password. Keep every port on a private network with the address allowlist limited to the application hosts and a password set, and put a TLS-terminating proxy or a tunnel in front where traffic crosses an untrusted network."
     },
     {
       "q": "What licence is nvecd under?",
@@ -23,20 +23,20 @@
   ],
   "ja": [
     {
-      "q": "nvecd は埋め込みを生成しますか？",
-      "a": "生成しません。nvecd は外部で作られたベクトルを保存し、索引を作り、ベクトル間の距離を測ります。アプリケーションは自前のモデルで各アイテムをエンコードし、その結果を nvecd に送ります。"
+      "q": "埋め込みモデルは必要ですか？",
+      "a": "ユーザーの行動だけで組むレコメンドなら不要です。必要なのはイベントだけです。内容が似ているアイテムを返す場合、意味で検索する場合、まだイベントのないアイテムにも答えを返す場合は埋め込みモデルが必要です。nvecd は埋め込みを生成しないので、アプリケーションが自前のモデルで各アイテムをエンコードし、その結果を nvecd に送ります。"
     },
     {
-      "q": "新しいアイテムのコールドスタートにどう対処しますか？",
-      "a": "ベクトルはあってイベントのない新しいアイテムは、ベクトルだけで順位が決まります。統合検索は候補を返さない側を外し、もう片方の重みを 1 にするためです。適応的な統合では、共起の近傍が増えるにつれて重みがベクトル側からイベント側へ移ります。"
+      "q": "インメモリですよね。クラッシュや停電で具体的に何を失いますか？",
+      "a": "既定の設定では、最新のスナップショット以降に書いたものすべてです。先行書き込みログはオフで、自動で書かれるスナップショットは 1 時間ごとの減衰のあとに書かれるものだけです。先行書き込みログを有効にすると、失うのは応答を返した書き込みのうち最大で直近 100 ms 分になり、書き込みごとに fsync すれば応答を返した書き込みは失いません。"
     },
     {
-      "q": "nvecd は複数台で動かせますか？",
-      "a": "1 台のプライマリと非同期の読み取り用レプリカという形で動かせます。書き込みはプライマリだけが受け、プライマリは先行書き込みログを各レプリカへ送ります。シャーディングや分散クエリはないため、どのノードもデータセット全体をメモリに持ちます。"
+      "q": "書き込めるノードは 1 台です。プライマリが落ちたらどうなりますか？フェイルオーバーは自動ですか？",
+      "a": "自動ではありません。nvecd は故障したプライマリを検知せず、新しいプライマリを選びません。運用者が REPLICATION PROMOTE でレプリカを昇格させます。レプリケーションは非同期なので、どのレプリカにも届いていなかった書き込みは失われます。計画的なハンドオーバーでは、応答を返した書き込みは失われません。"
     },
     {
-      "q": "nvecd は TLS に対応していますか？",
-      "a": "対応していません。TCP プロトコル、HTTP API、レプリケーションの通信はすべて平文で、パスワードも平文で流れます。すべてのポートをプライベートネットワークに置くか、TLS を終端するプロキシやトンネルを前段に置いてください。"
+      "q": "nvecd をインターネットに公開しても安全ですか？",
+      "a": "安全ではありません。どのポートも TLS のない平文で、検索はパスワードなしで答えます。すべてのポートをプライベートネットワークに置き、接続元アドレスの許可リストをアプリケーションのホストに絞り、パスワードを設定してください。信頼できないネットワークを通る場合は、TLS を終端するプロキシやトンネルを前段に置きます。"
     },
     {
       "q": "nvecd のライセンスは何ですか？",
