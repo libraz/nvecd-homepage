@@ -127,19 +127,19 @@
     <text class="s" x="352" y="216"><tspan class="mono">filter=</tspan> か <tspan class="mono">diversify=</tspan> を持つキー</text>
     <text class="s" x="352" y="340">すべてのキー</text>
 
-    <text class="h" x="688" y="76">項目 ID で削除</text>
+    <text class="h" x="688" y="76">アイテム ID で削除</text>
     <text class="s" x="688" y="96">各エントリは問い合わせ ID と結果の ID を</text>
     <text class="s" x="688" y="111">50 件まで記録。そのどれかへの書き込みで</text>
     <text class="s" x="688" y="126">エントリを即座に削除</text>
-    <text class="s" x="688" y="148"><tspan class="mono">CTXDEL</tspan>: コンテキストが持っていた全項目</text>
+    <text class="s" x="688" y="148"><tspan class="mono">CTXDEL</tspan>: コンテキストが持っていた全アイテム</text>
 
     <text class="h" x="688" y="200">キャッシュ全体を消去</text>
     <text class="s" x="688" y="220">メタデータはあらゆるフィルタ付き検索の</text>
     <text class="s" x="688" y="235">結果を変える</text>
-    <text class="s" x="688" y="264">削除された項目は結果リストのどこにでも</text>
+    <text class="s" x="688" y="264">削除されたアイテムは結果リストのどこにでも</text>
     <text class="s" x="688" y="279">現れうる</text>
     <text class="s" x="688" y="326">読み込んだデータに対応するエントリはない</text>
 
-    <text class="s" x="480" y="396" text-anchor="middle">古いエントリを到達不能にするのは世代カウンタです。項目 ID による削除はメモリを返すだけで、書き込みが続く間はキャッシュは温まりません。</text>
+    <text class="s" x="480" y="396" text-anchor="middle">古いエントリを到達不能にするのは世代カウンタです。アイテム ID による削除はメモリを返すだけで、書き込みが続く間はキャッシュは温まりません。</text>
   </g>
 </svg>

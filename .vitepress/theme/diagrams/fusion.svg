@@ -139,13 +139,13 @@
   <!-- text: ja -->
   <g data-i18n="ja">
     <text class="lbl" x="40" y="106">共起スコア</text>
-    <text class="s" x="40" y="128">項目</text>
+    <text class="s" x="40" y="128">アイテム</text>
     <text class="s" x="260" y="128" text-anchor="end">生スコア</text>
     <text class="s" x="452" y="128" text-anchor="end">0〜1 に正規化</text>
     <text class="s" x="40" y="216">リスト内で min–max: (生スコア − 40) / 80</text>
 
     <text class="lbl" x="508" y="106">ベクトル類似度</text>
-    <text class="s" x="508" y="128">項目</text>
+    <text class="s" x="508" y="128">アイテム</text>
     <text class="s" x="728" y="128" text-anchor="end">コサイン</text>
     <text class="s" x="920" y="128" text-anchor="end">0〜1 に正規化</text>
     <text class="s" x="508" y="216">リスト内で min–max: (コサイン − 0.76) / 0.16</text>
@@ -154,7 +154,7 @@
     <text class="s" x="40" y="324">重みは和が 1 になるよう調整されます。リスト全体が空のソースは外され、残る側の重みが 1 になります。</text>
 
     <text class="lbl" x="40" y="390">統合ランキング</text>
-    <text class="s" x="40" y="412">項目</text>
+    <text class="s" x="40" y="412">アイテム</text>
     <text class="s" x="200" y="412">ベクトル項</text>
     <text class="s" x="420" y="412">イベント項</text>
     <text class="s" x="920" y="412" text-anchor="end">統合スコア</text>

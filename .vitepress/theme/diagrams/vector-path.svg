@@ -150,7 +150,7 @@
     <text class="h" x="800" y="68">公開</text>
     <text class="s" x="784" y="88">インデックスを更新し、</text>
     <text class="s" x="784" y="103">ベクトル世代を進め、</text>
-    <text class="s" x="784" y="118">項目のキャッシュを破棄</text>
+    <text class="s" x="784" y="118">アイテムのキャッシュを破棄</text>
 
     <text class="h" x="216" y="186">ベクトルストア</text>
     <text class="s" x="216" y="204">連続した n × 次元の float 行列、行ごとのノルム、ID と行の対応表</text>
@@ -159,7 +159,7 @@
 
     <text class="lbl" x="38" y="272">問い合わせ</text>
     <text class="h" x="230" y="272">クエリを確定</text>
-    <text class="s" x="214" y="292">SIM は項目の格納済みの</text>
+    <text class="s" x="214" y="292">SIM はアイテムの格納済みの</text>
     <text class="s" x="214" y="307">行、SIMV は送られた</text>
     <text class="s" x="214" y="322">ベクトルを使う</text>
     <text class="h" x="420" y="272">検索</text>

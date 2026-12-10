@@ -117,16 +117,16 @@
     <text class="h" x="40" y="49">アプリケーション</text>
     <text class="s" x="40" y="71">行動を報告し、</text>
     <text class="s" x="40" y="86">埋め込みを保存し、</text>
-    <text class="s" x="40" y="101">近い項目を問い合わせる</text>
+    <text class="s" x="40" y="101">近いアイテムを問い合わせる</text>
     <text class="lbl" x="40" y="136">接続手段</text>
     <text class="s" x="40" y="198">または TCP プロトコルか</text>
     <text class="s" x="40" y="213">HTTP API の任意のクライアント</text>
 
     <text class="s" x="220" y="103">何が起きたか</text>
-    <text class="s" x="220" y="159">項目が何であるか</text>
-    <text class="s" x="220" y="225">順位付きの項目とスコア</text>
+    <text class="s" x="220" y="159">アイテムが何であるか</text>
+    <text class="s" x="220" y="225">順位付きのアイテムとスコア</text>
 
-    <text class="h" x="408" y="84">共起インデックス</text>
+    <text class="h" x="408" y="84">共起索引</text>
     <text class="s" x="408" y="101">イベントの到着と同時に更新</text>
     <text class="h" x="408" y="140">ベクトルインデックス</text>
     <text class="s" x="408" y="157">flat・HNSW・IVF のいずれかで埋め込みを索引</text>

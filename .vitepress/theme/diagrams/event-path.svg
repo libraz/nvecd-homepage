@@ -146,16 +146,16 @@
 
     <text class="h" x="612" y="80">反映</text>
     <text x="596" y="104">コンテキストを更新</text>
-    <text class="s" x="596" y="119">項目ごとに状態は 1 つ</text>
-    <text x="596" y="147">項目のペアを再計算</text>
+    <text class="s" x="596" y="119">アイテムごとに状態は 1 つ</text>
+    <text x="596" y="147">アイテムのペアを再計算</text>
     <text class="s" x="596" y="162">旧状態の寄与を取り消し、</text>
     <text class="s" x="596" y="177">新状態の寄与を加える</text>
-    <text x="596" y="205">触れた項目を刈り込む</text>
+    <text x="596" y="205">触れたアイテムを刈り込む</text>
     <text class="s" x="596" y="220">近傍数の上限と下限値</text>
 
     <text class="h" x="798" y="80">応答</text>
     <text x="782" y="104">キャッシュを無効化</text>
-    <text class="s" x="782" y="119">その項目を含む結果</text>
+    <text class="s" x="782" y="119">そのアイテムを含む結果</text>
 
     <text class="s" x="302" y="256">変化なし</text>
     <text class="s" x="224" y="288">OK EVENT を返して計数のみ。記録も反映も行わない</text>

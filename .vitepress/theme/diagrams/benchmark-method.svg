@@ -110,14 +110,14 @@
     <text class="h" x="272" y="72">ベクトル検索の各段</text>
     <text class="s" x="272" y="96">デフラグ、コサイン走査、</text>
     <text class="s" x="272" y="112">top-k の選択、抽出</text>
-    <text class="s" x="272" y="128">項目による検索とベクトルによる検索</text>
+    <text class="s" x="272" y="128">アイテムとベクトルによる検索</text>
     <text class="s" x="272" y="144">クエリキャッシュの参照と更新</text>
     <text class="s" x="272" y="160">探索枠ありとなしの</text>
     <text class="s" x="272" y="176">REC</text>
     <text class="lbl" x="272" y="214">直接呼び出すもの</text>
     <text class="h" x="504" y="72">イベント側の読み取りと削除</text>
-    <text class="s" x="504" y="96">項目を含むすべてのコンテキスト</text>
-    <text class="s" x="504" y="112">から 1 項目を取り除く</text>
+    <text class="s" x="504" y="96">アイテムを含むすべてのコンテキスト</text>
+    <text class="s" x="504" y="112">から 1 アイテムを取り除く</text>
     <text class="s" x="504" y="128">インデックスが維持する</text>
     <text class="s" x="504" y="144">人気度リストの読み取り</text>
     <text class="s" x="504" y="160">シードの近傍行の合算。</text>

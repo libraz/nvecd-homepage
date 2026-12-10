@@ -105,7 +105,7 @@
   <g data-i18n="ja">
     <text class="lbl" x="40" y="46">イベントストア: 保持する状態</text>
     <text class="s" x="436" y="84" text-anchor="end">デフォルトは 1 コンテキスト 50</text>
-    <text class="s" x="56" y="104">満杯のコンテキストに新しい項目が来ると、スコア 0 の状態の</text>
+    <text class="s" x="56" y="104">満杯のコンテキストに新しいアイテムが来ると、スコア 0 の状態の</text>
     <text class="s" x="56" y="120">うち最も古く変更されたもの、なければ最も古い状態を落とす</text>
     <text class="s" x="436" y="172" text-anchor="end">デフォルト 0 (無制限)</text>
     <text class="s" x="56" y="192">上限に達した状態で新しいコンテキストが来ると、最も古く</text>
@@ -123,11 +123,11 @@
     <text class="s" x="268" y="348">コンテキストの追い出しは</text>
     <text class="s" x="268" y="364">その CTXDEL と同じコスト</text>
 
-    <text class="lbl" x="508" y="46">共起インデックス: 保持するエッジ</text>
+    <text class="lbl" x="508" y="46">共起索引: 保持するエッジ</text>
     <text class="s" x="904" y="84" text-anchor="end">デフォルト 0 (無制限)</text>
-    <text class="s" x="524" y="104">上限を超えると、項目の近傍を絶対値スコアで並べ、残りを</text>
+    <text class="s" x="524" y="104">上限を超えると、アイテムの近傍を絶対値スコアで並べ、残りを</text>
     <text class="s" x="524" y="120">両方向から消す。書き込みの両端を調べるため、人気の</text>
-    <text class="s" x="524" y="136">ハブ項目も同じく切り詰められる</text>
+    <text class="s" x="524" y="136">ハブアイテムも同じく切り詰められる</text>
     <text class="s" x="904" y="188" text-anchor="end">デフォルト 0 (無効)</text>
     <text class="s" x="524" y="208">絶対値スコアがこれ未満のエッジを消す。ペアが残るのは、</text>
     <text class="s" x="524" y="224">1 回の寄与で超えるか、既存のエッジを押し上げたときだけ。</text>
@@ -135,7 +135,7 @@
     <text class="h" x="524" y="296">どちらも書き込みの中で実行</text>
     <text class="s" x="524" y="316">書き込みロックの下で、触れた ID ごとに 1 回。絶対値で</text>
     <text class="s" x="524" y="332">判定するため、負のエッジも切り詰められる。</text>
-    <text class="s" x="524" y="348">消えたペアは、2 つの項目が再び一緒にスコア付け</text>
+    <text class="s" x="524" y="348">消えたペアは、2 つのアイテムが再び一緒にスコア付け</text>
     <text class="s" x="524" y="364">されたときにだけ戻る</text>
 
     <text class="s" x="480" y="432" text-anchor="middle">どの上限も破棄は恒久的です。インデックスのメモリはイベント数ではなく異なるペアの数で増えるため、max_neighbors_per_item が主な調整手段です。</text>

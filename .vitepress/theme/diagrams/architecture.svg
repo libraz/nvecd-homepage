@@ -180,7 +180,7 @@
     <text class="s" x="406" y="264">SimilarityCache（逆引き索引つきの LRU）を所有</text>
 
     <text class="lbl" x="64" y="312">ストア</text>
-    <text class="s" x="76" y="354">コンテキスト別の項目状態</text>
+    <text class="s" x="76" y="354">コンテキストごとの状態</text>
     <text class="s" x="241" y="354">ペアのスコアと人気度</text>
     <text class="s" x="406" y="354">連続した 1 つの行列</text>
     <text class="s" x="571" y="354">フィルタ用の属性</text>

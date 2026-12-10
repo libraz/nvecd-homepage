@@ -102,7 +102,7 @@
 
   <!-- text: ja -->
   <g data-i18n="ja">
-    <text class="lbl" x="40" y="46">まったく新しい項目</text>
+    <text class="lbl" x="40" y="46">まったく新しいアイテム</text>
     <text class="h" x="56" y="84">共起</text>
     <text class="s" x="56" y="102">インデックスにまだ登録がない</text>
     <text class="s" x="134" y="120">は空の結果</text>
@@ -118,10 +118,10 @@
     <text class="lbl" x="376" y="46">適応的な重み</text>
     <text class="s" x="848" y="120">イベントの重み</text>
     <text class="s" x="848" y="228">ベクトルの重み</text>
-    <text class="s" x="640" y="296" text-anchor="middle">クエリ項目の共起近傍数 (n)</text>
+    <text class="s" x="640" y="296" text-anchor="middle">クエリアイテムの共起近傍数 (n)</text>
     <text class="s" x="376" y="342">0.9、0.2、50 はそれぞれ adaptive_max_vector_weight、</text>
     <text class="s" x="376" y="358">adaptive_min_vector_weight、adaptive_maturity_threshold のデフォルト</text>
 
-    <text class="s" x="480" y="408" text-anchor="middle">新しい項目はベクトルだけで順位付けされます。近傍が増えるにつれ、適応的な重みが切り替えなしで行動側へ比重を移します。</text>
+    <text class="s" x="480" y="408" text-anchor="middle">新しいアイテムはベクトルだけで順位付けされます。近傍が増えるにつれ、適応的な重みが切り替えなしで行動側へ比重を移します。</text>
   </g>
 </svg>

@@ -120,7 +120,7 @@
 
   <g data-i18n="ja">
     <text class="h" x="56" y="46">シードを選ぶ</text>
-    <text class="s" x="40" y="66">スコアが 0 より大きい項目。</text>
+    <text class="s" x="40" y="66">スコアが 0 より大きいアイテム。</text>
     <text class="s" x="40" y="82">スコア 0 の状態は飛ばす</text>
     <text class="h" x="288" y="46">重みを付ける</text>
     <text class="s" x="272" y="66">スコア × 2^(−経過 / 半減期)。</text>

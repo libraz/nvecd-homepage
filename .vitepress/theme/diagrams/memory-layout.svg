@@ -112,7 +112,7 @@
     <text class="lbl" x="40" y="76">イベント側</text>
     <text class="lbl" x="336" y="76">ベクトル側</text>
 
-    <text class="s" x="56" y="134">コンテキストごとに、項目 1 つにつき状態 1 つ。</text>
+    <text class="s" x="56" y="134">コンテキストごとに、アイテム 1 つにつき状態 1 つ。</text>
     <text class="s" x="56" y="149">コンテキスト数と状態数の上限は次の 2 つ</text>
 
     <text class="s" x="56" y="242">マップのマップ。両方の文字列キーを保持。</text>

@@ -110,7 +110,7 @@
     <text class="h" x="56" y="176">探索枠を確保</text>
     <text class="h" x="56" y="256">コールドな候補から埋める</text>
     <text class="s" x="56" y="276">コンテキストのクエリベクトルとリクエストの filter= でベクトル検索し、シード、exclude=、</text>
-    <text class="s" x="56" y="292">exclude_seen での既読項目、主結果の各行を除外</text>
+    <text class="s" x="56" y="292">exclude_seen での既読アイテム、主結果の各行を除外</text>
     <text class="s" x="56" y="308">人気度 5 以下を類似度順に採用。不足なら 4 倍に広げて再検索 (上限 max_top_k)</text>
 
     <text class="lbl" x="656" y="90">回答 (TOP_K 20)</text>
