@@ -1,11 +1,11 @@
 ---
 title: "Architecture - nvecd Layers, Request Path and Locks"
-description: "How nvecd is built: the network, dispatch, store and storage layers, the path of a request and of a read, the concurrency model, ownership, and the error model."
+description: "How nvecd is built: the network, dispatch, domain and storage layers, the path of a request and of a read, the concurrency model, ownership, and the error model."
 ---
 
 # Architecture
 
-nvecd is a single process holding all of its data in memory, serving two protocol surfaces over one set of stores. This page describes the layers, the path a request takes through them, the locks that hold the whole thing together, and who owns what.
+nvecd is a single process holding all of its data in memory, serving two protocol surfaces over one set of stores. This page describes the layers, the path a request takes through them, the locks that order concurrent access, and who owns what.
 
 ## Layer map
 
@@ -35,7 +35,7 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 - `MetadataStore` holds the per-item attributes a filter matches against.
 - `SimilarityEngine` reads all four and answers co-occurrence, vector and fusion searches. It also owns the ANN index.
 
-**ANN index.** `AnnIndex` is the interface, with `HnswIndex` and `IvfIndex` behind it. `similarity.index_type` (`flat`, `hnsw`, `ivf`) selects one through `ann_index_factory`. The index is **owned by `SimilarityEngine`, not by `VectorStore`**: the store holds vectors, and the engine holds the structure that searches them.
+**ANN index.** `AnnIndex` is the interface, with `HnswIndex` and `IvfIndex` behind it. `similarity.index_type` (`flat`, `hnsw`, `ivf`) selects one through `ann_index_factory`. `SimilarityEngine` owns the index; `VectorStore` holds only the vectors it searches.
 
 **Cache.** `SimilarityCacheController` owns the cache instance for the process lifetime. It is the single place that enables, disables, publishes and tunes the cache. `SimilarityCache` is the LRU itself, with:
 
@@ -57,7 +57,11 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 - On a primary, `Source` serves the replication listener and streams durable WAL records to each replica.
 - On a replica, `ReplicaLink` connects to the primary and installs a full sync or applies streamed records.
 - `resync_decision` chooses between continuing, a full sync and a refusal.
-- `write_admission` decides, for TCP and HTTP alike, whether a write is refused: on a replica, during a role change, after a durability failure, or at `memory.limit_mb`, which `MemoryGuard` samples.
+- `write_admission` decides, for TCP and HTTP alike, whether a write is refused. It refuses a write:
+  - on a replica;
+  - during a role change;
+  - after a durability failure;
+  - at `memory.limit_mb`, which `MemoryGuard` samples.
 
 **Schedulers.**
 
@@ -74,12 +78,12 @@ The storage layer is covered in full by [Persistence](/docs/persistence).
 
 <DocDiagram name="request-path" alt="Accept, register with the reactor, dispatch a readable connection onto a pool worker, respond" />
 
-The reactor and the thread pool are both always in the path; it is not a choice between them.
+Every request passes through both the reactor and the thread pool.
 
-1. **Accept.** The acceptor's own thread accepts a socket, checks the connection limits and the allowed CIDRs, and hands the descriptor to the reactor. Registration transfers ownership of the descriptor: if it fails, the acceptor is still the sole closer; if it succeeds, the reactor is.
+1. **Accept.** The acceptor's own thread accepts a socket, checks the connection limits and the allowed CIDRs, and hands the descriptor to the reactor. Registration transfers ownership of the descriptor: if it fails, the acceptor closes the descriptor; if it succeeds, only the reactor does.
 2. **Wait.** The socket now lives in the event loop, not on a thread. An idle connection costs a map entry, and the loop reaps connections that exceed the idle timeout.
 3. **Read.** When the loop sees a readable descriptor, the connection reads and accumulates bytes. Two limits apply: a per-connection framing limit, and a process-wide budget for buffered, unprocessed bytes.
-4. **Execute.** Once a complete request is framed, the connection submits it to `ThreadPool`. **This is the thread boundary:** everything up to here ran on the event loop thread, and everything after runs on a pool worker.
+4. **Execute.** Once a complete request is framed, the connection submits it to `ThreadPool`. This is the thread boundary: everything up to here ran on the event loop thread, and everything after runs on a pool worker.
 5. **Dispatch.** On the worker, the request goes through the rate limiter, is parsed, is checked against the authentication requirement and the lifecycle gates, and reaches its handler.
 6. **Respond.** The response is queued back on the connection. If the socket cannot take it all, the reactor arms for writability and drains the remainder on the loop thread.
 

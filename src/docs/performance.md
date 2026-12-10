@@ -216,12 +216,10 @@ Four readings decide whether the cache earns its memory.
 
 | Compare | What it answers |
 |---|---|
-| `total_time_saved_ms` against `cache_memory_mb` | The latency the cache has actually removed, against the memory it holds |
+| `total_time_saved_ms` against `cache_memory_mb` | The latency the cache has actually removed, against the memory it holds. A cache that saves little while holding its full budget is not paying for itself |
 | `cache_hit_rate` against `evictions` | Whether the budget is what loses entries |
 | `cache_misses_not_found` against `cache_hit_rate` | Whether the query mix repeats at all |
-| `avg_hit_latency_ms` against `avg_miss_latency_ms` | The speed-up each hit buys |
-
-`total_time_saved_ms` against `cache_memory_mb` is the direct answer. A cache that saves little while holding its full budget is not paying for itself.
+| `avg_hit_latency_ms` against `avg_miss_latency_ms` | The speed-up each hit buys. When the two are close, queries are already fast, and `min_query_cost_ms` is the setting to look at rather than the budget |
 
 `cache_hit_rate` alone can mislead. `total_queries` always equals `cache_hits + cache_misses`, so it cannot separate the causes of a low rate. `evictions` can:
 
@@ -236,8 +234,6 @@ Four readings decide whether the cache earns its memory.
 - writes advance a generation faster than queries repeat.
 
 [Caching](/docs/caching) defines both counters.
-
-`avg_hit_latency_ms` against `avg_miss_latency_ms` is the ratio the cache is buying. When the two are close, queries are already fast, and `min_query_cost_ms` is the setting to look at rather than the budget.
 
 `CACHE CLEAR` empties the cache. `CACHE ENABLE` and `CACHE DISABLE` turn it on and off without a restart, so you can A/B-measure a live workload.
 
@@ -303,7 +299,11 @@ Event memory has no comparable formula, because the co-occurrence index is a map
 
 Cache memory is bounded by `max_memory_mb` and reported exactly by `CACHE STATS`.
 
-Metadata memory has no formula either. The metadata store is a hash map keyed by item id; each entry holds the fields `METASET` gave that item, each a field-name string and a value that is a string, an integer, a floating-point number or a bool. It grows with the number of items that carry metadata times their field count, plus the length of string keys and values. No setting caps it except `memory.limit_mb`, which refuses `METASET` once the process reaches the limit, and no `INFO` field or metric reports it.
+Metadata memory has no formula either. The metadata store is a hash map keyed by item id.
+
+- An entry holds the fields `METASET` gave that item, each a field-name string and a value that is a string, an integer, a floating-point number or a bool.
+- It grows with the number of items that carry metadata times their field count, plus the length of string keys and values.
+- Only `memory.limit_mb` caps it, by refusing `METASET` once the process reaches the limit. No `INFO` field or metric reports it.
 
 Rather than estimating the total, read it:
 
@@ -378,11 +378,11 @@ The five `requests_refused_*` counters count requests refused after their connec
 
 | Counter | Counts | A rise means |
 |---|---|---|
-| `requests_refused_acl` | An HTTP request whose route's allow-list does not admit the address | |
+| `requests_refused_acl` | An HTTP request whose route's allow-list does not admit the address | Requests arrive from addresses outside the route's allow-list |
 | `requests_refused_rate_limit` | A TCP or HTTP request that found its rate-limit bucket empty | `api.rate_limiting` is too tight for the load, or one client sends too fast |
-| `requests_refused_buffer_limit` | A request refused as too large | |
+| `requests_refused_buffer_limit` | A request refused as too large | Clients send oversized requests, or `performance.max_query_bytes` is too low for them |
 | `requests_refused_busy` | A TCP or Unix-socket request refused because the worker pool did not accept it | `performance.thread_pool_size` is too small for the load |
-| `requests_refused_auth` | A request refused for no or a wrong password while `security.requirepass` is set | |
+| `requests_refused_auth` | A request refused for no or a wrong password while `security.requirepass` is set | Clients connect without the password or with a wrong one |
 
 A refused request that names a command is also counted in `failed_commands` under its group. A request names a command when it is any TCP or Unix-socket line, or an HTTP request to a command route. A refused request to another HTTP path is counted only in its `requests_refused_*` counter.
 
@@ -403,7 +403,12 @@ A rising count means one of these:
 
 #### Refusal logging
 
-A listener logs each refusal type at most once per address in a window, and for at most 10 addresses per window. A window is not a fixed slot on the clock: a new one starts with the first refusal of that type 60 seconds or more after the previous window started. That first line carries the number of lines the previous window held back in `suppressed_since_last_log`; every other line carries 0. Until another refusal of that type arrives, the held-back count is not reported.
+A listener logs each refusal type under four rules:
+
+- Each address is logged at most once per window.
+- At most 10 addresses are logged per window.
+- A window is not a fixed slot on the clock. A new one starts with the first refusal of that type 60 seconds or more after the previous window started.
+- The first line of a window carries the number of lines the previous window held back in `suppressed_since_last_log`; every other line carries 0. Until another refusal of that type arrives, the held-back count is not reported.
 
 <DocDiagram name="refusal-log-window" alt="Refusal logging for one refusal type: each address is logged once per window and at most ten addresses per window, so an 11th address is held back; the first line of the next window carries suppressed_since_last_log with the count held back, and a count with no later refusal is never reported" />
 
