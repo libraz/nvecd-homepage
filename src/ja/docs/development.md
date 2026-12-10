@@ -122,7 +122,7 @@ make test TEST_DEBUG=1                 # CTest に --debug を渡す
 | integration ラベルのテスト | `tests/integration/` | 実行される | 実行されない | 実行されない |
 | Python のエンドツーエンドスイート | `e2e/` | 実行されない。`e2e-test` 系のターゲットで実行する | 実行されない | 実行される |
 
-通常の実行は `tests/benchmark/` のベンチマークバイナリを飛ばします。下の [ベンチマーク](/ja/docs/development#%E3%83%98%E3%82%99%E3%83%B3%E3%83%81%E3%83%9E%E3%83%BC%E3%82%AF) を参照してください。
+通常の実行は `tests/benchmark/` のベンチマークバイナリを飛ばします。下の [ベンチマーク](/ja/docs/development#ベンチマーク) を参照してください。
 
 ### CTest のユニットテスト
 

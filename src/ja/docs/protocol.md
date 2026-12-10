@@ -910,7 +910,7 @@ END
 | `GET`、`SHOW VARIABLES` | `OK VARIABLES <n>` のブロック | 読み取り |
 | `SET` | `OK SET` | 書き込み |
 
-ブロックとは、1 行目、`key: value` または行の並び、`END` の順に並ぶ応答です。[フレーミング](#%E3%83%95%E3%83%AC%E3%83%BC%E3%83%9F%E3%83%B3%E3%82%AF%E3%82%99) の表に挙げています。
+ブロックとは、1 行目、`key: value` または行の並び、`END` の順に並ぶ応答です。[フレーミング](#フレーミング) の表に挙げています。
 
 ### `INFO`
 
@@ -1513,7 +1513,7 @@ END
 | `SHUTDOWN` | サーバーがシャットダウン中 |
 | `INTERNAL` | それ以外 |
 
-各トークンの HTTP ステータスは [HTTP API](/ja/docs/http-api#%E3%82%A8%E3%83%A9%E3%83%BC%E3%82%B3%E3%83%BC%E3%83%88%E3%82%99) にあります。
+各トークンの HTTP ステータスは [HTTP API](/ja/docs/http-api#エラーコード) にあります。
 
 以下の表は、メッセージの文言ごとに並べています。
 
@@ -1657,7 +1657,7 @@ END
 | `Role change in progress` | 別の `REPLICATION` コマンドの実行中に送った `REPLICATION` コマンド |
 | `cannot change role: <reason>` | WAL への書き込みに失敗して書き込み停止状態になっている（`durability failed`）、`lock` モードで保存している（`snapshot in progress`）、プライマリとしてスナップショットを読み込んでいる（`loading`）ために拒否された `FOLLOW`・`PROMOTE`・`HANDOVER`、または状態ファイルを書けなかった `FOLLOW` |
 | `cannot connect: <detail>` | `FOLLOW` がプライマリのレプリケーション用リスナーに届かなかった |
-| `follow refused: <code>` | プライマリが `FOLLOW` を拒否した。`<code>` は [レプリケーション](/ja/docs/replication#%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%8B%E3%82%99%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E3%81%A8%E3%81%8D) の拒否コードのいずれか |
+| `follow refused: <code>` | プライマリが `FOLLOW` を拒否した。`<code>` は [レプリケーション](/ja/docs/replication#リンクが失敗したとき) の拒否コードのいずれか |
 | `cannot follow self` | このサーバー自身のリスナーを指定した `FOLLOW` |
 | `already primary` | プライマリでの `PROMOTE` |
 | `handover unresolved; promote <host>:<port> or use FORCE` | ハンドオーバーの結果が未確定のまま残ったノードでの、`FORCE` なしの `PROMOTE` |
@@ -1705,7 +1705,7 @@ TCP プロトコルが報告するのはメッセージだけです。[HTTP API]
 
 ### サーバーの状態ごとの拒否
 
-サーバーの各状態は、そこに至るどの経路でも、1 つのトークンと 1 つのテキストで拒否されます。HTTP API も同じ状態に同じトークンで応答します。ステータスは [HTTP API](/ja/docs/http-api#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6) にあります。
+サーバーの各状態は、そこに至るどの経路でも、1 つのトークンと 1 つのテキストで拒否されます。HTTP API も同じ状態に同じトークンで応答します。ステータスは [HTTP API](/ja/docs/http-api#サーバーの状態ごとの拒否) にあります。
 
 | 状態 | 行 |
 |---|---|

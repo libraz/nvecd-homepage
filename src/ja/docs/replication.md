@@ -90,7 +90,7 @@ OK REPLICATION_FOLLOWING source=10.0.0.11:11019 sync=fullsync
 | 応答 | 意味 |
 |---|---|
 | `ERROR INTERNAL cannot connect: <detail>` | プライマリのレプリケーション用ポートが応答しなかった |
-| `ERROR CONFLICT follow refused: <code>` | プライマリがこのレプリカを拒否した。コードは[リンクが失敗したとき](#%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%8B%E3%82%99%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E3%81%A8%E3%81%8D)に一覧がある |
+| `ERROR CONFLICT follow refused: <code>` | プライマリがこのレプリカを拒否した。コードは[リンクが失敗したとき](#リンクが失敗したとき)に一覧がある |
 | `ERROR ARG cannot follow self` | 指定したアドレスがこのノード自身のリスナーだった |
 | `ERROR CONFLICT cannot change role: <reason>` | このノードが今は役割を変えられない。`durability failed`、`snapshot in progress`（`lock` モードの `DUMP SAVE` が実行中）、`loading`（`DUMP LOAD` が実行中）のいずれか。または状態ファイルを書けなかった。役割の変更中にシャットダウンが始まった場合は、代わりに `ERROR SHUTDOWN Server is shutting down` を返す |
 
@@ -114,7 +114,7 @@ nvecd --standby /etc/nvecd/config.yaml
 
 ノードは状態ファイルの履歴を残し、接続先と未完了のハンドオーバーを消します。書き込みは受けません。`PROMOTE` か、このノードへのハンドオーバーで昇格するまではレプリカのままです。`REPLICATION FOLLOW` を送ると、フォローするプライマリが決まります。
 
-障害を起こしたプライマリを、古い履歴のまま書き込みを受けさせずに戻すときに使います（[計画外のフェイルオーバー](#%E8%A8%88%E7%94%BB%E5%A4%96%E3%81%AE%E3%83%95%E3%82%A7%E3%82%A4%E3%83%AB%E3%82%AA%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC)を参照）。リスナーと同じ WAL の設定が必要です。無いときは `Error: --standby requires wal.enabled and wal.include_vectors to be true` で起動が止まります。
+障害を起こしたプライマリを、古い履歴のまま書き込みを受けさせずに戻すときに使います（[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照）。リスナーと同じ WAL の設定が必要です。無いときは `Error: --standby requires wal.enabled and wal.include_vectors to be true` で起動が止まります。
 
 ### WAL があってリスナーのないノード
 
@@ -329,7 +329,7 @@ OK REPLICATION_PROMOTED replication_history_id=4f1c9a0e7b2d4c6f8a1e3b5d7c9f0a2e 
 |---|---|
 | `ERROR CONFLICT cannot promote: loading` | レプリカが全体同期を受け取っている間か取り込んでいる間、または同期を終えられなかった後。完全なデータセットを持っていない |
 | `ERROR CONFLICT already primary` | ノードがプライマリである |
-| `ERROR CONFLICT cannot change role: <reason>` | [プライマリとレプリカの構成](#%E3%83%95%E3%82%9A%E3%83%A9%E3%82%A4%E3%83%9E%E3%83%AA%E3%81%A8%E3%83%AC%E3%83%95%E3%82%9A%E3%83%AA%E3%82%AB%E3%81%AE%E6%A7%8B%E6%88%90)の `FOLLOW` の項で挙げた理由 |
+| `ERROR CONFLICT cannot change role: <reason>` | [プライマリとレプリカの構成](#プライマリとレプリカの構成)の `FOLLOW` の項で挙げた理由 |
 | `ERROR CONFLICT cannot promote: <reason>` | WAL の同期か状態ファイルの書き込みに失敗した |
 
 `loading` での拒否には例外があります。一度も同期しておらず履歴も持たないレプリカです。この場合、`PROMOTE` は空のデータセットで `first_sequence=1` のプライマリにします。設定を変えずに新しいノードをプライマリとして始める方法がこれです。
@@ -427,7 +427,7 @@ END
 | `role` | `primary` か `replica` |
 | `replication_history_id` | 現在の履歴。16 進 32 文字。WAL だけのプライマリが状態をメモリ上に持っている間は空 |
 | `replication_source` | レプリカがフォローしているプライマリ。`host:port` |
-| `replication_link_state` | レプリカのリンク。[リンクが失敗したとき](#%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%8B%E3%82%99%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E3%81%A8%E3%81%8D)を参照。プライマリでは `none` |
+| `replication_link_state` | レプリカのリンク。[リンクが失敗したとき](#リンクが失敗したとき)を参照。プライマリでは `none` |
 | `replication_applied_sequence` | レプリカが最後に適用したレコード |
 | `replication_lag_records` | プライマリが永続化したが、このレプリカがまだ適用していないレコードの数 |
 | `replication_lag_ms` | プライマリが報告した永続化済みのレコードをこのレプリカが最後にすべて持っていた時点からのミリ秒。追いついて流れている間は 0 |
@@ -583,11 +583,11 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 |---|---|
 | プライマリは 1 台 | すべての書き込みはプライマリへ送ります。マルチプライマリのモードも、競合の解決もありません |
 | 非同期のみ | 同期モードはありません |
-| 自動フェイルオーバーは無い | nvecd はプライマリを選出せず、障害も検知しません。昇格は運用者のコマンドで行います。[計画外のフェイルオーバー](#%E8%A8%88%E7%94%BB%E5%A4%96%E3%81%AE%E3%83%95%E3%82%A7%E3%82%A4%E3%83%AB%E3%82%AA%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC)を参照してください |
+| 自動フェイルオーバーは無い | nvecd はプライマリを選出せず、障害も検知しません。昇格は運用者のコマンドで行います。[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照してください |
 | 多段のレプリケーションは無い | レプリカがフォローするのはプライマリで、別のレプリカではありません |
 | ハンドオーバーの移行先は IPv4 | `HANDOVER` は移行先を IPv4 アドレスで照合します |
 | 暗号化は無い | [セキュリティ](#セキュリティ)を参照してください |
-| メモリの上限はノードごと | `memory.limit_mb` は、設定したノードでデータを増やす書き込みを拒否します。レプリカは自分の上限にかかわらず複製されたレコードを適用するので、レプリカにはプライマリ以上のメモリを用意します。書き込みを拒否しているプライマリは `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` を返します。[性能](/ja/docs/performance#%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E3%82%B5%E3%82%A4%E3%82%B7%E3%82%99%E3%83%B3%E3%82%AF%E3%82%99)を参照してください |
+| メモリの上限はノードごと | `memory.limit_mb` は、設定したノードでデータを増やす書き込みを拒否します。レプリカは自分の上限にかかわらず複製されたレコードを適用するので、レプリカにはプライマリ以上のメモリを用意します。書き込みを拒否しているプライマリは `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` を返します。[性能](/ja/docs/performance#メモリのサイジング)を参照してください |
 
 ## 関連ページ
 

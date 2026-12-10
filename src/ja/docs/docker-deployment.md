@@ -196,7 +196,7 @@ docker compose exec nvecd nvecd-cli INFO
 
 ## リソースと停止
 
-作業データはメモリに載るため、コンテナのメモリはデータ量に合わせて確保します。見積もりの計算は[パフォーマンス](/ja/docs/performance#%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E3%82%B5%E3%82%A4%E3%82%B7%E3%82%99%E3%83%B3%E3%82%AF%E3%82%99)にあります。
+作業データはメモリに載るため、コンテナのメモリはデータ量に合わせて確保します。見積もりの計算は[パフォーマンス](/ja/docs/performance#メモリのサイジング)にあります。
 
 `memory.limit_mb` は、コンテナのメモリ上限より低く設定してください。`memory.limit_mb` に達すると、サーバーはデータを増やす書き込みを `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`（HTTP では `507`）で拒否します。コンテナの上限より手前で拒否するため、上限超過で強制終了されることはありません。
 

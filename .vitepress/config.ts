@@ -11,6 +11,23 @@ const githubUrl = 'https://github.com/libraz/nvecd'
 const latestVersion = '0.9.0'
 const BRAND = 'nvecd'
 
+/**
+ * VitePress's heading slugify with the result recomposed to NFC. The default
+ * decomposes with NFKD and strips only Latin accents, so a Japanese heading
+ * with a voiced mark (で, ビ) gets an id no hand-written link can match.
+ */
+const slugify = (str: string): string =>
+  str
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0000-\u001f]/g, '')
+    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/^(\d)/, '_$1')
+    .toLowerCase()
+    .normalize('NFC')
+
 type Locale = 'en' | 'ja'
 
 const SEO: Record<Locale, { title: string; description: string }> = {
@@ -296,7 +313,8 @@ export default defineConfigWithTheme<ThemeConfig>({
     // Custom Shiki language for nvecd's text protocol. Fence id: ```nvecd
     languages: [nvecdGrammar as any],
     // Allow HTML in markdown to prevent Vue from parsing angle brackets
-    html: true
+    html: true,
+    anchor: { slugify }
   },
 
   sitemap: {

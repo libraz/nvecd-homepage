@@ -98,7 +98,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 | `GET` | `/health/primary` | — | なし |
 | `GET` | `/metrics` | — | なし |
 
-この表にないパスは `404` を返します。表にあるパスに別のメソッドで到達した場合は `405` を返します（[メソッド](#%E3%83%A1%E3%82%BD%E3%83%83%E3%83%88%E3%82%99)を参照）。`DEBUG ON` と `DEBUG OFF` は接続ごとの設定なので、TCP にしかありません。
+この表にないパスは `404` を返します。表にあるパスに別のメソッドで到達した場合は `405` を返します（[メソッド](#メソッド)を参照）。`DEBUG ON` と `DEBUG OFF` は接続ごとの設定なので、TCP にしかありません。
 
 ::: info レプリケーションのルート
 
@@ -268,7 +268,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 | `401` | 対象ルートで資格情報がない（`NOAUTH`）、または誤っている（`WRONGPASS`）。`WWW-Authenticate: Bearer realm="nvecd"` が付く |
 | `403` | 送信元アドレスが `network.allow_cidrs` と `network.monitoring_allow_cidrs` のどちらにも入っていない場合（接続の時点で返す）、`network.monitoring_allow_cidrs` にだけ入っているアドレスから `GET /health`、`/health/live`、`/health/ready`、`/health/detail`、`/health/primary`、`/metrics` 以外のルートへのリクエスト、またはハンドラからの権限エラー |
 | `404` | 未知のルート、スナップショットや設定ファイルが見つからない。未知のアイテムやコンテキストの検索は `200` と空の結果を返す |
-| `405` | 表にあるパスに、そのルートが受け付けないメソッドで到達した（[メソッド](#%E3%83%A1%E3%82%BD%E3%83%83%E3%83%88%E3%82%99)を参照） |
+| `405` | 表にあるパスに、そのルートが受け付けないメソッドで到達した（[メソッド](#メソッド)を参照） |
 | `409` | 別のスナップショット操作の実行中に行われたスナップショットの保存または読み込み、レプリカでの `/dump/load`、拒否されたレプリケーションのコマンド（`follow refused`、`handover rejected`、実行中の役割の変更、不正な状態、`replication is not enabled`。follow、promote、handover のみ） |
 | `410` | `ITEMDEL` で削除したアイテム ID への `VECSET` または `METASET` |
 | `413` | リクエストボディが `performance.max_query_bytes` より大きいか、リクエストターゲットが 8192 バイトより長い。本文は `{"code":"TOOLARGE","error":"Request too large"}` |
@@ -279,7 +279,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 | `500` | その他のハンドラエラー |
 | `501` | `chunked` で終わるが、その前に別のコーディングを並べる（`gzip, chunked`）か、複数のヘッダ行に分かれた `Transfer-Encoding`。本文は `{"code":"SYNTAX","error":"Not Implemented"}` |
 | `502` | `/replication/follow` がプライマリに届かなかった（`cannot connect`） |
-| `503` | クラス `LOADING`、`READONLY`、`PERSISTENCE`、`SERVER_BUSY`、`SHUTDOWN` の拒否（[サーバーの状態ごとの拒否](#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6)を参照）。`Retry-After: 1` が付くのは `LOADING`、`READONLY`、`SERVER_BUSY` だけ |
+| `503` | クラス `LOADING`、`READONLY`、`PERSISTENCE`、`SERVER_BUSY`、`SHUTDOWN` の拒否（[サーバーの状態ごとの拒否](#サーバーの状態ごとの拒否)を参照）。`Retry-After: 1` が付くのは `LOADING`、`READONLY`、`SERVER_BUSY` だけ |
 | `504` | `/replication/handover` がタイムアウトしたか、unresolved で終わった |
 | `507` | ノードが `memory.limit_mb` に達している間の、データを増やす書き込み（`NOMEMORY`） |
 
@@ -384,7 +384,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 ### サーバーの状態ごとの拒否
 
-状態ごとに `code` と `error` の文言が 1 つずつ決まっていて、TCP の行（[サーバーの状態ごとの拒否](/ja/docs/protocol#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6)）と同じです。ステータスと `Retry-After` ヘッダは `code` から決まります。拒否はどれもエラーのステータスです。サーバーは拒否のあとに接続を閉じるので、どれにも `Connection: close` が付きます。
+状態ごとに `code` と `error` の文言が 1 つずつ決まっていて、TCP の行（[サーバーの状態ごとの拒否](/ja/docs/protocol#サーバーの状態ごとの拒否)）と同じです。ステータスと `Retry-After` ヘッダは `code` から決まります。拒否はどれもエラーのステータスです。サーバーは拒否のあとに接続を閉じるので、どれにも `Connection: close` が付きます。
 
 | 状態 | ステータス | `code` | `error` | ヘッダ |
 |---|---|---|---|---|
@@ -1256,11 +1256,11 @@ lock モードの保存はリクエストのスレッドで実行されるため
 | `GET /health/detail` | コンポーネントごとの状態 | 常に `200` |
 | `GET /health/primary` | 書き込みの振り分け | 書き込みを受けるノードでは `200`、それ以外では `503` |
 
-プローブも、ほかのルートと同じく接続数の枠を使います。そのため、接続数の上限に達していると `503` を返すことがあります（[サーバーを有効にする](#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B)を参照）。
+プローブも、ほかのルートと同じく接続数の枠を使います。そのため、接続数の上限に達していると `503` を返すことがあります（[サーバーを有効にする](#サーバーを有効にする)を参照）。
 
 <DocDiagram name="health-endpoints" alt="どのクライアントがどのヘルスルートを確認するか、/health/live・/health/ready・/health/primary がいつ 200 と 503 を返すか" />
 
-`GET /health` — 単純な生存確認です。どちらの許可リストにも入っていない送信元は、接続の時点で `403` になります（[サーバーを有効にする](#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B)を参照）。
+`GET /health` — 単純な生存確認です。どちらの許可リストにも入っていない送信元は、接続の時点で `403` になります（[サーバーを有効にする](#サーバーを有効にする)を参照）。
 
 ```json
 {"status":"ok","timestamp":1788427653}
@@ -1728,7 +1728,7 @@ Access-Control-Allow-Headers: Content-Type, Authorization
 Content-Length: 0
 ```
 
-CORS が無効の場合、既知のパスへの `OPTIONS` は `405` です。[メソッド](#%E3%83%A1%E3%82%BD%E3%83%83%E3%83%88%E3%82%99)を参照してください。
+CORS が無効の場合、既知のパスへの `OPTIONS` は `405` です。[メソッド](#メソッド)を参照してください。
 
 ## 実例
 

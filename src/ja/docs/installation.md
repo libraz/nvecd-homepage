@@ -9,9 +9,9 @@ description: nvecd を RPM または DEB パッケージで導入する手順、
 
 | 方法 | 向いている場面 | 導入されるもの |
 |---|---|---|
-| [パッケージ](#%E3%83%8F%E3%82%9A%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B7%E3%82%99%E3%81%8B%E3%82%89%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B) | Enterprise Linux 9/10 または Ubuntu 22.04/24.04 の `x86_64` / `aarch64`（`amd64` / `arm64`） | `/usr/bin` の `nvecd` と `nvecd-cli`、systemd ユニット、設定例、`nvecd` ユーザーとそのデータ用ディレクトリ |
-| [コンテナイメージ](#%E3%82%B3%E3%83%B3%E3%83%86%E3%83%8A%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B7%E3%82%99) | Docker での実行 | `linux/amd64` と `linux/arm64` 向けの `ghcr.io/libraz/nvecd`。ユーザー `nvecd`（uid 1000）で動きます |
-| [ソースからビルド](#make-%E3%81%A6%E3%82%99%E3%83%92%E3%82%99%E3%83%AB%E3%83%88%E3%82%99%E3%81%99%E3%82%8B) | パッケージのない Linux や macOS のホスト、独自ビルド、クライアントライブラリ・そのヘッダ・CMake と pkg-config のファイルが必要な場合 | `build/bin/` のバイナリと `build/lib/` のクライアントライブラリ。`make install` は既定で `/usr/local` 以下に置きます |
+| [パッケージ](#パッケージからインストールする) | Enterprise Linux 9/10 または Ubuntu 22.04/24.04 の `x86_64` / `aarch64`（`amd64` / `arm64`） | `/usr/bin` の `nvecd` と `nvecd-cli`、systemd ユニット、設定例、`nvecd` ユーザーとそのデータ用ディレクトリ |
+| [コンテナイメージ](#コンテナイメージ) | Docker での実行 | `linux/amd64` と `linux/arm64` 向けの `ghcr.io/libraz/nvecd`。ユーザー `nvecd`（uid 1000）で動きます |
+| [ソースからビルド](#make-でビルドする) | パッケージのない Linux や macOS のホスト、独自ビルド、クライアントライブラリ・そのヘッダ・CMake と pkg-config のファイルが必要な場合 | `build/bin/` のバイナリと `build/lib/` のクライアントライブラリ。`make install` は既定で `/usr/local` 以下に置きます |
 
 ## 対応プラットフォーム
 
