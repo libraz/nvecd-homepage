@@ -140,8 +140,8 @@
     <text class="s" x="40" y="254">スコア 60 · t 1788400600</text>
     <text class="s" x="40" y="270">最新の状態。減衰しない</text>
     <text class="s" x="236" y="162">60 × 2^(−600 秒 / 1 日) = 59.71</text>
-    <text class="s" x="460" y="156">tent の近傍</text>
-    <text class="s" x="460" y="236">lantern の近傍</text>
+    <text class="s" x="460" y="156">tent の共起の相手</text>
+    <text class="s" x="460" y="236">lantern の共起の相手</text>
     <text class="s" x="40" y="320">DEL が残すスコア 0 の</text>
     <text class="s" x="40" y="336">状態はシードではない。</text>
     <text class="s" x="40" y="352">ただしタイムスタンプは</text>

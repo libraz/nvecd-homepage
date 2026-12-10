@@ -126,9 +126,9 @@
     <text class="s" x="220" y="159">アイテムが何であるか</text>
     <text class="s" x="220" y="225">順位付きのアイテムとスコア</text>
 
-    <text class="h" x="408" y="84">共起索引</text>
+    <text class="h" x="408" y="84">共起インデックス</text>
     <text class="s" x="408" y="101">イベントの到着と同時に更新</text>
-    <text class="h" x="408" y="140">ベクトルインデックス</text>
+    <text class="h" x="408" y="140">近似インデックス</text>
     <text class="s" x="408" y="157">flat・HNSW・IVF のいずれかで埋め込みを索引</text>
     <text class="h" x="408" y="197">類似度エンジン</text>
     <text class="s" x="408" y="215">イベント、ベクトル、または両者の融合で順位付け</text>

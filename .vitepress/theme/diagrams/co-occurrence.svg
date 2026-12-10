@@ -168,7 +168,7 @@
     <text class="s" x="312" y="221">両方向に書き込むため、行列は対称になる</text>
 
     <text class="lbl" x="312" y="274">問い合わせ</text>
-    <text class="s" x="312" y="316">このアイテムの近傍をスコア順に返す。正のスコアのみ</text>
+    <text class="s" x="312" y="316">このアイテムの共起の相手をスコア順に返す。正のスコアのみ</text>
 
     <text class="lbl" x="728" y="46">時間減衰</text>
     <text class="s" x="728" y="109">Δt = 2 つの状態の時刻差</text>
@@ -176,7 +176,7 @@
     <text class="s" x="728" y="163">4 → 2、itemA–itemB は合計 8</text>
 
     <text class="lbl" x="728" y="218">上限</text>
-    <text class="s" x="728" y="255">アイテムごとに強い近傍だけを残す</text>
+    <text class="s" x="728" y="255">アイテムごとに強い共起の相手だけを残す</text>
     <text class="s" x="728" y="293">下限未満のエッジを消す</text>
     <text class="s" x="728" y="316">絶対値で判定し、書き込み内で適用</text>
 

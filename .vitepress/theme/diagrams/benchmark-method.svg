@@ -120,7 +120,7 @@
     <text class="s" x="504" y="112">から 1 アイテムを取り除く</text>
     <text class="s" x="504" y="128">インデックスが維持する</text>
     <text class="s" x="504" y="144">人気度リストの読み取り</text>
-    <text class="s" x="504" y="160">シードの近傍行の合算。</text>
+    <text class="s" x="504" y="160">シードの共起行の合算。</text>
     <text class="s" x="504" y="176">素のスコアと人気度で正規化</text>
     <text class="lbl" x="504" y="214">直接呼び出すもの</text>
     <text class="h" x="736" y="72">本番に近いイベントストリーム</text>

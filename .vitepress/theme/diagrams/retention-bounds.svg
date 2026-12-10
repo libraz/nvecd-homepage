@@ -123,9 +123,9 @@
     <text class="s" x="268" y="348">コンテキストの追い出しは</text>
     <text class="s" x="268" y="364">その CTXDEL と同じコスト</text>
 
-    <text class="lbl" x="508" y="46">共起索引: 保持するエッジ</text>
+    <text class="lbl" x="508" y="46">共起インデックス: 保持するエッジ</text>
     <text class="s" x="904" y="84" text-anchor="end">デフォルト 0 (無制限)</text>
-    <text class="s" x="524" y="104">上限を超えると、アイテムの近傍を絶対値スコアで並べ、残りを</text>
+    <text class="s" x="524" y="104">上限を超えると、アイテムの共起の相手を絶対値スコアで並べ、残りを</text>
     <text class="s" x="524" y="120">両方向から消す。書き込みの両端を調べるため、人気の</text>
     <text class="s" x="524" y="136">ハブアイテムも同じく切り詰められる</text>
     <text class="s" x="904" y="188" text-anchor="end">デフォルト 0 (無効)</text>

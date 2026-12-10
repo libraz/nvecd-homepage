@@ -118,10 +118,10 @@
     <text class="lbl" x="376" y="46">適応的な重み</text>
     <text class="s" x="848" y="120">イベントの重み</text>
     <text class="s" x="848" y="228">ベクトルの重み</text>
-    <text class="s" x="640" y="296" text-anchor="middle">クエリアイテムの共起近傍数 (n)</text>
+    <text class="s" x="640" y="296" text-anchor="middle">クエリアイテムの共起の相手の数 (n)</text>
     <text class="s" x="376" y="342">0.9、0.2、50 はそれぞれ adaptive_max_vector_weight、</text>
     <text class="s" x="376" y="358">adaptive_min_vector_weight、adaptive_maturity_threshold のデフォルト</text>
 
-    <text class="s" x="480" y="408" text-anchor="middle">新しいアイテムはベクトルだけで順位付けされます。近傍が増えるにつれ、適応的な重みが切り替えなしで行動側へ比重を移します。</text>
+    <text class="s" x="480" y="408" text-anchor="middle">新しいアイテムはベクトルだけで順位付けされます。共起の相手が増えるにつれ、適応的な重みが切り替えなしで行動側へ比重を移します。</text>
   </g>
 </svg>

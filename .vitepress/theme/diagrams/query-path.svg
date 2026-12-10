@@ -141,14 +141,14 @@
     <text class="h" x="300" y="94">両方のシグナルを検索</text>
     <text class="s" x="284" y="112"><tspan class="mono">min(top_k × 3, max_top_k)</tspan> 件ずつ</text>
     <text class="h" x="296" y="142">共起検索</text>
-    <text class="s" x="296" y="158">問い合わせアイテムの近傍</text>
+    <text class="s" x="296" y="158">問い合わせアイテムの共起の相手</text>
     <text class="h" x="296" y="194">ベクトル検索</text>
     <text class="s" x="296" y="210">HNSW・IVF・flat 走査</text>
     <text class="s" x="284" y="241">フィルタは各検索の内部で適用</text>
 
     <text class="h" x="548" y="94">重みを決定</text>
     <text class="s" x="548" y="112">設定した重み、または</text>
-    <text class="s" x="548" y="127">アイテムの近傍数から算出</text>
+    <text class="s" x="548" y="127">共起の相手の数から算出</text>
 
     <text class="h" x="548" y="174">正規化して合算</text>
     <text class="s" x="548" y="192">各リストを min–max か、rrf では</text>
