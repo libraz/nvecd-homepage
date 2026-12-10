@@ -60,7 +60,12 @@ The machine is a shared workstation, not an isolated benchmark host, so the run 
 - a context recommendation over 200,000 vectors, with and without exploration slots
 - the same recommendation with exploration slots when no item is cold enough to fill them
 
-`feed_benchmark` times four event-side operations directly on the stores: removing one item from an event store holding one million contexts, reading the top 100 from the popularity list the index maintains over one million items, and summing the co-occurrence neighbours of fifty seeds with and without popularity normalization.
+`feed_benchmark` times four event-side operations directly on the stores:
+
+- removing one item from an event store holding one million contexts
+- reading the top 100 from the popularity list the index maintains over one million items
+- summing the co-occurrence neighbours of fifty seeds without popularity normalization
+- the same sum with popularity normalization
 
 `stream_scale_benchmark` feeds a production-shaped event stream into the event store and the co-occurrence index, then measures snapshot size and time, recommendation reads running against decay and context deletion, and the cost of deleting one context.
 
@@ -68,7 +73,7 @@ The machine is a shared workstation, not an isolated benchmark host, so the run 
 
 Recall at `top_k` {{ benchmark.recall.topK }} against an exhaustive scan of the same corpus: {{ benchmark.recall.vectors.toLocaleString('en-US') }} vectors, {{ benchmark.recall.metric }}, {{ benchmark.recall.queries }} queries per point, dimensions 128 and 768. Two corpus shapes are measured. A uniform corpus draws independent random directions, which are near-orthogonal in high dimensions and leave neighbours separated by almost nothing — the pathological case for any graph or partition index. A clustered corpus draws points around 200 latent centroids, which is the shape real embeddings have.
 
-The two corpora give very different answers, and both are shown. The uniform corpus stands for vectors with no cluster structure. The clustered corpus stands for vectors that group around shared topics, the structure real embeddings have.
+The two corpora give very different answers, and both are shown.
 
 HNSW is measured with `hnsw_m` 16 and `hnsw_ef_construction` 200, sweeping `hnsw_ef_search` from 10 to 512. IVF is measured with `ivf_nlist` 256, sweeping `ivf_nprobe` from 1 to 128. The speedup column divides the exhaustive scan's median by the index's median.
 
@@ -76,7 +81,7 @@ HNSW is measured with `hnsw_m` 16 and `hnsw_ef_construction` 200, sweeping `hnsw
 
 The benchmark also asserts. On the clustered corpus it checks the measured recall against the floors in the last table, so a change that degrades graph or partition quality fails the run instead of quietly making the published curve wrong. The uniform corpus is deliberately left unchecked: near-orthogonal vectors are where approximate search stops paying for itself, and the conclusion there is that it does not pay rather than that it reaches some particular number.
 
-The engine-path series drives IVF through the path the server actually runs, rather than through the index in isolation: vectors arrive one at a time, training runs asynchronously once `ivf_train_threshold` is crossed, and buffered vectors are published into the inverted lists by a background pass. Its speedup is reported against `index_type: flat` on the same corpus through the same engine, which is the alternative a deployment actually chooses between. It applies the same recall floors.
+The engine-path series drives IVF through the path the server actually runs, rather than through the index in isolation: vectors arrive one at a time, training runs asynchronously once `ivf_train_threshold` is crossed, and buffered vectors are published into the inverted lists by a background pass. Its speedup is reported against `index_type: flat` on the same corpus through the same engine, which is what a deployment actually compares it with. It applies the same recall floors.
 
 ## Search latency
 
@@ -84,7 +89,12 @@ Measured at dimension {{ benchmark.pipeline.dimension }}, `top_k` {{ benchmark.p
 
 <BenchmarkResults section="pipeline" />
 
-Search by item id and search by query vector differ only in whether the query vector is looked up or supplied. The scan and top-k columns are the two parts of the exhaustive path measured separately, not a decomposition of the end-to-end figure. The sampling column is the cost of drawing a sample of {{ benchmark.pipeline.sampleSize.toLocaleString('en-US') }} row indices, which applies only when `sample_size` is set and the corpus holds more than twice that many vectors. The defragmentation column is the rebuild that runs once tombstones exceed a quarter of the store's slots. Each timed call defragments a freshly built store with 25% of its vectors deleted, prepared outside the timer. The rebuild holds the exclusive lock for the swap, so writers and searches wait for it.
+What each column measures:
+
+- Search by item id and search by query vector: the end-to-end search. The two differ only in whether the query vector is looked up or supplied.
+- Scan and top-k: the two parts of the exhaustive path, measured separately. They are not a decomposition of the end-to-end figure.
+- Sampling: drawing a sample of {{ benchmark.pipeline.sampleSize.toLocaleString('en-US') }} row indices, which applies only when `sample_size` is set and the corpus holds more than twice that many vectors.
+- Defragmentation: the rebuild that runs once tombstones exceed a quarter of the store's slots. Each timed call defragments a freshly built store with 25% of its vectors deleted, prepared outside the timer. The rebuild holds the exclusive lock for the swap, so writers and searches wait for it.
 
 ## Query cache
 
@@ -106,20 +116,36 @@ The `ITEMDEL` row is the work behind `ITEMDEL`: removing one item from an event 
 
 ## Streaming ingest at scale
 
-The workload models a production event stream at one tenth of its size (`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`): {{ benchmark.stream.contexts.toLocaleString('en-US') }} contexts over {{ benchmark.stream.items.toLocaleString('en-US') }} items, each context's event count drawn from a geometric distribution with mean 18 clipped to 1–100, item ids drawn from a Zipf distribution, and each context sending its latest 50 events as `SET 100`. `max_contexts` is {{ benchmark.stream.maxContexts.toLocaleString('en-US') }} and `max_neighbors_per_item` is 100, so contexts are evicted throughout the run. Four configurations are measured: `context_buffer_size` 20 and 100, each with `retract_on_evict` off and on.
+The workload models a production event stream at one tenth of its size (`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`):
+
+- {{ benchmark.stream.contexts.toLocaleString('en-US') }} contexts over {{ benchmark.stream.items.toLocaleString('en-US') }} items
+- each context's event count drawn from a geometric distribution with mean 18, clipped to 1–100
+- item ids drawn from a Zipf distribution
+- each context sending its latest 50 events as `SET 100`
+- `max_contexts` {{ benchmark.stream.maxContexts.toLocaleString('en-US') }} and `max_neighbors_per_item` 100, so contexts are evicted throughout the run
+
+Four configurations are measured: `context_buffer_size` 20 and 100, each with `retract_on_evict` off and on.
 
 With `context_buffer_size` 100, every context's 50 events fit in its buffer, so no state is evicted and `retract_on_evict` has nothing to retract. Only the two rows with `context_buffer_size` 20 show what retraction costs.
 
 <BenchmarkResults section="stream" />
 
-Ingest rate and the longest single write are measured while the stream is applied. RSS is the process after ingest. The snapshot figures write the event store and co-occurrence index to one file and read it back. The read figures come from a second thread running recommendation reads, 50 seeds and `top_k` 200 each, while the index is decayed and swept 20 times and 1,000 contexts are deleted: the 99th-percentile read and the longest single neighbour summation. The last two columns time `CTXDEL` of a single context holding 100 and 1,000 states, in a separate store, so they do not depend on the configuration in the row. [Performance](/docs/performance#the-cost-of-retract-on-evict) explains what `retract_on_evict` costs and when.
+What each column group measures:
+
+- Ingest rate and longest write: measured while the stream is applied.
+- RSS: the process after ingest.
+- Snapshot: writing the event store and co-occurrence index to one file and reading it back.
+- Reads: a second thread runs recommendation reads, 50 seeds and `top_k` 200 each, while the index is decayed and swept 20 times and 1,000 contexts are deleted. The columns give the 99th-percentile read and the longest single neighbour summation.
+- `CTXDEL`: deleting a single context holding 100 and 1,000 states, in a separate store, so these do not depend on the configuration in the row.
+
+[Performance](/docs/performance#the-cost-of-retract-on-evict) explains what `retract_on_evict` costs and when.
 
 ## What is not measured
 
 Things readers ask for that no benchmark here produces, and which therefore appear nowhere on this page:
 
-- **Per-operation SIMD timings.** The scalar, NEON and AVX2 distance kernels are covered by correctness tests, not by a timing harness. The only SIMD figures available are the whole-scan costs above, on NEON.
-- **x86_64 and AVX2.** Every figure here is from one Apple Silicon machine.
-- **Recall of the sampling path.** `sample_size` trades accuracy for speed, and the recall benchmark measures the ANN indexes rather than the sample. To find the value for your corpus, run the same queries with `sample_size: 0` and with the value you are considering, and compare the result sets.
-- **Vector corpora beyond {{ benchmark.recExplore.vectors.toLocaleString('en-US') }} vectors, and snapshot save times and file sizes for vectors.** The snapshot figures above hold events only. [Performance](/docs/performance#running-on-more-than-one-machine) gives a method for measuring a snapshot on your own data.
-- **Throughput through the server.** No benchmark drives the TCP or HTTP listeners, so connection handling, request parsing and response formatting are not in any figure.
+- Per-operation SIMD timings: the scalar, NEON and AVX2 distance kernels are covered by correctness tests, not by a timing harness. The only SIMD figures available are the whole-scan costs above, on NEON.
+- x86_64 and AVX2: every figure here is from one Apple Silicon machine.
+- Recall of the sampling path: `sample_size` trades accuracy for speed, and the recall benchmark measures the ANN indexes rather than the sample. To find the value for your corpus, run the same queries with `sample_size: 0` and with the value you are considering, and compare the result sets.
+- Vector corpora beyond {{ benchmark.recExplore.vectors.toLocaleString('en-US') }} vectors, and snapshot save times and file sizes for vectors: the snapshot figures above hold events only. [Performance](/docs/performance#running-on-more-than-one-machine) gives a method for measuring a snapshot on your own data.
+- Throughput through the server: no benchmark drives the TCP or HTTP listeners, so connection handling, request parsing and response formatting are not in any figure.
