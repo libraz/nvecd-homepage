@@ -352,7 +352,12 @@
   overscroll-behavior: contain;
 }
 
-.vp-doc .doc-diagram__viewer-scroll:focus-visible {
+/* Focused on every open so arrow keys pan; the ring follows keyboard use only. */
+.vp-doc .doc-diagram__viewer-scroll:focus {
+  outline: none;
+}
+
+.vp-doc .doc-diagram__viewer[data-modality='keyboard'] .doc-diagram__viewer-scroll:focus {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: -2px;
 }

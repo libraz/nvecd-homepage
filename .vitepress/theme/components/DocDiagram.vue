@@ -38,7 +38,10 @@ const svg = computed(() => sources[`../diagrams/${props.name}.svg`] ?? '')
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const enlargeButton = ref<HTMLButtonElement | null>(null)
+const scroller = ref<HTMLDivElement | null>(null)
 const mounted = ref(false)
+// The scroller is focused on open so arrow keys pan it; its ring shows only for keyboard use.
+const modality = ref<'keyboard' | 'pointer'>('pointer')
 let pushedHistory = false
 let unmountTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -48,13 +51,17 @@ function onPopState() {
   dialog.value?.close()
 }
 
-async function open() {
+async function open(event?: MouseEvent) {
   const el = dialog.value
   if (!el || el.open) return
   clearTimeout(unmountTimer)
+  // A click synthesized from Enter or Space carries detail 0.
+  modality.value = event?.detail === 0 ? 'keyboard' : 'pointer'
   mounted.value = true
   await nextTick()
   el.showModal()
+  // Each open starts at the diagram's origin, not where the last pan left it.
+  scroller.value?.scrollTo(0, 0)
   // The router reloads the page on any popstate whose state is not null, so both
   // entries carry null; it records scrollPosition again whenever it navigates away.
   history.replaceState(null, '')
@@ -101,7 +108,16 @@ onBeforeUnmount(() => {
         <span>{{ t.enlarge }}</span>
       </button>
     </div>
-    <dialog ref="dialog" class="doc-diagram__viewer" :aria-label="alt" @close="onClose" @click="onDialogClick">
+    <dialog
+      ref="dialog"
+      class="doc-diagram__viewer"
+      :aria-label="alt"
+      :data-modality="modality"
+      @close="onClose"
+      @click="onDialogClick"
+      @keydown="modality = 'keyboard'"
+      @pointerdown="modality = 'pointer'"
+    >
       <div class="doc-diagram__viewer-bar">
         <button type="button" class="doc-diagram__close" @click="close">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -110,7 +126,7 @@ onBeforeUnmount(() => {
           <span>{{ t.close }}</span>
         </button>
       </div>
-      <div class="doc-diagram__viewer-scroll" tabindex="0" autofocus :aria-label="t.pan">
+      <div ref="scroller" class="doc-diagram__viewer-scroll" tabindex="0" autofocus :aria-label="t.pan">
         <div v-if="mounted" class="doc-diagram__viewer-art" role="img" :aria-label="alt" v-html="svg" />
       </div>
     </dialog>
