@@ -283,7 +283,7 @@ make lint-diff-main
 
 ## 生成されるドキュメント
 
-設定オプションを変更するには、スキーマを編集して `python3 support/generate_config_docs.py` を実行します。生成された表を手で編集してはいけません。
+設定オプションを変更するには、`src/config/config-schema.json` を編集して `python3 support/generate_config_docs.py` を実行します。生成された表を手で編集してはいけません。
 
 ドキュメントの一部は書かれたものではなく生成されたものです。`src/config/config-schema.json` が設定オプションのすべて、すなわち型、既定値、受け付ける範囲、両言語の説明文についての唯一の権威であり、`support/generate_config_docs.py` がそれを 3 つの成果物へ描画します。
 
