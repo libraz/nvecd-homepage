@@ -75,7 +75,7 @@
     <text class="lbl" x="40" y="142">PRIMARY</text>
     <text class="h" x="40" y="162">Takes every write</text>
     <text class="s" x="40" y="181">applies it, logs it to the WAL, answers the client</text>
-    <text class="s" x="40" y="196">streams each record once it is durable</text>
+    <text class="s" x="40" y="196">streams each record once its fsync returns</text>
     <text class="s" x="204" y="231" text-anchor="middle">snapshots</text>
     <text class="s" x="316" y="231" text-anchor="middle">state file</text>
     <text class="s" x="40" y="268">replication listener on its own port, <tspan class="mono">11019</tspan> by default</text>
@@ -108,7 +108,7 @@
     <text class="lbl" x="40" y="142">プライマリ</text>
     <text class="h" x="40" y="162">すべての書き込みを受ける</text>
     <text class="s" x="40" y="181">適用して WAL に記録し、クライアントに応答</text>
-    <text class="s" x="40" y="196">各レコードを永続化してから送出</text>
+    <text class="s" x="40" y="196">各レコードを fsync 完了後に送出</text>
     <text class="s" x="204" y="231" text-anchor="middle">スナップショット</text>
     <text class="s" x="316" y="231" text-anchor="middle">状態ファイル</text>
     <text class="s" x="40" y="268">レプリケーション専用のリスナー（既定のポートは <tspan class="mono">11019</tspan>）</text>

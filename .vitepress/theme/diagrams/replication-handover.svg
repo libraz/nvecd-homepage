@@ -94,7 +94,7 @@
 
     <text class="lbl" x="40" y="272">TARGET REPLICA</text>
     <text class="h" x="182" y="255">Streaming</text>
-    <text class="s" x="182" y="274">applies every record the old primary makes durable,</text>
+    <text class="s" x="182" y="274">applies every record the old primary has fsynced,</text>
     <text class="s" x="182" y="289">acknowledges every <tspan class="mono">replication.timeout_ms</tspan> / 4</text>
     <text class="h" x="566" y="255">Becomes primary</text>
     <text class="s" x="566" y="274">new history starting at</text>
@@ -129,7 +129,7 @@
 
     <text class="lbl" x="40" y="272">移行先のレプリカ</text>
     <text class="h" x="182" y="255">ストリーミング中</text>
-    <text class="s" x="182" y="274">元のプライマリが永続化したレコードをすべて適用し、</text>
+    <text class="s" x="182" y="274">元のプライマリが fsync したレコードをすべて適用し、</text>
     <text class="s" x="182" y="289"><tspan class="mono">replication.timeout_ms</tspan> / 4 ごとに ACK を返す</text>
     <text class="h" x="566" y="255">プライマリになる</text>
     <text class="s" x="566" y="274">新しい履歴の開始位置は</text>

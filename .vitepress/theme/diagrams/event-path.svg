@@ -107,7 +107,10 @@
 
     <text class="h" x="798" y="80">Reply</text>
     <text x="782" y="104">invalidate the cache</text>
-    <text class="s" x="782" y="119">entries naming the item</text>
+    <text class="s" x="782" y="119">then reply</text>
+    <text class="s" x="782" y="190">every event and fusion</text>
+    <text class="s" x="782" y="205">search result goes stale</text>
+    <text class="s" x="782" y="220">(generation in the key)</text>
 
     <text class="s" x="302" y="256">no change</text>
     <text class="s" x="224" y="288">answered OK EVENT and counted; nothing is logged or applied</text>
@@ -155,7 +158,10 @@
 
     <text class="h" x="798" y="80">応答</text>
     <text x="782" y="104">キャッシュを無効化</text>
-    <text class="s" x="782" y="119">そのアイテムを含む結果</text>
+    <text class="s" x="782" y="119">してから応答</text>
+    <text class="s" x="782" y="190">イベントと統合の</text>
+    <text class="s" x="782" y="205">検索結果はすべて無効</text>
+    <text class="s" x="782" y="220">（キーの世代が進む）</text>
 
     <text class="s" x="302" y="256">変化なし</text>
     <text class="s" x="224" y="288">OK EVENT を返して計数のみ。記録も反映も行わない</text>

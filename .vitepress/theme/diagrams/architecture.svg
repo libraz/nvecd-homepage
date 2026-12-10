@@ -120,7 +120,7 @@
     <text class="lbl" x="64" y="42">NETWORK</text>
     <text class="s" x="712" y="42" text-anchor="end">RateLimiter, an optional per-client token bucket, sits in front of both surfaces</text>
     <text class="s" x="76" y="84">accept loop per listener</text>
-    <text class="s" x="241" y="84">one loop, every socket</text>
+    <text class="s" x="241" y="84">TCP sockets, one loop</text>
     <text class="s" x="406" y="84">executes commands</text>
     <text class="s" x="571" y="84">JSON routes, own threads</text>
 
@@ -142,7 +142,7 @@
 
     <text class="lbl" x="64" y="402">STORAGE</text>
     <text class="s" x="76" y="444">records each mutation</text>
-    <text class="s" x="241" y="444">non-blocking, via fork()</text>
+    <text class="s" x="241" y="444">pauses writes for fork()</text>
     <text class="s" x="406" y="444">holds the write gate</text>
     <text class="s" x="571" y="444">durability handshake</text>
 
@@ -164,8 +164,8 @@
   <g data-i18n="ja">
     <text class="lbl" x="64" y="42">ネットワーク</text>
     <text class="s" x="712" y="42" text-anchor="end">RateLimiter（任意、クライアント単位のトークンバケット）が両方の入口の前段に入る</text>
-    <text class="s" x="76" y="84">リスナごとに受け付け</text>
-    <text class="s" x="241" y="84">単一ループで全ソケット</text>
+    <text class="s" x="76" y="84">リスナーごとに受け付け</text>
+    <text class="s" x="241" y="84">TCP 接続を単一ループで</text>
     <text class="s" x="406" y="84">コマンドを実行</text>
     <text class="s" x="571" y="84">JSON ルートを独自に提供</text>
 
@@ -187,7 +187,7 @@
 
     <text class="lbl" x="64" y="402">ストレージ</text>
     <text class="s" x="76" y="444">変更を 1 件ずつ記録</text>
-    <text class="s" x="241" y="444">fork() で非ブロッキング</text>
+    <text class="s" x="241" y="444">fork() 中のみ書き込み停止</text>
     <text class="s" x="406" y="444">書き込みゲートを保持</text>
     <text class="s" x="571" y="444">永続化ハンドシェイク</text>
 
