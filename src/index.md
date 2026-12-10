@@ -54,7 +54,6 @@ docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
 ```bash [Source]
 git clone https://github.com/libraz/nvecd.git
 cd nvecd
-make CMAKE_OPTIONS="-DCMAKE_BUILD_TYPE=Release" configure   # an optimised build
 make                 # produces build/bin/nvecd, build/bin/nvecd-cli and build/lib/libnvecdclient
 sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nvecd.yaml
 ./build/bin/nvecd -c /tmp/nvecd.yaml         # listening on 127.0.0.1:11017; leave it running
