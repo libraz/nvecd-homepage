@@ -26,14 +26,23 @@ pageClass: nv-landing-page
 
 ### インストール {.nv-step}
 
-各[リリース](https://github.com/libraz/nvecd/releases)に、`x86_64` と `aarch64` 向けの RPM パッケージ（Enterprise Linux 9 と 10）と DEB パッケージ（Ubuntu 22.04 と 24.04）を添付しています。コンテナイメージ `ghcr.io/libraz/nvecd` は `linux/amd64` と `linux/arm64` に対応しています。
+各[リリース](https://github.com/libraz/nvecd/releases)に、`x86_64` と `aarch64` 向けの RPM パッケージ（Enterprise Linux 9 と 10）と DEB パッケージ（Ubuntu 22.04 と 24.04）を添付しています。`dnf` はリリースの URL から直接インストールでき、`apt` は先にファイルをダウンロードします。タブは `x86_64` の EL 9 と `amd64` の Ubuntu 24.04 の例です。ほかのバージョンとアーキテクチャのコマンドは[インストール](/ja/docs/installation#パッケージからインストールする)にあります。コンテナイメージ `ghcr.io/libraz/nvecd` は `linux/amd64` と `linux/arm64` に対応しています。
 
 ::: code-group
 
-```bash [パッケージ]
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # または: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+```bash [EL 9]
+# x86_64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
-sudo systemctl enable --now nvecd                  # 以下の手順で使う nvecd-cli も PATH に入る
+sudo systemctl enable --now nvecd   # 以下の手順で使う nvecd-cli も PATH に入る
+```
+
+```bash [Ubuntu 24.04]
+# amd64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
+sudo systemctl enable --now nvecd   # 以下の手順で使う nvecd-cli も PATH に入る
 ```
 
 ```bash [Docker]

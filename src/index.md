@@ -26,14 +26,23 @@ pageClass: nv-landing-page
 
 ### Install {.nv-step}
 
-RPM packages (Enterprise Linux 9 and 10) and DEB packages (Ubuntu 22.04 and 24.04) for `x86_64` and `aarch64` are attached to each [release](https://github.com/libraz/nvecd/releases). The container image `ghcr.io/libraz/nvecd` covers `linux/amd64` and `linux/arm64`.
+RPM packages (Enterprise Linux 9 and 10) and DEB packages (Ubuntu 22.04 and 24.04) for `x86_64` and `aarch64` are attached to each [release](https://github.com/libraz/nvecd/releases); `dnf` installs straight from the release URL, and `apt` needs the file downloaded first. The tabs show EL 9 on `x86_64` and Ubuntu 24.04 on `amd64`; [Installation](/docs/installation#install-from-a-package) has the line for every version and architecture. The container image `ghcr.io/libraz/nvecd` covers `linux/amd64` and `linux/arm64`.
 
 ::: code-group
 
-```bash [Package]
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # or: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+```bash [EL 9]
+# x86_64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
-sudo systemctl enable --now nvecd                  # nvecd-cli is now on PATH for the steps below
+sudo systemctl enable --now nvecd   # nvecd-cli is now on PATH for the steps below
+```
+
+```bash [Ubuntu 24.04]
+# amd64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
+sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
+sudo systemctl enable --now nvecd   # nvecd-cli is now on PATH for the steps below
 ```
 
 ```bash [Docker]
