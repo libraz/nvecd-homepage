@@ -5,13 +5,20 @@ description: Four end-to-end nvecd guides, each run against a live server with r
 
 # Use cases
 
-Four end-to-end guides for building an application on nvecd, each built around one thing nvecd does. Every command in them was run against a live server and shows the response the server actually sent. Each guide also says where its use case runs into something nvecd does not do.
+Pick the guide that matches what you want to build. Each one opens with the shortest command sequence for its case and the response it gets, then explains the detail. Every command in them was run against a live server.
 
-| Guide | What it teaches |
+| What you want to build | What you send to nvecd | Guide |
+|---|---|---|
+| "Customers who bought this also bought", "readers of this article also read" | User actions only, such as views, purchases and clicks. No embedding model | [Recommendations](/docs/use-cases/recommendations) |
+| Similar products on a product page, including new products nobody has bought yet | User actions and product embeddings | [E-commerce](/docs/use-cases/e-commerce) |
+| A "for you" feed that follows what each user reacts to now | A continuous stream of views, likes and skips | [Real-time feed](/docs/use-cases/real-time-feed) |
+| A search box that finds documents by meaning, and related articles | Document embeddings only | [Semantic search](/docs/use-cases/semantic-search) |
+
+| Guide | What it covers after the short version |
 |---|---|
-| [Recommendations](/docs/use-cases/recommendations) | A recommender built from interaction events alone, with no vectors and no embedding model. |
+| [Recommendations](/docs/use-cases/recommendations) | Context keys, scores, `SIM` and `REC`, `TOP`, decay and pruning. |
 | [E-commerce](/docs/use-cases/e-commerce) | Engagement-weighted events, product embeddings, `mode=fusion` with adaptive weighting, and metadata filters. |
-| [Real-time feed](/docs/use-cases/real-time-feed) | A high-rate engagement stream with a short half-life, negative signals, and the settings that bound memory. |
-| [Semantic search](/docs/use-cases/semantic-search) | `SIMV` retrieval from a query vector over a document corpus, the ANN index choice, and recall at corpus scale. |
+| [Real-time feed](/docs/use-cases/real-time-feed) | A short half-life, negative signals, the settings that bound memory, and exploration slots. |
+| [Semantic search](/docs/use-cases/semantic-search) | `SIMV` retrieval from a query vector, the relevance cutoff, the ANN index choice, and recall at corpus scale. |
 
-Read [Recommendations](/docs/use-cases/recommendations) first. It is the smallest complete system, and the other three build on its vocabulary.
+Each guide also says where its use case runs into something nvecd does not do. Read [Recommendations](/docs/use-cases/recommendations) first if you read more than one. It is the smallest complete system, and the other three build on its vocabulary.
