@@ -146,7 +146,7 @@ nvecd-cli -p 11017 EVENT user_c SET topic_food 100 timestamp=1788000000
 | `events.max_contexts` | 保持するコンテキスト数。最後に書かれてから時間が経ったものから追い出されます。`0` は上限なしです。 |
 | `events.max_neighbors_per_item` | アイテムごとに残す共起の相手の数。スコアの絶対値で順位づけます。`0` は上限なしです。 |
 | `events.min_support` | ペアを消す下限。スコアの絶対値で判定します。`0` で無効です。 |
-| `events.dedup_cache_size` | `ADD` の重複排除の LRU が持つエントリ数。 |
+| `events.dedup_cache_size` | `ADD` の重複除去の LRU が持つエントリ数。 |
 
 これらのキーで抑えられない構造が 2 つあります。削除済みリストは、`ITEMDEL` に渡したアイテムごとに ID を 1 つ保持します。人気の表は、正のスコアを受けたアイテムごとに 1 エントリを持ち、減衰か `ITEMDEL` で消えるまで残ります。
 
