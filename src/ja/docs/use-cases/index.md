@@ -23,6 +23,6 @@ description: nvecd のユースケースガイド 6 本の案内です。レコ�
 | [いま人気のアイテム](/ja/docs/use-cases/trending) | 人気が数えるもの、「いま」の幅を決める減衰、`filter=`、`exclude=`、`diversify=`。 |
 | [EC サイト](/ja/docs/use-cases/e-commerce) | 閲覧・カート追加・購入で重みを変えたイベント、商品の埋め込み、適応的な重みづけを伴う `mode=fusion`、メタデータフィルタ。 |
 | [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) | 短い半減期、負のシグナル、メモリ使用量を抑える設定、探索枠。 |
-| [意味検索](/ja/docs/use-cases/semantic-search) | クエリベクトルからの `SIMV` 検索、関連の薄い結果の切り捨て、ANN 索引の選択、コーパス規模での再現率。 |
+| [意味検索](/ja/docs/use-cases/semantic-search) | クエリベクトルからの `SIMV` 検索、関連の薄い結果の切り捨て、近似インデックス（ANN）の選択、コーパス規模での再現率。 |
 
 各ガイドには、そのユースケースで nvecd にできないことにぶつかる箇所も書いてあります。複数読むなら、最初は [レコメンド](/ja/docs/use-cases/recommendations) から読んでください。もっとも小さい構成で完結していて、ほかのガイドはその語彙を前提にしています。
