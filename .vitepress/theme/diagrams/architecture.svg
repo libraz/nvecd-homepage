@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 522" role="img">
+  <title>nvecd layer map</title>
+  <defs>
+    <marker id="ar-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ar-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ar-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- request direction rail -->
+  <path class="ln3" d="M 36 30 V 462" marker-end="url(#ar-c)"/>
+
+  <!-- layers -->
+  <rect class="grp" x="48" y="24" width="680" height="82" rx="8"/>
+  <rect class="grp" x="48" y="114" width="680" height="82" rx="8"/>
+  <rect class="grp" x="48" y="204" width="680" height="82" rx="8"/>
+  <rect class="grp" x="48" y="294" width="680" height="82" rx="8"/>
+  <rect class="grp" x="48" y="384" width="680" height="82" rx="8"/>
+  <rect class="grp" x="744" y="24" width="192" height="442" rx="8"/>
+
+  <rect class="chip" x="64" y="50" width="153" height="44" rx="5"/>
+  <rect class="chip" x="229" y="50" width="153" height="44" rx="5"/>
+  <rect class="chip" x="394" y="50" width="153" height="44" rx="5"/>
+  <rect class="chip" x="559" y="50" width="153" height="44" rx="5"/>
+
+  <rect class="chip" x="64" y="140" width="153" height="44" rx="5"/>
+  <rect class="chip" x="229" y="140" width="153" height="44" rx="5"/>
+  <rect class="chip" x="394" y="140" width="153" height="44" rx="5"/>
+  <rect class="chip" x="559" y="140" width="153" height="44" rx="5"/>
+
+  <rect class="chip" x="64" y="230" width="153" height="44" rx="5"/>
+  <rect class="card" x="229" y="230" width="153" height="44" rx="5"/>
+  <rect class="chip" x="394" y="230" width="318" height="44" rx="5"/>
+
+  <rect class="alt" x="64" y="320" width="153" height="44" rx="5"/>
+  <rect class="alt" x="229" y="320" width="153" height="44" rx="5"/>
+  <rect class="card" x="394" y="320" width="153" height="44" rx="5"/>
+  <rect class="card" x="559" y="320" width="153" height="44" rx="5"/>
+
+  <rect class="chip" x="64" y="410" width="153" height="44" rx="5"/>
+  <rect class="chip" x="229" y="410" width="153" height="44" rx="5"/>
+  <rect class="chip" x="394" y="410" width="153" height="44" rx="5"/>
+  <rect class="chip" x="559" y="410" width="153" height="44" rx="5"/>
+
+  <rect class="chip" x="756" y="50" width="168" height="68" rx="5"/>
+  <rect class="chip" x="756" y="134" width="168" height="68" rx="5"/>
+  <rect class="chip" x="756" y="218" width="168" height="68" rx="5"/>
+  <rect class="chip" x="756" y="302" width="168" height="68" rx="5"/>
+  <rect class="chip" x="756" y="386" width="168" height="68" rx="5"/>
+
+  <path class="rule" d="M 24 482 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="76" y="68">ConnectionAcceptor</text>
+  <text class="h" x="241" y="68">IoReactor</text>
+  <text class="h" x="406" y="68">ThreadPool</text>
+  <text class="h" x="571" y="68">HttpServer</text>
+
+  <text class="h" x="76" y="158">command_parser</text>
+  <text class="h" x="241" y="158">RequestDispatcher</text>
+  <text class="h" x="406" y="158">handlers/</text>
+  <text class="h" x="571" y="158">filter_parser</text>
+  <text class="mono" x="712" y="132" text-anchor="end">info · admin · debug · dump · cache · variable · replication</text>
+
+  <text class="h" x="76" y="248">SimilarityEngine</text>
+  <text class="h" x="241" y="248">AnnIndex</text>
+  <text class="s" x="241" y="264">HnswIndex · IvfIndex</text>
+  <text class="h" x="406" y="248">SimilarityCacheController</text>
+
+  <text class="h" x="76" y="338">EventStore</text>
+  <text class="h" x="241" y="338">CoOccurrenceIndex</text>
+  <text class="h" x="406" y="338">VectorStore</text>
+  <text class="h" x="571" y="338">MetadataStore</text>
+
+  <text class="h" x="76" y="428">WriteAheadLog</text>
+  <text class="h" x="241" y="428">snapshot_fork</text>
+  <text class="h" x="406" y="428">snapshot_lock</text>
+  <text class="h" x="571" y="428">snapshot_session</text>
+
+  <text class="h" x="768" y="70">NvecdServer</text>
+  <text class="h" x="768" y="154">SnapshotScheduler</text>
+  <text class="h" x="768" y="238">DecayScheduler</text>
+  <text class="h" x="768" y="322">replication::Manager</text>
+  <text class="h" x="768" y="406">MemoryGuard</text>
+  <text class="mono" x="768" y="440">memory.limit_mb</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="64" y="42">NETWORK</text>
+    <text class="s" x="712" y="42" text-anchor="end">RateLimiter, an optional per-client token bucket, sits in front of both surfaces</text>
+    <text class="s" x="76" y="84">accept loop per listener</text>
+    <text class="s" x="241" y="84">one loop, every socket</text>
+    <text class="s" x="406" y="84">executes commands</text>
+    <text class="s" x="571" y="84">JSON routes, own threads</text>
+
+    <text class="lbl" x="64" y="132">DISPATCH</text>
+    <text class="s" x="76" y="174">request line to Command</text>
+    <text class="s" x="241" y="174">auth, gates, routing</text>
+    <text class="s" x="406" y="174">the non-query commands</text>
+    <text class="s" x="571" y="174">builds a MetadataFilter</text>
+
+    <text class="lbl" x="64" y="222">SEARCH</text>
+    <text class="s" x="76" y="264">events, vectors, fusion</text>
+    <text class="s" x="406" y="264">owns SimilarityCache, an LRU with a reverse index</text>
+
+    <text class="lbl" x="64" y="312">STORES</text>
+    <text class="s" x="76" y="354">per-context item states</text>
+    <text class="s" x="241" y="354">pair scores, popularity</text>
+    <text class="s" x="406" y="354">one contiguous matrix</text>
+    <text class="s" x="571" y="354">attributes for filters</text>
+
+    <text class="lbl" x="64" y="402">STORAGE</text>
+    <text class="s" x="76" y="444">records each mutation</text>
+    <text class="s" x="241" y="444">non-blocking, via fork()</text>
+    <text class="s" x="406" y="444">holds the write gate</text>
+    <text class="s" x="571" y="444">durability handshake</text>
+
+    <text class="lbl" x="756" y="42">PROCESS-WIDE</text>
+    <text class="s" x="768" y="90">the single root owner of</text>
+    <text class="s" x="768" y="105">every component here</text>
+    <text class="s" x="768" y="174">periodic fork snapshots</text>
+    <text class="s" x="768" y="189">and their retention</text>
+    <text class="s" x="768" y="258">decays co-occurrence,</text>
+    <text class="s" x="768" y="273">prunes negligible entries</text>
+    <text class="s" x="768" y="342">node role and role changes;</text>
+    <text class="s" x="768" y="357">Source and ReplicaLink</text>
+    <text class="s" x="768" y="425">samples RSS to enforce</text>
+
+    <text class="s" x="480" y="506" text-anchor="middle">A request enters at the network layer and works down. Everything is one process, except the child a fork snapshot creates.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="64" y="42">ネットワーク</text>
+    <text class="s" x="712" y="42" text-anchor="end">RateLimiter（任意、クライアント単位のトークンバケット）が両方の入口の前段に入る</text>
+    <text class="s" x="76" y="84">リスナごとに受け付け</text>
+    <text class="s" x="241" y="84">単一ループで全ソケット</text>
+    <text class="s" x="406" y="84">コマンドを実行</text>
+    <text class="s" x="571" y="84">JSON ルートを独自に提供</text>
+
+    <text class="lbl" x="64" y="132">ディスパッチ</text>
+    <text class="s" x="76" y="174">要求行を Command に</text>
+    <text class="s" x="241" y="174">認証・状態確認・振り分け</text>
+    <text class="s" x="406" y="174">検索以外のコマンド</text>
+    <text class="s" x="571" y="174">MetadataFilter を生成</text>
+
+    <text class="lbl" x="64" y="222">検索</text>
+    <text class="s" x="76" y="264">イベント・ベクトル・融合</text>
+    <text class="s" x="406" y="264">SimilarityCache（逆引き索引つきの LRU）を所有</text>
+
+    <text class="lbl" x="64" y="312">ストア</text>
+    <text class="s" x="76" y="354">コンテキスト別の項目状態</text>
+    <text class="s" x="241" y="354">ペアのスコアと人気度</text>
+    <text class="s" x="406" y="354">連続した 1 つの行列</text>
+    <text class="s" x="571" y="354">フィルタ用の属性</text>
+
+    <text class="lbl" x="64" y="402">ストレージ</text>
+    <text class="s" x="76" y="444">変更を 1 件ずつ記録</text>
+    <text class="s" x="241" y="444">fork() で非ブロッキング</text>
+    <text class="s" x="406" y="444">書き込みゲートを保持</text>
+    <text class="s" x="571" y="444">永続化ハンドシェイク</text>
+
+    <text class="lbl" x="756" y="42">プロセス全体</text>
+    <text class="s" x="768" y="90">ここに描いた全要素の</text>
+    <text class="s" x="768" y="105">唯一の所有者</text>
+    <text class="s" x="768" y="174">fork スナップショットを</text>
+    <text class="s" x="768" y="189">定期取得し、世代を管理</text>
+    <text class="s" x="768" y="258">共起スコアを減衰させ、</text>
+    <text class="s" x="768" y="273">無視できるものを削除</text>
+    <text class="s" x="768" y="342">ノードの役割と役割変更。</text>
+    <text class="s" x="768" y="357">Source と ReplicaLink</text>
+    <text class="s" x="768" y="425">RSS を測定して上限を適用</text>
+
+    <text class="s" x="480" y="506" text-anchor="middle">リクエストはネットワーク層から入り、下へ進みます。すべて 1 プロセス内で、例外は fork スナップショットが作る子プロセスだけです。</text>
+  </g>
+</svg>

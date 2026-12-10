@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 364" role="img">
+  <title>Where nvecd's memory goes</title>
+  <defs>
+    <marker id="ml-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ml-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ml-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- groups -->
+  <rect class="grp" x="24" y="24" width="608" height="284" rx="8"/>
+  <rect class="grp" x="648" y="24" width="288" height="284" rx="8"/>
+
+  <!-- chips -->
+  <rect class="alt" x="40" y="88" width="280" height="96" rx="5"/>
+  <rect class="alt" x="40" y="196" width="280" height="96" rx="5"/>
+  <rect class="card" x="336" y="88" width="280" height="204" rx="5"/>
+  <rect class="chip" x="664" y="88" width="256" height="96" rx="5"/>
+  <rect class="chip" x="664" y="196" width="256" height="96" rx="5"/>
+
+  <path class="rule" d="M 352 226 H 600"/>
+  <path class="rule" d="M 24 324 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="56" y="112">EventStore</text>
+  <text class="mono" x="304" y="112" text-anchor="end">events_bytes</text>
+  <text class="mono" x="56" y="170">max_contexts · context_buffer_size</text>
+
+  <text class="h" x="56" y="220">CoOccurrenceIndex</text>
+  <text class="mono" x="304" y="220" text-anchor="end">cooccurrence_bytes</text>
+  <text class="mono" x="56" y="278">max_neighbors_per_item · min_support</text>
+
+  <text class="h" x="352" y="112">VectorStore</text>
+  <text class="mono" x="600" y="112" text-anchor="end">vectors_bytes</text>
+  <text class="mono" x="352" y="140">vectors × dimension × 4</text>
+  <text class="mono" x="352" y="162">vectors × 4</text>
+  <text class="mono" x="352" y="184">vectors × 2 / 8</text>
+  <text class="mono" x="352" y="206">vectors × (id + index entry)</text>
+
+  <text class="mono" x="904" y="112" text-anchor="end">ann_index_bytes</text>
+  <text class="mono" x="904" y="220" text-anchor="end">cache_memory_bytes</text>
+  <text class="mono" x="680" y="261">cache.max_memory_mb</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">STORES</text>
+    <text class="s" x="616" y="46" text-anchor="end">INFO sums these three as <tspan class="mono">used_memory_bytes</tspan></text>
+    <text class="lbl" x="40" y="76">EVENT SIDE</text>
+    <text class="lbl" x="336" y="76">VECTOR SIDE</text>
+
+    <text class="s" x="56" y="134">one state per item in each context;</text>
+    <text class="s" x="56" y="149">contexts and states per context capped by</text>
+
+    <text class="s" x="56" y="242">a map of maps that stores both string keys;</text>
+    <text class="s" x="56" y="257">its width is bounded by</text>
+
+    <text class="s" x="600" y="140" text-anchor="end">float32 matrix</text>
+    <text class="s" x="600" y="162" text-anchor="end">norms</text>
+    <text class="s" x="600" y="184" text-anchor="end">normalised, deleted bits</text>
+    <text class="s" x="600" y="206" text-anchor="end">ids</text>
+    <text class="s" x="352" y="246">a delete leaves a tombstone; the space returns</text>
+    <text class="s" x="352" y="261">when the store defragments</text>
+    <text class="s" x="352" y="280">the matrix alone: <tspan class="mono">vector_matrix_bytes</tspan></text>
+
+    <text class="lbl" x="664" y="46">REPORTED SEPARATELY</text>
+    <text class="s" x="664" y="70">not part of the stores' total</text>
+    <text class="h" x="680" y="112">ANN index</text>
+    <text class="s" x="680" y="134">hnsw: norms, adjacency lists and a stash</text>
+    <text class="s" x="680" y="149">of replaced rows; reads the store's matrix</text>
+    <text class="s" x="680" y="170">ivf: centroids, inverted lists, write buffer</text>
+    <text class="h" x="680" y="220">Query cache</text>
+    <text class="s" x="680" y="242">stored results, bounded by</text>
+
+    <text class="s" x="480" y="348" text-anchor="middle">None of these figures includes allocator overhead, so size the machine against the resident set the operating system reports.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">ストア</text>
+    <text class="s" x="616" y="46" text-anchor="end">INFO はこの 3 つの合計を <tspan class="mono">used_memory_bytes</tspan> として報告</text>
+    <text class="lbl" x="40" y="76">イベント側</text>
+    <text class="lbl" x="336" y="76">ベクトル側</text>
+
+    <text class="s" x="56" y="134">コンテキストごとに、項目 1 つにつき状態 1 つ。</text>
+    <text class="s" x="56" y="149">コンテキスト数と状態数の上限は次の 2 つ</text>
+
+    <text class="s" x="56" y="242">マップのマップ。両方の文字列キーを保持。</text>
+    <text class="s" x="56" y="257">幅の上限は次の 2 つ</text>
+
+    <text class="s" x="600" y="140" text-anchor="end">float32 の行列</text>
+    <text class="s" x="600" y="162" text-anchor="end">ノルム</text>
+    <text class="s" x="600" y="184" text-anchor="end">正規化・削除ビット</text>
+    <text class="s" x="600" y="206" text-anchor="end">ID</text>
+    <text class="s" x="352" y="246">削除は印を付けるだけで、領域が戻るのは</text>
+    <text class="s" x="352" y="261">ストアのデフラグ時</text>
+    <text class="s" x="352" y="280">行列だけの値: <tspan class="mono">vector_matrix_bytes</tspan></text>
+
+    <text class="lbl" x="664" y="46">別枠で報告</text>
+    <text class="s" x="664" y="70">ストアの合計には含まれない</text>
+    <text class="h" x="680" y="112">ANN インデックス</text>
+    <text class="s" x="680" y="134">hnsw: ノルム、隣接リスト、置換前の行の</text>
+    <text class="s" x="680" y="149">退避領域。行列はストアのものを参照</text>
+    <text class="s" x="680" y="170">ivf: セントロイド・転置リスト・書込バッファ</text>
+    <text class="h" x="680" y="220">クエリキャッシュ</text>
+    <text class="s" x="680" y="242">保存した結果。上限は次の値</text>
+
+    <text class="s" x="480" y="348" text-anchor="middle">どの値にもアロケータのオーバーヘッドは含まれません。マシンの見積もりには OS が報告する常駐メモリを使います。</text>
+  </g>
+</svg>

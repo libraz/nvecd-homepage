@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 352" role="img">
+  <title>Read path of a fusion query</title>
+  <defs>
+    <marker id="qp-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="qp-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="qp-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="24" width="912" height="28" rx="5"/>
+
+  <rect class="chip" x="24" y="72" width="216" height="64" rx="5"/>
+  <rect class="chip" x="24" y="152" width="216" height="104" rx="5"/>
+
+  <rect class="grp" x="268" y="72" width="224" height="184" rx="8"/>
+  <rect class="alt" x="284" y="124" width="192" height="44" rx="5"/>
+  <rect class="card" x="284" y="176" width="192" height="44" rx="5"/>
+
+  <rect class="chip" x="520" y="72" width="200" height="64" rx="5"/>
+  <rect class="chip" x="520" y="152" width="200" height="104" rx="5"/>
+
+  <rect class="chip" x="748" y="72" width="188" height="104" rx="5"/>
+  <rect class="chip" x="748" y="204" width="188" height="52" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln3" d="M 132 52 V 70" marker-end="url(#qp-c)"/>
+  <path class="ln3" d="M 132 136 V 150" marker-end="url(#qp-c)"/>
+  <path class="ln3" d="M 240 204 H 266" marker-end="url(#qp-c)"/>
+  <path class="ln2" d="M 476 160 H 518" marker-end="url(#qp-b)"/>
+  <path class="ln" d="M 476 198 H 518" marker-end="url(#qp-a)"/>
+  <path class="ln3" d="M 620 136 V 150" marker-end="url(#qp-c)"/>
+  <path class="ln3" d="M 720 164 H 746" marker-end="url(#qp-c)"/>
+  <path class="ln3" d="M 842 176 V 202" marker-end="url(#qp-c)"/>
+  <path class="ln3 dash" d="M 132 256 V 288 H 842 V 258" marker-end="url(#qp-c)"/>
+
+  <path class="rule" d="M 24 312 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="40" y="42">SIM item42 10 mode=fusion filter=genre:jazz min_score=0.2</text>
+  <text class="lbl" x="36" y="94">1</text>
+  <text class="lbl" x="36" y="174">2</text>
+  <text class="lbl" x="284" y="94">3</text>
+  <text class="lbl" x="532" y="94">4</text>
+  <text class="lbl" x="532" y="174">5</text>
+  <text class="lbl" x="760" y="94">6</text>
+  <text class="mono" x="776" y="142">cache.min_query_cost_ms</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="s" x="920" y="42" text-anchor="end">the path a fusion SIM takes</text>
+
+    <text class="h" x="52" y="94">Parse the filter</text>
+    <text class="s" x="52" y="112">filter= becomes a MetadataFilter</text>
+
+    <text class="h" x="52" y="174">Check the cache</text>
+    <text class="s" x="52" y="192">key: id, top_k, mode, adaptive,</text>
+    <text class="s" x="52" y="207">filter, diversify, 4 generations</text>
+    <text class="s" x="52" y="229">exclude= and explain=on</text>
+    <text class="s" x="52" y="244">skip the cache</text>
+
+    <text class="s" x="253" y="197" text-anchor="middle">miss</text>
+
+    <text class="h" x="300" y="94">Run both signals</text>
+    <text class="s" x="284" y="112"><tspan class="mono">min(top_k × 3, max_top_k)</tspan> each</text>
+    <text class="h" x="296" y="142">Co-occurrence search</text>
+    <text class="s" x="296" y="158">neighbours of the query item</text>
+    <text class="h" x="296" y="194">Vector search</text>
+    <text class="s" x="296" y="210">HNSW, IVF or a flat scan</text>
+    <text class="s" x="284" y="241">the filter applies inside each search</text>
+
+    <text class="h" x="548" y="94">Weight</text>
+    <text class="s" x="548" y="112">the configured weights, or from</text>
+    <text class="s" x="548" y="127">the item's neighbour count</text>
+
+    <text class="h" x="548" y="174">Normalize and blend</text>
+    <text class="s" x="548" y="192">each list min–max normalized,</text>
+    <text class="s" x="548" y="207">then the weighted sum</text>
+    <text class="s" x="548" y="229">one source empty: the other</text>
+    <text class="s" x="548" y="244">is used alone at weight one</text>
+
+    <text class="h" x="776" y="94">Cut and store</text>
+    <text class="s" x="776" y="112">cut to top_k, then cached</text>
+    <text class="s" x="776" y="127">if the cost reaches</text>
+    <text class="s" x="776" y="157">and no generation moved</text>
+
+    <text class="h" x="764" y="225">Result</text>
+    <text class="s" x="764" y="242">min_score applied last</text>
+
+    <text class="s" x="487" y="281" text-anchor="middle">hit: the stored result is decompressed and returned without running a search</text>
+
+    <text class="s" x="480" y="336" text-anchor="middle">The key carries the four generation counters, so a write makes every affected entry unreachable without a scan.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="s" x="920" y="42" text-anchor="end">fusion の SIM がたどる経路</text>
+
+    <text class="h" x="52" y="94">フィルタを解析</text>
+    <text class="s" x="52" y="112">filter= を MetadataFilter に変換</text>
+
+    <text class="h" x="52" y="174">キャッシュを確認</text>
+    <text class="s" x="52" y="192">キー: id・top_k・mode・adaptive・</text>
+    <text class="s" x="52" y="207">filter・diversify・4 つの世代番号</text>
+    <text class="s" x="52" y="229">exclude= と explain=on は</text>
+    <text class="s" x="52" y="244">キャッシュを通らない</text>
+
+    <text class="s" x="253" y="197" text-anchor="middle">ミス</text>
+
+    <text class="h" x="300" y="94">両方の信号を検索</text>
+    <text class="s" x="284" y="112"><tspan class="mono">min(top_k × 3, max_top_k)</tspan> 件ずつ</text>
+    <text class="h" x="296" y="142">共起検索</text>
+    <text class="s" x="296" y="158">問い合わせ項目の近傍</text>
+    <text class="h" x="296" y="194">ベクトル検索</text>
+    <text class="s" x="296" y="210">HNSW・IVF・flat 走査</text>
+    <text class="s" x="284" y="241">フィルタは各検索の内部で適用</text>
+
+    <text class="h" x="548" y="94">重みを決定</text>
+    <text class="s" x="548" y="112">設定した重み、または</text>
+    <text class="s" x="548" y="127">項目の近傍数から算出</text>
+
+    <text class="h" x="548" y="174">正規化して合算</text>
+    <text class="s" x="548" y="192">各リストを min–max 正規化し、</text>
+    <text class="s" x="548" y="207">重み付きで合算</text>
+    <text class="s" x="548" y="229">片方が空なら、もう一方を</text>
+    <text class="s" x="548" y="244">重み 1 で単独使用</text>
+
+    <text class="h" x="776" y="94">切り詰めて保存</text>
+    <text class="s" x="776" y="112">top_k 件に切り詰め、</text>
+    <text class="s" x="776" y="127">コストが次の値以上で</text>
+    <text class="s" x="776" y="157">世代も不変ならキャッシュ</text>
+
+    <text class="h" x="764" y="225">結果</text>
+    <text class="s" x="764" y="242">min_score は最後に適用</text>
+
+    <text class="s" x="487" y="281" text-anchor="middle">ヒット: 保存済みの結果を展開して返し、検索は実行しない</text>
+
+    <text class="s" x="480" y="336" text-anchor="middle">キーは 4 つの世代番号を含むため、書き込みがあると該当エントリは走査なしで到達不能になります。</text>
+  </g>
+</svg>

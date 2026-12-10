@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 464" role="img">
+  <title>nvecd thread model and lock order</title>
+  <defs>
+    <marker id="tm-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="tm-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="tm-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- request threads -->
+  <rect class="grp" x="24" y="24" width="216" height="108" rx="8"/>
+  <rect class="grp" x="256" y="24" width="216" height="108" rx="8"/>
+  <rect class="grp" x="488" y="24" width="216" height="108" rx="8"/>
+  <rect class="grp" x="720" y="24" width="216" height="108" rx="8"/>
+
+  <rect class="chip" x="36" y="52" width="192" height="68" rx="5"/>
+  <rect class="chip" x="268" y="52" width="192" height="68" rx="5"/>
+  <rect class="card" x="500" y="52" width="192" height="68" rx="5"/>
+  <rect class="chip" x="732" y="52" width="192" height="68" rx="5"/>
+
+  <!-- background threads -->
+  <rect class="grp" x="24" y="148" width="912" height="136" rx="8"/>
+  <rect class="chip" x="36" y="176" width="192" height="44" rx="5"/>
+  <rect class="chip" x="268" y="176" width="192" height="44" rx="5"/>
+  <rect class="chip" x="500" y="176" width="192" height="44" rx="5"/>
+  <rect class="chip" x="732" y="176" width="192" height="44" rx="5"/>
+  <rect class="chip" x="36" y="228" width="192" height="44" rx="5"/>
+  <rect class="chip" x="268" y="228" width="192" height="44" rx="5"/>
+  <rect class="chip" x="500" y="228" width="192" height="44" rx="5"/>
+  <rect class="chip" x="732" y="228" width="192" height="44" rx="5"/>
+
+  <!-- lock order -->
+  <rect class="grp" x="24" y="300" width="912" height="108" rx="8"/>
+  <rect class="chip" x="36" y="328" width="192" height="68" rx="5"/>
+  <rect class="chip" x="268" y="328" width="192" height="68" rx="5"/>
+  <rect class="chip" x="500" y="328" width="192" height="68" rx="5"/>
+  <rect class="card" x="732" y="328" width="192" height="68" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 228 86 H 266" marker-end="url(#tm-a)"/>
+  <path class="ln" d="M 460 86 H 498" marker-end="url(#tm-a)"/>
+  <path class="ln3" d="M 228 362 H 266" marker-end="url(#tm-c)"/>
+  <path class="ln3" d="M 460 362 H 498" marker-end="url(#tm-c)"/>
+  <path class="ln3" d="M 692 362 H 730" marker-end="url(#tm-c)"/>
+
+  <path class="rule" d="M 24 424 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="48" y="72">ConnectionAcceptor</text>
+  <text class="h" x="280" y="72">IoReactor</text>
+  <text class="h" x="512" y="72">ThreadPool</text>
+  <text class="mono" x="509" y="91">performance.thread_pool_size</text>
+  <text class="h" x="744" y="72">HttpServer</text>
+
+  <text class="h" x="48" y="194">SnapshotScheduler</text>
+  <text class="h" x="280" y="194">DecayScheduler</text>
+  <text class="h" x="512" y="194">MemoryGuard</text>
+  <text class="h" x="744" y="194">WriteAheadLog</text>
+  <text class="h" x="48" y="246">SnapshotSession</text>
+  <text class="h" x="280" y="246">SimilarityEngine</text>
+  <text class="h" x="512" y="246">replication::Source</text>
+  <text class="h" x="744" y="246">ReplicaLink</text>
+
+  <text class="lbl" x="48" y="348">1</text>
+  <text class="lbl" x="280" y="348">2</text>
+  <text class="lbl" x="512" y="348">3</text>
+  <text class="h" x="528" y="348">write_serialization_gate</text>
+  <text class="lbl" x="744" y="348">4</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="36" y="42">ACCEPT THREADS</text>
+    <text class="s" x="48" y="91">one thread per listener:</text>
+    <text class="s" x="48" y="106">TCP, Unix socket, replication</text>
+
+    <text class="lbl" x="268" y="42">REACTOR THREAD</text>
+    <text class="s" x="280" y="91">one event loop for every</text>
+    <text class="s" x="280" y="106">TCP and Unix connection</text>
+
+    <text class="lbl" x="500" y="42">WORKER POOL</text>
+    <text class="s" x="512" y="106">runs every TCP command</text>
+
+    <text class="lbl" x="732" y="42">HTTP SERVER</text>
+    <text class="s" x="744" y="91">a listener thread and its own</text>
+    <text class="s" x="744" y="106">workers, grown under load</text>
+
+    <text class="lbl" x="36" y="166">BACKGROUND THREADS</text>
+    <text class="s" x="48" y="210">periodic fork snapshots</text>
+    <text class="s" x="280" y="210">a decay tick and a prune sweep</text>
+    <text class="s" x="512" y="210">samples RSS once a second</text>
+    <text class="s" x="744" y="210">batched fsync</text>
+    <text class="s" x="48" y="262">waits for the fork child</text>
+    <text class="s" x="280" y="262">IVF training and maintenance</text>
+    <text class="s" x="512" y="262">sender and receiver per replica</text>
+    <text class="s" x="744" y="262">connects, applies, acknowledges</text>
+
+    <text class="lbl" x="36" y="318">LOCK ORDER</text>
+    <text class="s" x="924" y="318" text-anchor="end">within the stores: EventStore, CoOccurrenceIndex, VectorStore, MetadataStore</text>
+    <text class="h" x="64" y="348">Write gate</text>
+    <text class="s" x="48" y="367">writes hold it shared;</text>
+    <text class="s" x="48" y="382">a lock-mode save, exclusively</text>
+    <text class="h" x="296" y="348">Search gate</text>
+    <text class="s" x="280" y="367">SIM, SIMV, REC, TOP shared;</text>
+    <text class="s" x="280" y="382">DUMP LOAD, exclusively</text>
+    <text class="s" x="512" y="367">a mutation together with</text>
+    <text class="s" x="512" y="382">its WAL append</text>
+    <text class="h" x="760" y="348">Store locks</text>
+    <text class="s" x="744" y="367">one shared_mutex per store:</text>
+    <text class="s" x="744" y="382">many readers or one writer</text>
+
+    <text class="s" x="480" y="448" text-anchor="middle">Every path takes the locks it needs in this one order. A search holds each of its locks shared, so searches never block each other.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="36" y="42">受付スレッド</text>
+    <text class="s" x="48" y="91">リスナごとに 1 スレッド:</text>
+    <text class="s" x="48" y="106">TCP・Unix・レプリケーション</text>
+
+    <text class="lbl" x="268" y="42">リアクタスレッド</text>
+    <text class="s" x="280" y="91">TCP と Unix の全接続を</text>
+    <text class="s" x="280" y="106">1 つのイベントループで処理</text>
+
+    <text class="lbl" x="500" y="42">ワーカプール</text>
+    <text class="s" x="512" y="106">TCP コマンドをすべて実行</text>
+
+    <text class="lbl" x="732" y="42">HTTP サーバ</text>
+    <text class="s" x="744" y="91">リスナスレッドと、負荷に</text>
+    <text class="s" x="744" y="106">応じて増える専用ワーカ</text>
+
+    <text class="lbl" x="36" y="166">バックグラウンドスレッド</text>
+    <text class="s" x="48" y="210">定期的な fork スナップショット</text>
+    <text class="s" x="280" y="210">減衰と刈り取りの 2 スレッド</text>
+    <text class="s" x="512" y="210">RSS を毎秒測定</text>
+    <text class="s" x="744" y="210">fsync をまとめて実行</text>
+    <text class="s" x="48" y="262">fork した子プロセスを待つ</text>
+    <text class="s" x="280" y="262">IVF の学習と保守</text>
+    <text class="s" x="512" y="262">レプリカごとに送信と受信</text>
+    <text class="s" x="744" y="262">接続・適用・確認応答</text>
+
+    <text class="lbl" x="36" y="318">ロック順序</text>
+    <text class="s" x="924" y="318" text-anchor="end">ストア内の順序: EventStore、CoOccurrenceIndex、VectorStore、MetadataStore</text>
+    <text class="h" x="64" y="348">書き込みゲート</text>
+    <text class="s" x="48" y="367">書き込みは共有で保持。</text>
+    <text class="s" x="48" y="382">lock モードの保存は排他</text>
+    <text class="h" x="296" y="348">検索ゲート</text>
+    <text class="s" x="280" y="367">SIM・SIMV・REC・TOP は共有。</text>
+    <text class="s" x="280" y="382">DUMP LOAD は排他</text>
+    <text class="s" x="512" y="367">変更とその WAL 追記を</text>
+    <text class="s" x="512" y="382">ひとまとめに保護</text>
+    <text class="h" x="760" y="348">ストアのロック</text>
+    <text class="s" x="744" y="367">ストアごとに shared_mutex:</text>
+    <text class="s" x="744" y="382">読み手は多数、書き手は 1 つ</text>
+
+    <text class="s" x="480" y="448" text-anchor="middle">どの経路も必要なロックをこの順序で取得します。検索は各ロックを共有で保持するため、検索同士が互いをブロックすることはありません。</text>
+  </g>
+</svg>

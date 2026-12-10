@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 440" role="img">
+  <title>Request path through the reactor and the worker pool</title>
+  <defs>
+    <marker id="rp-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rp-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rp-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- thread lanes -->
+  <rect class="grp" x="24" y="24" width="688" height="82" rx="8"/>
+  <rect class="grp" x="24" y="120" width="688" height="82" rx="8"/>
+  <rect class="grp" x="24" y="216" width="688" height="82" rx="8"/>
+  <rect class="grp" x="728" y="24" width="208" height="274" rx="8"/>
+  <rect class="grp" x="24" y="312" width="912" height="72" rx="8"/>
+
+  <rect class="chip" x="40" y="50" width="208" height="44" rx="5"/>
+
+  <rect class="chip" x="40" y="146" width="208" height="44" rx="5"/>
+  <rect class="chip" x="264" y="146" width="208" height="44" rx="5"/>
+  <rect class="chip" x="488" y="146" width="208" height="44" rx="5"/>
+
+  <rect class="card" x="264" y="242" width="208" height="44" rx="5"/>
+  <rect class="card" x="488" y="242" width="208" height="44" rx="5"/>
+
+  <rect class="chip" x="744" y="90" width="176" height="44" rx="5"/>
+  <rect class="chip" x="744" y="150" width="176" height="44" rx="5"/>
+  <rect class="chip" x="744" y="210" width="176" height="44" rx="5"/>
+
+  <rect class="alt" x="40" y="340" width="112" height="32" rx="5"/>
+  <rect class="alt" x="168" y="340" width="112" height="32" rx="5"/>
+  <rect class="card" x="296" y="340" width="112" height="32" rx="5"/>
+  <rect class="card" x="424" y="340" width="112" height="32" rx="5"/>
+  <rect class="chip" x="552" y="340" width="112" height="32" rx="5"/>
+  <rect class="chip" x="680" y="340" width="112" height="32" rx="5"/>
+  <rect class="chip" x="808" y="340" width="112" height="32" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 200 94 V 144" marker-end="url(#rp-a)"/>
+  <path class="ln" d="M 248 168 H 262" marker-end="url(#rp-a)"/>
+  <path class="ln" d="M 368 190 V 240" marker-end="url(#rp-a)"/>
+  <path class="ln" d="M 472 264 H 486" marker-end="url(#rp-a)"/>
+  <path class="ln" d="M 640 242 V 192" marker-end="url(#rp-a)"/>
+  <path class="ln3" d="M 544 286 V 310" marker-end="url(#rp-c)"/>
+  <path class="ln3" d="M 832 134 V 148" marker-end="url(#rp-c)"/>
+  <path class="ln3" d="M 832 194 V 208" marker-end="url(#rp-c)"/>
+  <path class="ln3" d="M 832 254 V 310" marker-end="url(#rp-c)"/>
+
+  <path class="rule" d="M 24 400 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="lbl" x="52" y="68">1</text>
+  <text class="h" x="68" y="68">ConnectionAcceptor</text>
+  <text class="lbl" x="52" y="164">2</text>
+  <text class="h" x="68" y="164">IoReactor</text>
+  <text class="lbl" x="276" y="164">3</text>
+  <text class="h" x="292" y="164">ReactorConnection</text>
+  <text class="lbl" x="500" y="164">6</text>
+  <text class="h" x="516" y="164">ReactorConnection</text>
+  <text class="lbl" x="276" y="260">4</text>
+  <text class="h" x="292" y="260">ThreadPool</text>
+  <text class="lbl" x="500" y="260">5</text>
+  <text class="h" x="516" y="260">RequestDispatcher</text>
+  <text class="mono" x="160" y="234">performance.thread_pool_size</text>
+  <text class="h" x="756" y="108">HttpServer</text>
+
+  <text x="96" y="360" text-anchor="middle">EventStore</text>
+  <text x="224" y="360" text-anchor="middle">CoOccurrenceIndex</text>
+  <text x="352" y="360" text-anchor="middle">VectorStore</text>
+  <text x="480" y="360" text-anchor="middle">MetadataStore</text>
+  <text x="608" y="360" text-anchor="middle">SimilarityEngine</text>
+  <text x="736" y="360" text-anchor="middle">SimilarityCache</text>
+  <text x="864" y="360" text-anchor="middle">WriteAheadLog</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="42">ACCEPT THREADS</text>
+    <text class="s" x="68" y="84">one thread per listener</text>
+    <text class="s" x="264" y="68">checks the connection limits and <tspan class="mono">network.allow_cidrs</tspan>,</text>
+    <text class="s" x="264" y="84">then registers the descriptor with the reactor, which owns it from there</text>
+
+    <text class="lbl" x="40" y="138">REACTOR THREAD</text>
+    <text class="s" x="696" y="138" text-anchor="end">one event loop owns every registered socket</text>
+    <text class="s" x="68" y="180">idle sockets wait here</text>
+    <text class="s" x="292" y="180">reads and frames a request</text>
+    <text class="s" x="516" y="180">queues the response, drains it</text>
+
+    <text class="lbl" x="40" y="234">POOL WORKERS</text>
+    <text class="s" x="40" y="260">Only steps 4 and 5 occupy a worker.</text>
+    <text class="s" x="40" y="276">RateLimiter, when enabled, runs first.</text>
+    <text class="s" x="292" y="276">DrainRequests on a worker</text>
+    <text class="s" x="516" y="276">parse, auth, gates, handler</text>
+
+    <text class="lbl" x="744" y="42">HTTP SERVER</text>
+    <text class="s" x="744" y="60">own listener and worker threads;</text>
+    <text class="s" x="744" y="75">never enters the reactor</text>
+    <text class="s" x="756" y="124">same budget and CIDR lists</text>
+    <text class="h" x="756" y="168">JSON route</text>
+    <text class="s" x="756" y="184">builds the same Command</text>
+    <text class="h" x="756" y="228">Execution</text>
+    <text class="s" x="756" y="244">ApplyWrite or SimilarityEngine</text>
+
+    <text class="lbl" x="40" y="330">SHARED STATE</text>
+    <text class="s" x="920" y="330" text-anchor="end">one HandlerContext; a mutation and its WAL append serialize on <tspan class="mono">write_serialization_gate</tspan></text>
+
+    <text class="s" x="480" y="424" text-anchor="middle">Idle sockets stay with the reactor; a worker is occupied only while a request is being answered.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="42">受付スレッド</text>
+    <text class="s" x="68" y="84">リスナごとに 1 スレッド</text>
+    <text class="s" x="264" y="68">接続数の上限と <tspan class="mono">network.allow_cidrs</tspan> を確認し、</text>
+    <text class="s" x="264" y="84">ディスクリプタをリアクタに登録する。以後の所有者はリアクタ</text>
+
+    <text class="lbl" x="40" y="138">リアクタスレッド</text>
+    <text class="s" x="696" y="138" text-anchor="end">1 つのイベントループが登録済みソケットをすべて保持</text>
+    <text class="s" x="68" y="180">アイドル中はここで待機</text>
+    <text class="s" x="292" y="180">読み取ってリクエストを切り出す</text>
+    <text class="s" x="516" y="180">応答をキューに積み、書き出す</text>
+
+    <text class="lbl" x="40" y="234">ワーカプール</text>
+    <text class="s" x="40" y="260">ワーカを占有するのは手順 4 と 5 だけ。</text>
+    <text class="s" x="40" y="276">RateLimiter は有効なら最初に実行。</text>
+    <text class="s" x="292" y="276">ワーカ上で DrainRequests</text>
+    <text class="s" x="516" y="276">解析・認証・ゲート・ハンドラ</text>
+
+    <text class="lbl" x="744" y="42">HTTP サーバ</text>
+    <text class="s" x="744" y="60">独自のリスナとワーカスレッド。</text>
+    <text class="s" x="744" y="75">リアクタは経由しない</text>
+    <text class="s" x="756" y="124">同じ接続予算と CIDR リスト</text>
+    <text class="h" x="756" y="168">JSON ルート</text>
+    <text class="s" x="756" y="184">同じ Command を組み立てる</text>
+    <text class="h" x="756" y="228">実行</text>
+    <text class="s" x="756" y="244">ApplyWrite か SimilarityEngine</text>
+
+    <text class="lbl" x="40" y="330">共有状態</text>
+    <text class="s" x="920" y="330" text-anchor="end">HandlerContext は 1 つ。変更とその WAL 追記は <tspan class="mono">write_serialization_gate</tspan> で直列化</text>
+
+    <text class="s" x="480" y="424" text-anchor="middle">アイドル中のソケットはリアクタが保持し、ワーカを占有するのはリクエストに応答している間だけです。</text>
+  </g>
+</svg>
