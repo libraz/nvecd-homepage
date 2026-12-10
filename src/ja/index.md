@@ -57,30 +57,30 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 ### 行動を記録して、問い合わせる {.nv-step}
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD widget 100
-nvecd-cli -p 11017 EVENT alice ADD gasket 80
-nvecd-cli -p 11017 EVENT bob   ADD widget 100
-nvecd-cli -p 11017 EVENT bob   ADD flange 95
+nvecd-cli -p 11017 EVENT alice ADD camera 100
+nvecd-cli -p 11017 EVENT alice ADD lens 80
+nvecd-cli -p 11017 EVENT bob   ADD camera 100
+nvecd-cli -p 11017 EVENT bob   ADD tripod 95
 
-nvecd-cli -p 11017 SIM widget 10 mode=events
+nvecd-cli -p 11017 SIM camera 10 mode=events
 # (2 results)
-# 1) flange (score: 9500.0000)
-# 2) gasket (score: 8000.0000)
+# 1) tripod (score: 9500.0000)
+# 2) lens (score: 8000.0000)
 ```
 
 ### ベクトルを足して、混ぜる {.nv-step}
 
 ```bash
-nvecd-cli -p 11017 VECSET widget 0.10 0.20 0.30 0.40
-nvecd-cli -p 11017 VECSET gasket 0.15 0.18 0.32 0.41
+nvecd-cli -p 11017 VECSET camera 0.10 0.20 0.30 0.40
+nvecd-cli -p 11017 VECSET lens 0.15 0.18 0.32 0.41
 
-nvecd-cli -p 11017 SIM widget 10 mode=fusion
+nvecd-cli -p 11017 SIM camera 10 mode=fusion
 # (2 results)
-# 1) gasket (score: 0.5972)
-# 2) flange (score: 0.4000)
+# 1) lens (score: 0.5972)
+# 2) tripod (score: 0.4000)
 ```
 
-`gasket` が 1 位に上がるのは、`widget` に近いベクトルを持ったからです。`flange` にはベクトルがありません。もう少し長いセッションと各スコアの読み方は[クイックスタート](/ja/docs/getting-started)にあります。
+`lens` が 1 位に上がるのは、`camera` に近いベクトルを持ったからです。`tripod` にはベクトルがありません。もう少し長いセッションと各スコアの読み方は[クイックスタート](/ja/docs/getting-started)にあります。
 
 </section>
 
@@ -95,21 +95,21 @@ nvecd-cli -p 11017 SIM widget 10 mode=fusion
 ::: code-group
 
 ```bash [TCP]
-printf 'SIM widget 10 mode=fusion\n' | nc 127.0.0.1 11017
+printf 'SIM camera 10 mode=fusion\n' | nc 127.0.0.1 11017
 # OK RESULTS 2
-# gasket 0.5972
-# flange 0.4000
+# lens 0.5972
+# tripod 0.4000
 # END
 ```
 
 ```bash [HTTP]
 curl -X POST http://127.0.0.1:8080/sim \
   -H 'Content-Type: application/json' \
-  -d '{"id": "widget", "top_k": 10, "mode": "fusion"}'
+  -d '{"id": "camera", "top_k": 10, "mode": "fusion"}'
 ```
 
 ```cpp [C++]
-auto results = client.Sim("widget", 10, SearchMode::kFusion);
+auto results = client.Sim("camera", 10, SearchMode::kFusion);
 for (const auto& item : results->results) {
   std::cout << item.id << ' ' << item.score << '\n';
 }
@@ -117,7 +117,7 @@ for (const auto& item : results->results) {
 
 ```c [C]
 NvecdSearchResponse_C* result = NULL;
-if (nvecdclient_sim(client, "widget", 10, NVECDCLIENT_MODE_FUSION, NULL, &result) == 0) {
+if (nvecdclient_sim(client, "camera", 10, NVECDCLIENT_MODE_FUSION, NULL, &result) == 0) {
   for (size_t i = 0; i < result->count; ++i) {
     printf("%s %.4f\n", result->results[i].id, result->results[i].score);
   }
@@ -126,10 +126,10 @@ if (nvecdclient_sim(client, "widget", 10, NVECDCLIENT_MODE_FUSION, NULL, &result
 ```
 
 ```bash [CLI]
-nvecd-cli -p 11017 SIM widget 10 mode=fusion
+nvecd-cli -p 11017 SIM camera 10 mode=fusion
 # (2 results)
-# 1) gasket (score: 0.5972)
-# 2) flange (score: 0.4000)
+# 1) lens (score: 0.5972)
+# 2) tripod (score: 0.4000)
 ```
 
 :::
@@ -140,7 +140,7 @@ nvecd-cli -p 11017 SIM widget 10 mode=fusion
 
 <LandingFacts />
 
-<section class="nv-sec nv-band is-ink nv-limits" aria-labelledby="limits">
+<section class="nv-sec nv-band is-tint nv-limits" aria-labelledby="limits">
 
 <p class="nv-eyebrow">制約</p>
 

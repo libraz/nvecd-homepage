@@ -1,74 +1,47 @@
-<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#16132a"/>
-      <stop offset="100%" stop-color="#0b0a10"/>
+    <linearGradient id="name" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="10%" stop-color="#6d28d9"/>
+      <stop offset="90%" stop-color="#4338ca"/>
     </linearGradient>
-
-    <radialGradient id="glow" cx="30%" cy="-5%" r="85%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.30"/>
-      <stop offset="55%" stop-color="#8b5cf6" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
-    </radialGradient>
-
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="#a78bfa" stroke-opacity="0.06" stroke-width="1"/>
+    <pattern id="events" width="34" height="20" patternUnits="userSpaceOnUse">
+      <rect width="27" height="20" fill="#f59e0b" fill-opacity="0.42"/>
     </pattern>
-
-    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0.5">
-      <stop offset="0%" stop-color="#ddd6fe"/>
-      <stop offset="55%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#a5b4fc"/>
-    </linearGradient>
+    <pattern id="eventsBar" width="34" height="8" patternUnits="userSpaceOnUse">
+      <rect width="27" height="8" fill="#d97706"/>
+    </pattern>
   </defs>
 
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-  <rect x="0" y="0" width="1200" height="4" fill="#8b5cf6" opacity="0.9"/>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#7c3aed"/>
 
-  <!-- Kicker pill -->
-  <g transform="translate(80, 84)">
-    <rect x="0" y="0" width="392" height="40" rx="20" fill="#8b5cf6" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.45"/>
-    <circle cx="24" cy="20" r="5" fill="#a78bfa"/>
-    <text x="42" y="26" font-family="'IBM Plex Mono'" font-weight="600" font-size="17" letter-spacing="2" fill="#ddd6fe">IN-MEMORY SIMILARITY SERVER</text>
+  <!-- Lockup: the name, then what it does -->
+  <text x="80" y="178" font-family="'Orbitron'" font-weight="800" font-size="132" letter-spacing="4" fill="url(#name)">nvecd</text>
+  <line x1="84" y1="210" x2="204" y2="210" stroke="#1c1830" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="236.0" y="260" width="262.0" height="24" fill="url(#events)"/>
+  <rect x="344.0" y="330" width="286.0" height="24" fill="#8b5cf6" fill-opacity="0.3"/>
+  <text x="84" y="282" font-family="'IBM Plex Sans'" font-weight="500" font-size="60" fill="#1c1830">What goes with this item,</text>
+  <text x="84" y="352" font-family="'IBM Plex Sans'" font-weight="500" font-size="60" fill="#1c1830">and what resembles it</text>
+
+  <!-- The two signals -->
+  <g transform="translate(84, 414)">
+    <rect x="0" y="0" width="1032" height="104" rx="16" fill="#f4f2fa" stroke="#4c1d95" stroke-opacity="0.14"/>
+    <g transform="translate(32, 34)">
+      <rect x="0" y="0" width="197" height="8" fill="url(#eventsBar)"/>
+      <text x="0" y="46" font-family="'IBM Plex Sans'" font-weight="600" font-size="25" fill="#92400e">What people do</text>
+    </g>
+    <g transform="translate(372, 34)">
+      <rect x="0" y="0" width="200" height="8" rx="4" fill="#7c3aed"/>
+      <text x="0" y="46" font-family="'IBM Plex Sans'" font-weight="600" font-size="25" fill="#5b21b6">What items are</text>
+    </g>
+    <g transform="translate(712, 34)">
+      <rect x="0" y="0" width="140" height="8" rx="4" fill="#d97706"/>
+      <rect x="148" y="0" width="140" height="8" rx="4" fill="#7c3aed"/>
+      <text x="0" y="46" font-family="'IBM Plex Sans'" font-weight="600" font-size="25" fill="#1c1830">One ranking</text>
+    </g>
   </g>
-
-  <!-- Wordmark -->
-  <text x="76" y="226" font-family="'Orbitron'" font-weight="800" font-size="96" letter-spacing="4" fill="url(#title)">nvecd</text>
-
-  <!-- Tagline -->
-  <text x="82" y="290" font-family="'IBM Plex Sans'" font-weight="500" font-size="33" fill="#d6d2e4">Co-occurrence and vector search, blended in one query</text>
-
-  <!-- Readout: the quick-start session, events only vs fused -->
-  <g transform="translate(80, 362)">
-    <text x="0" y="0" font-family="'IBM Plex Mono'" font-weight="500" font-size="20" fill="#a29cba">SIM widget 10 mode=events</text>
-    <text x="0" y="52" font-family="'IBM Plex Sans'" font-weight="500" font-size="21" fill="#d6d2e4">flange</text>
-    <rect x="96" y="37" width="240" height="16" rx="8" fill="#f59e0b" fill-opacity="0.9"/>
-    <text x="470" y="53" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="600" font-size="22" fill="#fbbf24">9500.0000</text>
-    <text x="0" y="96" font-family="'IBM Plex Sans'" font-weight="500" font-size="21" fill="#d6d2e4">gasket</text>
-    <rect x="96" y="81" width="202" height="16" rx="8" fill="#f59e0b" fill-opacity="0.9"/>
-    <text x="470" y="97" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="600" font-size="22" fill="#fbbf24">8000.0000</text>
-  </g>
-
-  <g transform="translate(650, 362)">
-    <text x="0" y="0" font-family="'IBM Plex Mono'" font-weight="500" font-size="20" fill="#a29cba">SIM widget 10 mode=fusion</text>
-    <text x="0" y="52" font-family="'IBM Plex Sans'" font-weight="500" font-size="21" fill="#d6d2e4">gasket</text>
-    <rect x="96" y="37" width="240" height="16" rx="8" fill="#a78bfa"/>
-    <text x="470" y="53" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="600" font-size="22" fill="#c4b5fd">0.5972</text>
-    <text x="0" y="96" font-family="'IBM Plex Sans'" font-weight="500" font-size="21" fill="#d6d2e4">flange</text>
-    <rect x="96" y="81" width="161" height="16" rx="8" fill="#f59e0b" fill-opacity="0.9"/>
-    <text x="470" y="97" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="600" font-size="22" fill="#fbbf24">0.4000</text>
-  </g>
-
-  <line x1="600" y1="350" x2="600" y2="470" stroke="#a78bfa" stroke-opacity="0.18"/>
 
   <!-- Footer -->
-  <g transform="translate(60, 560)">
-    <g transform="scale(0.34)">
-      <path fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.420-5.867-16.420-5.867-2.184-5.704-5.420-7.170-5.420-7.170-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.600-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.940-9.778 5.014-13.200-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.970 46.970 0 0 1 12.214-1.630c4.125 0 8.330.571 12.213 1.630 9.302-6.356 13.427-5.052 13.427-5.052 2.670 6.763.970 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.200 0 18.905-11.404 23.060-22.324 24.283 1.780 1.548 3.316 4.481 3.316 9.126 0 6.600-.080 11.897-.080 13.526 0 1.304.890 2.853 3.316 2.364 19.412-6.520 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z" fill="#746e8e"/>
-    </g>
-    <text x="48" y="26" font-family="'IBM Plex Mono'" font-weight="500" font-size="24" fill="#9b95b2">github.com/libraz/nvecd</text>
-  </g>
-  <text x="1140" y="586" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="500" font-size="20" fill="#6f6a87">MIT &#183; single process &#183; Linux &amp; macOS</text>
+  <text x="84" y="574" font-family="'IBM Plex Mono'" font-weight="500" font-size="23" fill="#5f5a72">github.com/libraz/nvecd</text>
+  <text x="1116" y="574" text-anchor="end" font-family="'IBM Plex Mono'" font-weight="500" font-size="20" fill="#5f5a72">MIT &#183; in-memory &#183; Linux &amp; macOS</text>
 </svg>

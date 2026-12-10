@@ -178,23 +178,65 @@ html[lang='ja'] .nv-landing h2.nv-h2 {
   padding-top: 36px;
 }
 
+/* The h1 is the lockup: the name, a rule, then the statement beside it (stacked on phones). */
 .nv-landing h1.nv-hero__title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 40px;
   margin: 0;
+  padding: 0;
+  border: 0;
   font-family: var(--nv-font-head);
-  font-size: clamp(34px, 4vw, 56px);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.034em;
   color: var(--vp-c-text-1);
+}
+
+.nv-hero__name {
+  padding-right: 40px;
+  font-family: var(--nv-font-logo);
+  font-size: clamp(52px, 6.6vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #5b21b6;
+  background: linear-gradient(100deg, #6d28d9 10%, #4338ca 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  border-right: 1px solid var(--vp-c-divider);
+}
+
+.dark .nv-hero__name {
+  color: #c4b5fd;
+  background-image: linear-gradient(100deg, #ddd6fe 5%, #a78bfa 55%, #a5b4fc 95%);
+}
+
+.nv-hero__statement {
+  font-size: clamp(28px, 3.1vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-html[lang='ja'] .nv-landing h1.nv-hero__title {
-  font-size: clamp(28px, 3.7vw, 50px);
-  line-height: 1.3;
+html[lang='ja'] .nv-hero__statement {
+  font-size: clamp(23px, 2.7vw, 38px);
+  line-height: 1.4;
   letter-spacing: 0.01em;
   font-feature-settings: 'palt';
   line-break: strict;
+}
+
+@media (max-width: 960px) {
+  .nv-landing h1.nv-hero__title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nv-hero__name {
+    justify-self: start;
+    padding-right: 0;
+    border-right: 0;
+  }
 }
 
 .nv-hero__line {
@@ -434,24 +476,6 @@ html[lang='ja'] .nv-landing h3.nv-use__title {
 
 .dark .nv-band.is-tint {
   background: #121019;
-}
-
-/* The ink band carries the dark palette locally, in both themes (as the replay stage does). */
-.nv-band.is-ink {
-  --vp-c-text-1: #efecf8;
-  --vp-c-text-2: rgba(239, 236, 248, 0.76);
-  --vp-c-text-3: rgba(239, 236, 248, 0.58);
-  --vp-c-divider: rgba(196, 181, 253, 0.16);
-  --vp-c-brand-1: #c4b5fd;
-  --vp-c-brand-2: #a78bfa;
-  --vp-c-brand-3: #8b5cf6;
-  --vp-c-brand-soft: rgba(167, 139, 250, 0.2);
-  --vp-c-brand-softer: rgba(167, 139, 250, 0.08);
-  --nv-panel-border: rgba(196, 181, 253, 0.14);
-
-  color-scheme: dark;
-  color: var(--vp-c-text-1);
-  background: #14121c;
 }
 
 /* --------------------------------------------------------------- Lanes */
@@ -892,12 +916,6 @@ html[lang='ja'] .nv-landing h3.nv-fact__title {
 html[lang='ja'] .nv-landing .nv-limits li strong {
   font-size: 22px;
   letter-spacing: 0;
-}
-
-.nv-landing .nv-limits li :not(pre) > code {
-  color: var(--vp-c-text-1);
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--nv-panel-border);
 }
 
 /* ----------------------------------------------------------------- Next */

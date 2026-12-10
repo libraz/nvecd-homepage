@@ -3,9 +3,9 @@ import BehaviorReplay from '../BehaviorReplay.vue'
 import { useLocaleCopy } from '../../locale'
 
 /**
- * First screen of the landing page: the claim, one or two sentences on what
- * it is, how to start, and the replay of the quick-start session as the focal
- * point. The headline stays in ink; each signal gets one highlighter band in
+ * First screen of the landing page, read in this order: the product's name,
+ * what it does (the statement), how to start, and the replay as the proof.
+ * The name and the statement share the h1. The headline stays in ink; each signal gets one highlighter band in
  * its lane's mark (amber segmented for events, violet solid for vectors).
  *
  * Lines are set explicitly. A line is a list of units; in Japanese each unit
@@ -43,6 +43,8 @@ const t = useLocaleCopy(COPY)
 <template>
   <header class="nv-hero">
     <h1 class="nv-hero__title">
+      <span class="nv-hero__name">nvecd</span>
+      <span class="nv-hero__statement">
       <span v-for="(line, l) in t.lines" :key="l" class="nv-hero__line">
         <span v-for="(unit, u) in line" :key="u" class="nv-hero__unit">
           <template v-for="(part, p) in unit" :key="p">
@@ -50,6 +52,7 @@ const t = useLocaleCopy(COPY)
             <template v-else>{{ part.text }}</template>
           </template>
         </span>
+      </span>
       </span>
     </h1>
 
