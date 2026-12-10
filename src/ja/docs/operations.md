@@ -202,7 +202,7 @@ network:
 | エラー率が上がっていないか | `total_commands_processed` に対する `failed_commands` | `nvecd_commands_failed_total`、`nvecd_commands_total` |
 | 接続が拒否されていないか | `connections_refused_limit`、`connections_refused_acl`、`connections_refused_per_ip` | `nvecd_connections_refused_limit_total`、`nvecd_connections_refused_acl_total`、`nvecd_connections_refused_per_ip_total` |
 | リクエストがワーカーを待っていないか | `busy_workers`、`queued_connections`、`requests_refused_busy` | `nvecd_busy_workers`、`nvecd_queued_connections`、`nvecd_requests_refused_busy_total` |
-| データのどちら側が増えているか | `used_memory_bytes`、`vectors`、`contexts` | `nvecd_memory_bytes`、`nvecd_vectors`、`nvecd_contexts` |
+| データのどの部分が増えているか | `events_bytes`、`vectors_bytes`、`cooccurrence_bytes`、`metadata_bytes`（合計が `used_memory_bytes`）。`vectors`、`contexts`、`metadata_items` | `nvecd_memory_bytes`、`nvecd_vectors`、`nvecd_contexts`、`nvecd_metadata_items` |
 | メモリ上限で書き込みが拒否されていないか | `memory_limited` | `nvecd_memory_limited` |
 | キャッシュがメモリに見合う効果を出しているか | `cache_hit_rate`、`cache_memory_bytes` | `nvecd_cache_hit_ratio`、`nvecd_cache_memory_bytes` |
 | 直近のスナップショットは成功したか、サイズはどれだけか | `snapshot_last_size_bytes`、`snapshot_last_duration_ms` | `nvecd_snapshot_last_size_bytes`、`nvecd_snapshot_last_duration_seconds` |

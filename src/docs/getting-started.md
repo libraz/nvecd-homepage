@@ -322,12 +322,13 @@ cmdstat_replication: calls=0,failed=0
 cmdstat_other: calls=0,failed=0
 
 # Memory
-used_memory_bytes: 3256
-used_memory_human: 3.18KB
+used_memory_bytes: 4440
+used_memory_human: 4.34KB
 vector_matrix_bytes: 64
 events_bytes: 1480
 vectors_bytes: 640
 cooccurrence_bytes: 1136
+metadata_bytes: 1184
 ann_index_bytes: 0
 ann_stash_bytes: 0
 memory_limit_bytes: 0
@@ -359,6 +360,7 @@ tracked_ids: 3
 contexts: 3
 vectors: 4
 dimension: 4
+metadata_items: 4
 total_events: 6
 deleted_items: 0
 deleted_item_events_dropped: 0
@@ -405,7 +407,7 @@ A few values in the `INFO` output are worth reading against the session above:
 | `cooccurrence_pairs` | 6 | Each of the three pairs is stored in both directions |
 | `decay_last_timestamp` | The moment the decay schedule started | Nothing has decayed yet |
 | `vector_matrix_bytes` | 64 | The vector matrix alone: four vectors of four floats |
-| `used_memory_bytes` | 3256 | The total of the event, vector and co-occurrence stores |
+| `used_memory_bytes` | 4440 | The total of the event, vector, co-occurrence and metadata stores |
 | `cache_entries` | 0 | Every query ran far below `cache.min_query_cost_ms` (10 ms), and a query cheaper than that is not worth caching |
 | `cache_misses` | 8 | The eight `SIM` lookups; an unfiltered `SIMV` is not cached at all under the default policy |
 

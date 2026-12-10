@@ -202,7 +202,7 @@ network:
 | Is the error rate rising? | `failed_commands` against `total_commands_processed` | `nvecd_commands_failed_total`, `nvecd_commands_total` |
 | Are connections being turned away? | `connections_refused_limit`, `connections_refused_acl`, `connections_refused_per_ip` | `nvecd_connections_refused_limit_total`, `nvecd_connections_refused_acl_total`, `nvecd_connections_refused_per_ip_total` |
 | Are requests waiting for a worker? | `busy_workers`, `queued_connections`, `requests_refused_busy` | `nvecd_busy_workers`, `nvecd_queued_connections`, `nvecd_requests_refused_busy_total` |
-| Which side of the data is growing? | `used_memory_bytes`, `vectors`, `contexts` | `nvecd_memory_bytes`, `nvecd_vectors`, `nvecd_contexts` |
+| Which side of the data is growing? | `events_bytes`, `vectors_bytes`, `cooccurrence_bytes`, `metadata_bytes`, whose total is `used_memory_bytes`; `vectors`, `contexts`, `metadata_items` | `nvecd_memory_bytes`, `nvecd_vectors`, `nvecd_contexts`, `nvecd_metadata_items` |
 | Are writes being refused for memory? | `memory_limited` | `nvecd_memory_limited` |
 | Is the cache earning its memory? | `cache_hit_rate`, `cache_memory_bytes` | `nvecd_cache_hit_ratio`, `nvecd_cache_memory_bytes` |
 | Did the last snapshot succeed, and how large is it? | `snapshot_last_size_bytes`, `snapshot_last_duration_ms` | `nvecd_snapshot_last_size_bytes`, `nvecd_snapshot_last_duration_seconds` |

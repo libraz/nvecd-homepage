@@ -322,12 +322,13 @@ cmdstat_replication: calls=0,failed=0
 cmdstat_other: calls=0,failed=0
 
 # Memory
-used_memory_bytes: 3256
-used_memory_human: 3.18KB
+used_memory_bytes: 4440
+used_memory_human: 4.34KB
 vector_matrix_bytes: 64
 events_bytes: 1480
 vectors_bytes: 640
 cooccurrence_bytes: 1136
+metadata_bytes: 1184
 ann_index_bytes: 0
 ann_stash_bytes: 0
 memory_limit_bytes: 0
@@ -359,6 +360,7 @@ tracked_ids: 3
 contexts: 3
 vectors: 4
 dimension: 4
+metadata_items: 4
 total_events: 6
 deleted_items: 0
 deleted_item_events_dropped: 0
@@ -405,7 +407,7 @@ INFO の出力をここまでのセッションと照らし合わせると、次
 | `cooccurrence_pairs` | 6 | 3 つのペアがそれぞれ両方向に保存されています |
 | `decay_last_timestamp` | 減衰スケジュールが始まった時刻 | まだ何も減衰していません |
 | `vector_matrix_bytes` | 64 | ベクトル行列だけの大きさです。4 次元のベクトル 4 本ぶんです |
-| `used_memory_bytes` | 3256 | イベント、ベクトル、共起インデックスの各ストアの合計です |
+| `used_memory_bytes` | 4440 | イベント、ベクトル、共起インデックス、メタデータの各ストアの合計です |
 | `cache_entries` | 0 | どのクエリも `cache.min_query_cost_ms` の 10 ミリ秒をはるかに下回っています。それより安いクエリは保存する価値がないと判断されます |
 | `cache_misses` | 8 | `SIM` の照会 8 件です。絞り込みのない `SIMV` は、既定の方針ではキャッシュ対象になりません |
 
