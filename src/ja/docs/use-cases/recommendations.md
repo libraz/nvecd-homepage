@@ -134,7 +134,7 @@ nvecd-cli -p 11017 EVENT carol ADD lens 80
 nvecd-cli -p 11017 EVENT carol ADD tripod 95
 ```
 
-いずれも受理されたコマンド名を返します。
+`nvecd-cli` は、受理されたコマンド名を表示します。プロトコル上の応答 `OK EVENT` から先頭の `OK ` を外したものです。
 
 ```nvecd
 EVENT

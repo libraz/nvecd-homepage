@@ -134,7 +134,7 @@ nvecd-cli -p 11017 EVENT carol ADD lens 80
 nvecd-cli -p 11017 EVENT carol ADD tripod 95
 ```
 
-Each of those prints the command that was accepted:
+`nvecd-cli` prints each accepted command without the `OK ` of the wire reply `OK EVENT`:
 
 ```nvecd
 EVENT
