@@ -152,9 +152,11 @@ The key is read at startup. Before changing it, note how a change takes effect:
 - After a change, the new setting therefore applies from the WAL records after the newest snapshot. Take a snapshot before changing it.
 - States dropped while the key was `false` are not retracted when it becomes `true`.
 
+<DocDiagram name="retract-on-evict-switch" alt="Changing retract_on_evict from false to true: the snapshot keeps the drops made before it, while the WAL records after it are replayed under the new setting and their drops are subtracted; a snapshot loaded under smaller limits subtracts the surplus only when the key is true" />
+
 A snapshot loaded under a smaller `context_buffer_size` or `max_contexts` than it was written with keeps its newest states and contexts. With `retract_on_evict: true`, the load also subtracts the contribution of the rest. That subtraction takes time that grows with the number of contexts dropped. To drop them without it, set `retract_on_evict: false` for that start.
 
-`seed_recency_floor` is the lower bound on the recency factor of a `REC` seed. A state older than a few half-lives keeps `score × seed_recency_floor` instead of fading to nothing. Its range is `1e-6` to 1:
+`seed_recency_floor` is the lower bound on the recency factor of a `REC` seed. A state older than a few half-lives keeps `score × seed_recency_floor` instead of fading to nothing. [`REC`](/docs/protocol#rec) draws how the floor shares out the seed weight. Its range is `1e-6` to 1:
 
 | Value | Seed weights |
 |---|---|

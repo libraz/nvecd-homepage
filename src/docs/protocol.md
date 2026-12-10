@@ -627,6 +627,8 @@ The floor keeps that ratio fixed. With `seed_recency_floor: 0.25` and a half-lif
 | the same, with the action 60 days later | 25, 25, 25 and 100 | 1/7, 1/7, 1/7 and 4/7 |
 | 99 actions older than two days, one new action | 25 each, and 100 for the new action | the new action gets 100 / (100 + 99 × 25), about 3.9% |
 
+<DocDiagram name="seed-recency-floor" alt="The recency factor with a one-day half-life falls from 1 and stops at seed_recency_floor 0.25, so imports 13 and 60 days old weigh the same: three imports and one live action split 1/7, 1/7, 1/7 and 4/7, and one new action among 99 older ones gets 3.9%" />
+
 At the default floor of `1e-6`, the new action in the last row gets almost all of the weight. The value `1` turns recency off, and the seed weights follow the scores alone. A state whose timestamp equals the newest one in the context is not decayed, so the floor does not affect it.
 
 Stamp an import with an explicit old timestamp. Without `timestamp=` the server stamps the event with the current time, and the import weighs as much as the live action.
