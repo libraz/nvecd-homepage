@@ -81,13 +81,13 @@ export const USE_CASES: UseCase[] = [
       en: {
         chip: 'For you',
         title: 'For you, and popular now',
-        want: 'Recommend from everything one user did recently, leaving out what they already have. For a user with no history yet, TOP ranks what is popular.',
+        want: 'Recommend from a stable catalogue, using everything one user did recently and leaving out what they already have. For a user with no history yet, TOP ranks what is popular.',
         guideName: 'Recommendations'
       },
       ja: {
         chip: 'あなたへのおすすめ',
         title: 'あなたへのおすすめと、人気ランキング',
-        want: '1 人のユーザーの最近の行動全体から、まだ手元にないものを選んで出します。履歴がまだないユーザーには、TOP で人気順に答えます。',
+        want: '入れ替わりの少ないカタログから、1 人のユーザーの最近の行動全体をもとに、まだ手元にないものを選んで出します。履歴がまだないユーザーには、TOP で人気順に答えます。',
         guideName: 'レコメンド'
       }
     }
@@ -108,13 +108,13 @@ export const USE_CASES: UseCase[] = [
       en: {
         chip: 'Live feed',
         title: 'A feed that moves by the minute',
-        want: 'Recent engagement counts more and old engagement fades. A skip takes an item back out, and a few slots can go to items that are not popular yet.',
+        want: 'For a stream where every view and skip is a write. Recent engagement counts more and old engagement fades, and a skip takes an item back out. If your items have vectors, a few slots can go to items that are not popular yet.',
         guideName: 'Real-time feed'
       },
       ja: {
-        chip: '動くフィード',
-        title: '分単位で動くフィード',
-        want: '新しい反応ほど重く数え、古い反応は薄れていきます。スキップされたアイテムは取り消せて、まだ人気のないアイテムに数枠を回すこともできます。',
+        chip: 'リアルタイムフィード',
+        title: '反応に合わせて分単位で入れ替わるフィード',
+        want: '視聴もスキップもすべて書き込みになる、流れ続けるフィード向けです。新しい反応ほど重く数え、古い反応は薄れていきます。スキップされたら、そのアイテムの記録を取り消せます。アイテムにベクトルがあれば、まだ人気のないアイテムに数枠を回すこともできます。',
         guideName: 'リアルタイムフィード'
       }
     }
@@ -132,13 +132,13 @@ export const USE_CASES: UseCase[] = [
       en: {
         chip: 'Search by meaning',
         title: 'Search by meaning',
-        want: 'Find the documents nearest to a query vector from your own embedding model, with metadata filters and a relevance cutoff.',
+        want: 'Find the documents nearest to a query vector from any embedding model or hosted embedding API, with metadata filters and a relevance cutoff.',
         guideName: 'Semantic search'
       },
       ja: {
         chip: '意味で探す',
         title: '意味で探す検索',
-        want: '手元の埋め込みモデルで作ったクエリベクトルに近い文書を探します。メタデータでの絞り込みや、関連度の下限も指定できます。',
+        want: '埋め込みモデルや埋め込み用のホスト型 API で作ったクエリベクトルに近い文書を探します。メタデータでの絞り込みや、関連度の下限も指定できます。',
         guideName: '意味検索'
       }
     }
