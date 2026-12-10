@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import BenchmarkResults from './components/BenchmarkResults.vue'
 import DocDiagram from './components/DocDiagram.vue'
 import LandingColdStart from './components/landing/LandingColdStart.vue'
 import LandingFacts from './components/landing/LandingFacts.vue'
@@ -11,6 +12,7 @@ import './custom.css'
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
+    app.component('BenchmarkResults', BenchmarkResults)
     app.component('DocDiagram', DocDiagram)
     app.component('LandingHero', LandingHero)
     app.component('LandingUseCases', LandingUseCases)
