@@ -19,9 +19,17 @@ const css = readFileSync(join(root, '.vitepress/theme/styles/components.css'), '
   .split('/* ------------------------------------------------------------- Doc diagrams */')[1]
   .split('/* Diagram/figure legend')[0]
 
+// The site loads IBM Plex from Google Fonts; the preview uses the same faces from scripts/fonts.
+const fonts = join(root, 'scripts/fonts')
+const fontFaces = `
+@font-face{font-family:'IBM Plex Sans';src:url('file://${fonts}/IBMPlexSans-VF.ttf');font-weight:100 700}
+@font-face{font-family:'IBM Plex Mono';src:url('file://${fonts}/IBMPlexMono-Medium.ttf');font-weight:400 500}
+@font-face{font-family:'IBM Plex Mono';src:url('file://${fonts}/IBMPlexMono-SemiBold.ttf');font-weight:600 700}`
+
 const shell = (title, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <style>
+${fontFaces}
 :root{--vp-c-divider:#e2e8f0;--nv-panel-border:rgba(94,234,212,.15)}
 body{margin:0;padding:20px;background:#fff;font:14px system-ui,sans-serif;color:#0f172a}
 body.dark{background:#080f10;color:#e6f4f1}
