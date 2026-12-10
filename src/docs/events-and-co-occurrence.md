@@ -134,7 +134,7 @@ An event without `timestamp=` is never older than the state it meets. The server
 
 ## The path an event takes
 
-<DocDiagram name="event-path" alt="An EVENT command passes five steps: admit, prepare, log, apply and reply. Prepare validates it and decides from the ADD window or the item's state whether it changes anything; an event that changes nothing stops there with no log record. A changing event is written to the write-ahead log, applied to the context's state list and scored, and OK EVENT is returned. Replay from the write-ahead log enters at the apply step." />
+<DocDiagram name="event-path" alt="An EVENT command passes five steps. Admit parses the TCP line or HTTP body, admits the write and serializes it, so one write applies at a time. Prepare resolves the timestamp from timestamp= or the server clock, computes the new score and decides whether anything changes; an ADD repeated within the window, or an equal state, is answered OK EVENT and counted, and nothing is logged or applied. Log appends the resolved score, verb and timestamp to the write-ahead log before memory changes, when wal.enabled is on; a failed append leaves every store untouched. Apply updates the context, re-scores the item's pairs and trims the touched items. Reply invalidates the cache entries naming the item and returns OK EVENT. Replay from the write-ahead log enters at the apply step and does not log the record again." />
 
 An accepted event is applied to its context's state list, and the change is then scored. The new state is compared with the state it replaces. Each other state in the context contributes the difference to the pair it forms with the item.
 
@@ -349,6 +349,16 @@ A score driven to zero or below:
 ## Retraction
 
 Because the index is defined by the states of the contexts, a state can be taken back. A `DEL` subtracts the contribution of the state it zeroes from every pair and from the popularity of the item, as of the moment that contribution was added. The item is left with exactly what the other states give it. Setting an item to 0 and setting it back to its value in a loop leaves no trace in the index.
+
+What one `DEL` changes, across this section, [Negative signals](#negative-signals) and [The three verbs](#the-three-verbs):
+
+| What changes | The change | When | Undone later? |
+|---|---|---|---|
+| the item's state in the context | its score becomes 0; the state stays and counts as seen, so `exclude_seen` keeps the item out of `REC` | whenever the `DEL` changes the state | a later `ADD` or `SET` gives it a score again |
+| the context's seeds | the item stops being a seed for `REC` | same | when its score is positive again |
+| the item's pairs and popularity | the state's own contribution is subtracted, as of when it was added | the state had a positive score | a later positive score adds a new contribution |
+| the pairs with each other positive state `p` | `p.score * negative_weight` is subtracted from both directions | `negative_signals` is on, and the item had a positive score or no state | never; it only fades with decay |
+| cached results | entries referencing the item are erased | whenever the `DEL` changes the state | — |
 
 `CTXDEL <ctx>` takes back an entire context. It subtracts the contribution of every state the context holds, then removes the context and its states. The HTTP form is `POST /ctxdel` with `{"ctx": "<ctx>"}`. For both forms:
 
