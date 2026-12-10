@@ -180,7 +180,7 @@ While the window is shallower than the constant 60, presence in both windows dec
 
 A candidate returned by only one side ranks below every candidate returned by both whenever the larger weight is below `61 / (60 + W)`. With the static weights 0.6 and 0.4 that holds for every `top_k` up to 13. A new item that is close in vector space but has no events therefore sinks under items both sides know. Two remedies exist:
 
-- Adaptive fusion raises the vector weight when the query item or the seeds have few neighbours, which counters the effect for those queries.
+- Adaptive fusion raises the vector weight when the query item or the [seeds](/docs/protocol#rec) have few neighbours, which counters the effect for those queries.
 - An [exploration slot](/docs/use-cases/real-time-feed#exploration-slots) on `REC` is the other remedy.
 
 A candidate's `rrf` score depends only on its two ranks. A larger `top_k` therefore leaves the score of a candidate already inside both windows unchanged, provided the vector side is an exact search. When `filter=` or `diversify=` leaves fewer rows than `top_k`, fusion still does not widen its fetch, under either method.
