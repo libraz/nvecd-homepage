@@ -24,7 +24,7 @@ const COPY: Record<'en' | 'ja', {
       [[{ text: 'What ' }, { text: 'goes with', lane: 'events' }, { text: ' this item,' }]],
       [[{ text: 'and what ' }, { text: 'resembles', lane: 'vectors' }, { text: ' it' }]]
     ],
-    lead: 'nvecd is an in-memory server. Send it what your users do (views, purchases, clicks) and item vectors if you have them; one query returns one ranking.',
+    lead: 'nvecd is an in-memory server for recommendations like “customers who viewed this also viewed” and related articles. Send it what your users do (views, purchases, clicks) and item vectors if you have them; one query returns one ranking.',
     start: { text: 'Get started', link: '/docs/getting-started' }
   },
   ja: {
@@ -32,7 +32,7 @@ const COPY: Record<'en' | 'ja', {
       [[{ text: '「' }, { text: '一緒に選ばれるもの', lane: 'events' }, { text: '」と' }]],
       [[{ text: '「' }, { text: '似ているもの', lane: 'vectors' }, { text: '」を、' }], [{ text: '1 つの順位に。' }]]
     ],
-    lead: 'nvecd は、ユーザーの行動（閲覧・購入・クリックなど）と、あればアイテムのベクトルを受け取り、1 回のクエリで 1 つのランキングを返すインメモリサーバーです。',
+    lead: 'nvecd は、「この商品を見た人はこちらも」や関連記事のようなレコメンドを返すインメモリサーバーです。ユーザーの行動（閲覧・購入・クリックなど）と、あればアイテムのベクトルを送ると、1 回のクエリで 1 つの順位が返ります。',
     start: { text: 'はじめる', link: '/ja/docs/getting-started' }
   }
 }
