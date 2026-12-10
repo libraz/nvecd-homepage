@@ -24,7 +24,12 @@ export type Benchmark = {
     build: string
     compiler: string
     os: string
+    /** Full passes over every case. */
     passes: number
+    /** Passes that re-ran only some cases; absent when there were none. */
+    extraPasses?: number
+    /** The one-minute load average below which each extra run starts. */
+    extraStartLoad?: number
     loadGate: number
     loadLimit: number
     minRuns: number
