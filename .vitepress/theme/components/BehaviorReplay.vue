@@ -606,7 +606,7 @@ onBeforeUnmount(() => {
 .nv-graph__link {
   stroke: var(--nv-event-2);
   stroke-width: 3;
-  stroke-linecap: round;
+  stroke-dasharray: 6 2.5;
 }
 
 .nv-graph__weight {
@@ -626,7 +626,6 @@ onBeforeUnmount(() => {
   fill: none;
   stroke: var(--vp-c-brand-2);
   stroke-width: 2.2;
-  stroke-dasharray: 6 5;
   stroke-linecap: round;
 }
 
@@ -760,7 +759,7 @@ onBeforeUnmount(() => {
   transform-origin: left center;
 }
 
-.nv-rank__fill.is-events { background: var(--nv-event-2); }
+.nv-rank__fill.is-events { background: var(--nv-event-fill); }
 .nv-rank__fill.is-vectors { background: var(--vp-c-brand-2); }
 
 .nv-rank__score {
@@ -818,7 +817,7 @@ onBeforeUnmount(() => {
   border-radius: 2px;
 }
 
-.nv-replay__legend i.is-events { background: var(--nv-event-2); }
+.nv-replay__legend i.is-events { background: var(--nv-event-fill); }
 .nv-replay__legend i.is-vectors { background: var(--vp-c-brand-2); }
 
 /* ------------------------------------------------------------- Motion */

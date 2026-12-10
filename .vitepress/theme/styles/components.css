@@ -173,8 +173,8 @@
   --dg-seam: #b8b4ac;
   --dg-ink: #1f2328;
   --dg-muted: #6e7781;
-  /* accent = vectors / primary path (teal), accent-2 = events / co-occurrence (ochre) */
-  --dg-accent: #2a7068;
+  /* accent = vectors / primary path (violet), accent-2 = events / co-occurrence (ochre) */
+  --dg-accent: #5b45a8;
   --dg-accent-2: #8a6a1f;
   --dg-warn: #a3401f;
 
@@ -196,7 +196,7 @@
   --dg-seam: #484f58;
   --dg-ink: #e6edf3;
   --dg-muted: #8b949e;
-  --dg-accent: #6cc5b8;
+  --dg-accent: #b4a3f0;
   --dg-accent-2: #d9b45c;
   --dg-warn: #e08a68;
 
@@ -241,8 +241,7 @@
 }
 
 .vp-doc .nv-legend .swatch--vector { background: var(--vp-c-brand-3); }
-.vp-doc .nv-legend .swatch--event { background: var(--nv-event-2); }
-.vp-doc .nv-legend .swatch--ok { background: #15803d; }
+.vp-doc .nv-legend .swatch--event { background: var(--nv-event-fill); }
 .vp-doc .nv-legend .swatch--gate { background: #b45309; }
 
 /* ------------------------------------------------------------ Syntax palette */

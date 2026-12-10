@@ -396,17 +396,6 @@ export default defineConfigWithTheme<ThemeConfig>({
         sidebar: {
           ...sidebarForPages(ABOUT_SIDEBAR.ja),
           '/ja/docs/': DOCS_SIDEBAR.ja
-        },
-        outline: { label: 'このページの内容' },
-        docFooter: { prev: '前のページ', next: '次のページ' },
-        darkModeSwitchLabel: '外観',
-        lightModeSwitchTitle: 'ライトテーマに切り替え',
-        darkModeSwitchTitle: 'ダークテーマに切り替え',
-        sidebarMenuLabel: 'メニュー',
-        returnToTopLabel: 'ページの先頭へ',
-        langMenuLabel: '言語を変更',
-        footer: {
-          message: `<a href="${githubUrl}/blob/main/LICENSE" target="_blank" rel="noopener">MIT ライセンス</a>で公開 · <a href="https://libraz.net" target="_blank" rel="noopener">libraz</a> の個人プロジェクト`
         }
       }
     }

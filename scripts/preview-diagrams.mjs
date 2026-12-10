@@ -30,13 +30,13 @@ const shell = (title, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <style>
 ${fontFaces}
-:root{--vp-c-divider:#e2e8f0;--nv-panel-border:rgba(94,234,212,.15)}
+:root{--vp-c-divider:#e2e8f0;--nv-panel-border:rgba(196,181,253,.14)}
 body{margin:0;padding:20px;background:#fff;font:14px system-ui,sans-serif;color:#0f172a}
-body.dark{background:#080f10;color:#e6f4f1}
+body.dark{background:#0c0b11;color:#ece9f6}
 h2{font:600 12px ui-monospace,monospace;color:#64748b;margin:18px 0 4px}
 /* matches the real docs reading column so previews are 1:1 with the site */
 .wrap{max-width:844px;margin:0 auto}
-a{color:#0f766e}
+a{color:#6d28d9}
 ${css}
 </style></head>
 <body><div class="wrap vp-doc">${body}</div></body></html>

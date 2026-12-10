@@ -188,7 +188,7 @@ const groups = computed(() => [
   border-radius: 5px;
 }
 
-.nv-bar--events { background: var(--nv-event-2); }
+.nv-bar--events { background: var(--nv-event-fill); }
 .nv-bar--vectors { background: var(--vp-c-brand-2); }
 
 .nv-panel__foot {
