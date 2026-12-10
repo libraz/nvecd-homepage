@@ -39,7 +39,7 @@ Every write takes effect on the next query. Nothing is recomputed offline.
 | Old behaviour should stop dominating | Scheduled decay multiplies every score by `events.decay_factor` each `events.decay_interval_sec` (0.99 every hour by default) |
 | A user removed an item from a basket | `EVENT <context> DEL <item>` takes back that item's contribution; `events.negative_signals` also pushes the pair down |
 | An item was withdrawn | `ITEMDEL` removes it from every context, from the co-occurrence index and from the vector store |
-| Restart without losing state | Events, vectors and metadata share one snapshot and, with `wal.enabled`, one write-ahead log |
+| Coming back after a restart | Events, vectors and metadata share one snapshot and, with `wal.enabled`, one write-ahead log. With `wal.sync_on_write` as well, nothing acknowledged is lost; with the defaults, a crash loses up to about an hour of writes |
 | More read capacity | Read-only replicas follow the primary's write-ahead log asynchronously |
 
 ## What nvecd is not

@@ -252,7 +252,7 @@ The mutation and its append run together under a serialization mutex shared by t
 ### fsync policy
 
 ::: warning Acknowledged writes and fsync
-With `wal.sync_on_write: true`, every append is fsynced before the handler returns, so an acknowledged write is on the platter. Otherwise a background thread fsyncs at most every `wal.sync_interval_ms` milliseconds — cheaper, but up to one interval's worth of acknowledged writes is lost to a power failure.
+With `wal.sync_on_write: true`, every append is passed to `fsync(2)` before the handler returns. On Linux an acknowledged write then survives a power failure when the storage honours cache flushes. On macOS `fsync` does not flush the drive's own cache, and nvecd does not use `F_FULLFSYNC`. Otherwise a background thread fsyncs at most every `wal.sync_interval_ms` milliseconds. That is cheaper, but a power failure loses the writes acknowledged since the last fsync: about one interval plus the time the fsync itself takes.
 :::
 
 | `sync_on_write` | `sync_interval_ms` | When an append is fsynced |
@@ -260,6 +260,8 @@ With `wal.sync_on_write: true`, every append is fsynced before the handler retur
 | `true` | any | Before the handler returns |
 | `false` | above 0 | By a background thread, at most every `sync_interval_ms` milliseconds |
 | `false` | `0` | Before the handler returns. Nobody would perform the fsync otherwise, so the server promotes this combination to per-append fsync when it opens the log |
+
+Per-append fsync has no group commit. Every write takes the server-wide write gate and is fsynced inside it, so writes from all clients and from both the TCP and HTTP surfaces are fsynced one at a time. Each event in an HTTP `POST /events` batch is its own append. With `sync_on_write`, write throughput is therefore bounded by about one write per fsync of the device.
 
 A short or failed write closes the current segment and refuses further appends to it. Recovery repairs only a torn tail:
 
@@ -346,8 +348,10 @@ What survives a crash depends on the configuration:
 | Configuration | What survives |
 |---|---|
 | WAL enabled, `sync_on_write` set | Everything acknowledged before the crash |
-| WAL enabled, batched fsync | Everything except the last `sync_interval_ms` |
+| WAL enabled, batched fsync | Everything except about the last `sync_interval_ms` plus the time one fsync takes |
 | WAL disabled | Everything up to the last completed snapshot |
+
+With `wal.include_vectors: false`, `VECSET` is not logged, so both WAL rows also lose the vectors written since the last completed snapshot.
 
 ## The DUMP commands
 

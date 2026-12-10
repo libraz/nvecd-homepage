@@ -78,7 +78,15 @@ There is no Windows build. [Getting started](/docs/getting-started) then runs on
 
 ### Is nvecd ready for production?
 
-Not with the defaults, and not without accepting a pre-1.0 personal project. Out of the box the write-ahead log is off, no snapshot is scheduled and no memory limit is set. [What do I lose on a crash?](#it-s-in-memory-what-exactly-do-i-lose-on-a-crash-or-a-power-failure) and [What happens at the memory limit?](#what-happens-at-the-memory-limit-eviction-refusal-or-an-oom-kill) say what to turn on.
+Not with the defaults, and not without accepting a pre-1.0 personal project. Out of the box the write-ahead log is off, the snapshot scheduler is off and no memory limit is set. The only automatic snapshot is the maintenance snapshot written after each decay, hourly by default, so a crash loses up to about an hour of writes. Without a memory limit the process grows until the operating system stops it. Change three settings before running it for real:
+
+| Setting | Effect |
+|---|---|
+| `wal.enabled: true` | Writes after the newest snapshot survive a crash. With `wal.sync_on_write: true` as well, nothing acknowledged is lost |
+| `snapshot.interval_sec` above 0 | Only a completed snapshot truncates the WAL, so this keeps the log and the replay at startup bounded. With the WAL on, decay no longer writes a maintenance snapshot |
+| `memory.limit_mb` | Growing writes are refused at the limit instead of the process growing until it is killed |
+
+[What do I lose on a crash?](#it-s-in-memory-what-exactly-do-i-lose-on-a-crash-or-a-power-failure) and [What happens at the memory limit?](#what-happens-at-the-memory-limit-eviction-refusal-or-an-oom-kill) give the detail.
 
 Beyond configuration, the wire protocol and the configuration keys can still change between versions, failover is manual, and the sanitizer and integration test runs are not in CI. The [Project maturity](#project-maturity) questions give the detail.
 
@@ -164,8 +172,10 @@ With the defaults, everything written after the newest snapshot. The write-ahead
 | Configuration | What can be lost |
 |---|---|
 | Defaults, WAL off | Writes after the newest snapshot: the hourly maintenance snapshot or the last `DUMP SAVE` |
-| `wal.enabled: true`, fsync batched every `wal.sync_interval_ms` (default 100) | Up to the last 100 ms of acknowledged writes |
+| `wal.enabled: true`, fsync batched every `wal.sync_interval_ms` (default 100) | The writes acknowledged since the last fsync: about the last 100 ms, plus the time one fsync takes |
 | `wal.enabled: true` and `wal.sync_on_write: true` | Nothing that was acknowledged |
+
+With `wal.include_vectors: false`, `VECSET` is not logged, so both WAL rows also lose the vectors written since the newest snapshot. On macOS, `fsync` does not flush the drive's own cache, so a power failure can lose more than the table says.
 
 A write is appended to the WAL before it is applied. If an append fails, writes are refused until restart rather than acknowledged without a log record. A record torn at the end of the newest WAL segment is cut off and replay continues. A checksum mismatch anywhere else stops startup rather than starting from partial data.
 
