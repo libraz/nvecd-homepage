@@ -279,7 +279,7 @@ A state at score 0 still marks the item as seen in that context, but it takes pa
 
 ### How are two incomparable scores combined into one ranking?
 
-By normalizing each list to 0–1 within itself, then adding them with weights. Fusion runs the co-occurrence search and the vector search for three times `top_k` candidates each. Under `fusion_method=linear`, the default, each list is min-max normalized: its weakest candidate becomes 0 and its strongest 1. The two lists are unioned and summed with weights 0.6 for the vector side and 0.4 for the event side, so an item found by one side only can still rank.
+By normalizing each list to 0–1 within itself, then adding them with weights. Fusion runs the co-occurrence search and the vector search for three times `top_k` candidates each. Under `fusion_method=linear`, the default, each list is min-max normalized: its weakest candidate becomes 0 and its strongest 1. The weakest candidate therefore adds nothing from that side, however real its raw score. A list of one candidate, or of equal scores, is not spread; each score is kept as it is, clamped to 0–1. See [Normalizing before merging](/docs/fusion#normalizing-before-merging). The two lists are unioned and summed with weights 0.6 for the vector side and 0.4 for the event side, so an item found by one side only can still rank.
 
 When one side has no candidates, its weight is dropped and the other side answers alone at its own scale. `fusion_method=rrf` uses ranks instead of scores, with a fixed rank constant of 60. Because the window is three times `top_k`, linear fusion scores can change with `top_k`. See [Fusion](/docs/fusion).
 
