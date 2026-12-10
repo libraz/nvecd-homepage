@@ -1126,7 +1126,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 {"filepath": "nvecd.nvec"}
 ```
 
-`filepath` は省略できます。ボディが空、またはフィールドがない場合は `snapshot.default_filename` を使います。パスは `snapshot.dir` の内側で解決されます。次のものは、どれも `400` です。
+`filepath` は省略できます。ボディが空、またはフィールドがない場合は `snapshot.default_filename` を使います。相対パスは `snapshot.dir` を基準に解決し、絶対パスはそのまま使います。どちらも `snapshot.dir` の内側を指す必要があります。次のものは、どれも `400` です。
 
 - JSON オブジェクトでないボディ
 - 文字列でない `filepath`

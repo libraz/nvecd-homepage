@@ -1148,7 +1148,7 @@ DUMP STATUS
 
 スナップショットファイルを保存、読み込み、検証、参照します。よく使う呼び出しは、パスなしの `DUMP SAVE` で、`snapshot.default_filename` にスナップショットを書き込みます。5 つのサブコマンドをひととおり試す例は、この後にあります。
 
-`<filepath>` は、すべて `snapshot.dir` の内側で解決します。そこから外へ出るパスは `ERROR ARG Invalid filepath: path traversal detected` で拒否します。
+相対パスの `<filepath>` は `snapshot.dir` を基準に解決し、絶対パスはそのまま使います。どちらも `snapshot.dir` の内側のファイルを指す必要があり、解決すると外に出るパスは `ERROR ARG Invalid filepath: path traversal detected` で拒否します。
 
 パスを省略できるのは `DUMP SAVE` だけです。省略すると `snapshot.default_filename` に書き込み、このファイル名も同じ検証を通ります。パスのない `LOAD`、`VERIFY`、`INFO` は、`DUMP <S> requires 1 argument: <filepath>` で拒否します。
 

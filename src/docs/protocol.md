@@ -1142,7 +1142,7 @@ DUMP STATUS
 
 Saves, loads, checks and inspects snapshot files. `DUMP SAVE` with no filepath is the common call: it writes a snapshot to `snapshot.default_filename`. A walk-through of all five forms follows below.
 
-Every filepath is resolved inside `snapshot.dir`. A path that escapes it is refused with `ERROR ARG Invalid filepath: path traversal detected`.
+A relative filepath is resolved against `snapshot.dir`; an absolute one is used as given. Either must resolve to a file inside `snapshot.dir`, and a path that resolves outside it is refused with `ERROR ARG Invalid filepath: path traversal detected`.
 
 Only `DUMP SAVE` may omit its filepath. It then writes `snapshot.default_filename`, which goes through the same validation. `LOAD`, `VERIFY` and `INFO` without a filepath are refused as `DUMP <S> requires 1 argument: <filepath>`.
 

@@ -272,7 +272,7 @@ At startup the server prepares `dir` in two steps:
 
 If either step fails, startup aborts with `Error: snapshot.dir <path>: <reason>` and exit status 1, for example `Error: snapshot.dir /var/lib/nvecd/snapshots: Permission denied`.
 
-`default_filename` is validated exactly like a client-supplied path. An absolute or escaping name is refused rather than resolved against `dir`. An empty value falls back to a timestamped name.
+`default_filename` is validated exactly like a client-supplied path. A relative name is resolved against `dir`, an absolute one is used as given, and either is refused if it resolves outside `dir`. An empty value falls back to a timestamped name.
 
 `retain` selects by name. It counts and prunes only files in `dir` named `auto_*.nvec`, the names the scheduler writes. A file from an explicit `DUMP SAVE` is therefore never removed, unless it is given such a name.
 
@@ -280,7 +280,7 @@ If either step fails, startup aborts with `Error: snapshot.dir <path>: <reason>`
 
 | `mode` | How the save runs | `DUMP SAVE` answers |
 |---|---|---|
-| `fork` | writes pause while the server captures the stores and calls `fork()`; the child then writes the copy-on-write image while writers continue, and memory grows with the pages written in the meantime | `OK DUMP_SAVE_STARTED` |
+| `fork` | copy-on-write; writes pause only across the sequence capture and `fork()`, then the child writes the copy-on-write image while writers continue, and memory grows with the pages written in the meantime | `OK DUMP_SAVE_STARTED` |
 | `lock` | blocks writes for the duration and reports the finished file synchronously | `OK DUMP_SAVED` |
 
 With the WAL off, each co-occurrence decay that changes scores (hourly by default) is followed by a `fork` snapshot to `maintenance.nvec` in `dir`, even when `interval_sec` is 0.

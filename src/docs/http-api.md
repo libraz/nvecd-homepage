@@ -1122,7 +1122,7 @@ These are admin routes: they need credentials when `security.requirepass` is set
 {"filepath": "nvecd.nvec"}
 ```
 
-`filepath` is optional; an empty body or an omitted field uses `snapshot.default_filename`. The path is resolved inside `snapshot.dir`. Each of these is `400`:
+`filepath` is optional; an empty body or an omitted field uses `snapshot.default_filename`. A relative path is resolved against `snapshot.dir` and an absolute one is used as given; either must resolve inside `snapshot.dir`. Each of these is `400`:
 
 - a body that is not a JSON object
 - a `filepath` that is not a string
