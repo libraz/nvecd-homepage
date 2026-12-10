@@ -531,3 +531,4 @@ sudo chmod 640 /etc/nvecd/config.yaml
 - [Docker デプロイ](/ja/docs/docker-deployment) - イメージをデプロイで動かす手順。
 - [永続化](/ja/docs/persistence) - スナップショット、先行書き込みログ、使用するディレクトリ。
 - [クライアントライブラリ](/ja/docs/client-library) - インストールしたクライアントライブラリを C と C++ からリンクする方法。
+- [開発](/ja/docs/development) - テストの階層と、ソースを変更するときの決まりごと。

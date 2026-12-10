@@ -531,3 +531,4 @@ The server writes snapshots and write-ahead log segments under its own account. 
 - [Docker deployment](/docs/docker-deployment) - running the image in a deployment.
 - [Persistence](/docs/persistence) - snapshots, the write-ahead log and the directories they use.
 - [Client library](/docs/client-library) - linking the installed client library from C and C++.
+- [Development](/docs/development) - the test tiers and the conventions for changing the source.
