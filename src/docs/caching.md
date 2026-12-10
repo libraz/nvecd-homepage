@@ -125,7 +125,7 @@ Expiry is lazy. An entry is removed when a lookup finds it expired, not by a bac
 
 ## Invalidation
 
-Two mechanisms work together, and neither is a full clear:
+Some writes clear the whole cache, and the per-write table further down marks them. Every other write is handled by two mechanisms that work together, neither of them a full clear:
 
 | Mechanism | What it does | What it guarantees |
 |---|---|---|
