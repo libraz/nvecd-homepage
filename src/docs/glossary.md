@@ -19,7 +19,7 @@ A group that interactions are collected under, such as a session, a user or a ba
 
 ### state
 
-The score an item currently holds in one context, with the timestamp of the newest event applied to it. A context holds at most one state per item and at most `events.context_buffer_size` states; a new item in a full context drops the state at score 0 changed longest ago, or the state changed longest ago when none is at score 0, and `events.retract_on_evict` decides whether its contribution to the index goes with it. `CTXGET` lists a context's states. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+The score an item currently holds in one context, with the timestamp of the newest event applied to it. A context holds at most one state per item and at most `events.context_buffer_size` states. A new item in a full context drops the state at score 0 changed longest ago, or, if none is at 0, the state changed longest ago. `events.retract_on_evict` decides whether its contribution to the index goes with it. `CTXGET` lists a context's states. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### co-occurrence
 
@@ -39,7 +39,7 @@ A short period during which a repeated identical event is ignored, set by `event
 
 ### negative signal
 
-A way to make a removal count against an item, not only erase it. With `events.negative_signals` enabled, a `DEL` event subtracts from the removed item's co-occurrence scores against the other items in the context, by each of their scores times `events.negative_weight`, in addition to taking the item's own contribution back. A pair driven to zero or below stops appearing in results. Disabled by default, in which case a `DEL` only takes its own contribution back. See [Events and co-occurrence](/docs/events-and-co-occurrence).
+A way to make a removal count against an item, not only erase it. With `events.negative_signals` enabled, a `DEL` event also lowers the removed item's co-occurrence score with each other item in the context, by that item's score times `events.negative_weight`, on top of taking back its own contribution. A pair driven to zero or below stops appearing in results. Disabled by default, in which case a `DEL` only takes its own contribution back. See [Events and co-occurrence](/docs/events-and-co-occurrence).
 
 ### popularity normalization
 
@@ -89,7 +89,7 @@ Search with no index structure, the default `similarity.index_type`. A query sca
 
 ### sampling
 
-An opt-in shortcut that scores a random sample of vectors instead of all of them. It is controlled by `similarity.sample_size`, which is 0 (off) by default: with a positive value, once the live vectors exceed twice that value, an unfiltered flat scan scores a random sample rather than every vector; a flat scan with `filter=` covers every row. At 0 the flat path is exact; a ready `hnsw` or `ivf` index stays approximate. See [Vector search](/docs/vector-search).
+An opt-in shortcut that scores a random sample of vectors instead of all of them. It is controlled by `similarity.sample_size`, which is 0 (off) by default. With a positive value, once the live vectors exceed twice that value, an unfiltered flat scan scores a random sample rather than every vector. A flat scan with `filter=` still covers every row. At 0 the flat path is exact; a ready `hnsw` or `ivf` index stays approximate. See [Vector search](/docs/vector-search).
 
 ### ANN index
 

@@ -94,7 +94,7 @@ The macros `NVECDCLIENT_VERSION_NUMBER` and `NVECDCLIENT_VERSION_STRING` come fr
 
 ## Building against it
 
-With CMake, the exported target does both:
+With CMake, the exported target supplies both the include path and the link flag:
 
 ```cmake
 find_package(nvecd 0.8 CONFIG REQUIRED)
@@ -127,7 +127,7 @@ For a C program, only the C header is needed and no C++ standard library flag:
 cc -I /usr/local/include main.c -L /usr/local/lib -Wl,-rpath,/usr/local/lib -lnvecdclient -o app
 ```
 
-The library requires C++17 to build; a consumer of the C API links it as an ordinary shared library and does not.
+Building the library requires C++17. A C API consumer links it as an ordinary shared library and needs no C++17.
 
 ::: tip Finding the library at run time
 
@@ -507,13 +507,13 @@ struct ServerInfo {
 };
 ```
 
+The connections still free are `performance.max_connections` minus `active_connections` and `http_active_connections`. The limit is `performance.max_connections` in the text `GetConfig()` returns.
+
 `NvecdServerInfo_C` has the same members in the same order, after `struct_size`, with three differences:
 
 - `bool` members are `int`;
 - the three typed rows use the C enums below;
 - each number that can be missing is followed by `has_<name>`.
-
-The connections still free are `performance.max_connections` minus `active_connections` and `http_active_connections`. The limit is `performance.max_connections` in the text `GetConfig()` returns.
 
 Nine rows can be missing from `INFO`:
 
@@ -1029,7 +1029,7 @@ Handle creation and destruction are not synchronized. No call may be in flight w
 
 ## Connection reuse
 
-Connecting costs a TCP handshake and, when `security.requirepass` is set, an `AUTH` round trip. A handle held open across requests pays neither again, so a long-lived handle — or a small pool of them — is the shape to build on, rather than connect-per-request.
+Connecting costs a TCP handshake and, when `security.requirepass` is set, an `AUTH` round trip. A handle held open across requests pays neither again. Keep a handle open across requests, or a small pool of them, instead of connecting per request.
 
 `IsConnected()` reports the local socket state, not reachability: a server that has gone away since the last command is discovered by the next command failing with a transport error. Reconnecting means `Connect()` again on the same handle, followed by `Auth` if the server requires it.
 
@@ -1045,7 +1045,7 @@ The C API is callable from `ctypes` directly. Declaring `argtypes` and `restype`
 
 The `Structure` definitions below repeat the C structs field for field, in the same order. Nothing checks them against the library, so:
 
-- Load the library by its versioned name, as the example does. When only a library with a different ABI version is installed, loading then fails instead of the old definitions calling into it.
+- Load the library by its versioned name, as the example does. If only a library with a different ABI version is installed, loading fails, so the old definitions never call into it.
 - When upgrading the library to a new `SOVERSION`, update the `Structure` definitions and the name together.
 - Build the configuration with `nvecdclient_config_init()` rather than by hand, so `struct_size` is always right.
 

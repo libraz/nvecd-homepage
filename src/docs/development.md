@@ -322,7 +322,7 @@ Nothing in the `Makefile` and no workflow step runs the generator. Its only auto
 
 ## Continuous integration
 
-Two workflows exist. Both run on Ubuntu, and both skip runs whose changes are confined to Markdown, `docs/` or the licence. The table states what each does, so nobody assumes wider coverage than exists.
+Two workflows exist. Both run on Ubuntu, and both skip runs whose changes are confined to Markdown, `docs/` or the licence. Neither workflow covers as much as a local `make test`; the table lists what each runs.
 
 | | `.github/workflows/ci.yml` | `.github/workflows/develop-ci.yml` |
 |---|---|---|
@@ -340,8 +340,7 @@ What follows from that:
 - macOS is a supported platform with no automated coverage.
 - `NVECD_PORTABLE_BUILD=ON` means the binary under test is built for the baseline architecture rather than the runner's own.
 - Coverage on `main` does not go through the `ENABLE_COVERAGE` option, so the `coverage` target and its `lcov` filtering are not involved.
-- No `integration`-labelled test runs in either workflow. The snapshot, fork and write-ahead log recovery tests are verified locally or not at all.
-- Neither workflow runs the `integration`-labelled tests, a sanitizer, or `clang-tidy` over files the push did not touch. Those are the contributor's responsibility before opening a change.
+- Neither workflow runs the `integration`-labelled tests, a sanitizer, or `clang-tidy` over files the push did not touch. Those are the contributor's responsibility before opening a change. The snapshot, fork and write-ahead log recovery tests are verified locally or not at all.
 
 ## Conventions
 
@@ -361,7 +360,7 @@ Error codes are partitioned by module, and a new module takes an unused band rat
 | 7000-7999 | Client |
 | 8000-8999 | Cache |
 
-Every new code in the enumeration must have at least one construction site. `docs_contract_test` fails on a code that nothing can produce, apart from a fixed list of codes it carries that may only shrink, so a code added ahead of the code path that raises it breaks the suite.
+Every new code in the enumeration must have at least one construction site. The test keeps a fixed list of known exceptions, and that list may only shrink. Any other code that nothing can produce fails the test, so adding a code before the code path that raises it breaks the suite.
 
 A new function that can fail returns `Expected<T, Error>` rather than signalling out of band.
 

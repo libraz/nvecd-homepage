@@ -5,7 +5,7 @@ description: "libnvecdclient のリファレンスです。ビルドとリンク
 
 # クライアントライブラリ
 
-`libnvecdclient` は、管理された接続の上で [TCP プロトコル](/ja/docs/protocol)を話す共有ライブラリです。ひとつのバイナリから 2 つの入口を提供します。`Expected<T>` を返す C++ クラスと、FFI バインディングに適した整数の戻り値を持つ C API です。
+`libnvecdclient` は、[TCP プロトコル](/ja/docs/protocol)で通信する共有ライブラリで、接続はライブラリが管理します。ひとつのバイナリから 2 つの入口を提供します。`Expected<T>` を返す C++ クラスと、FFI バインディングに適した整数の戻り値を持つ C API です。
 
 ## クイックスタート
 
@@ -58,11 +58,11 @@ int main(void) {
 }
 ```
 
-どちらも同じ流れです。C++ の呼び出しは `Expected<T>` を返し、失敗すると false になります。C の呼び出しは失敗すると `-1` を返し、メッセージは `nvecdclient_get_last_error()` で読みます。型付きメソッドが包んでいないコマンドは、`SendCommand` または `nvecdclient_send_command()` で送ります。オプションと残りの API は以降の節で説明します。C++ API と C API の各節の末尾にある完全な例は、データを書き込んで検索します。
+どちらも同じ流れです。C++ の呼び出しは `Expected<T>` を返し、失敗すると false になります。C の呼び出しは失敗すると `-1` を返し、メッセージは `nvecdclient_get_last_error()` で読みます。型付きメソッドがラップしていないコマンドは、`SendCommand` または `nvecdclient_send_command()` で送ります。オプションと残りの API は以降の節で説明します。C++ API と C API の各節の末尾にある完全な例は、データを書き込んで検索します。
 
 ## インストールされるもの
 
-`make install` はライブラリとヘッダをインストール先の接頭辞の下に配置します。
+`make install` はライブラリとヘッダをインストール先のプレフィックスの下に配置します。
 
 ```text
 <prefix>/lib/libnvecdclient.so         (libnvecdclient.dylib on macOS)
@@ -76,12 +76,12 @@ int main(void) {
 <prefix>/lib/pkgconfig/nvecdclient.pc
 ```
 
-共有ライブラリの ABI の版（`SOVERSION`）は 3 です。リンカは依存先として `libnvecdclient.so.3`（macOS では `libnvecdclient.3.dylib`）を記録します。
+共有ライブラリの ABI バージョン（`SOVERSION`）は 3 です。リンカは依存先として `libnvecdclient.so.3`（macOS では `libnvecdclient.3.dylib`）を記録します。
 
 `SOVERSION` は、次のいずれかが変わったときに上がります。
 
-- 公開している C の構造体の形
-- `nvecdclient.h` の C++ の型の形
+- 公開している C の構造体のレイアウト
+- `nvecdclient.h` の C++ の型の定義
 - 宣言された関数のシグネチャ
 
 古いヘッダでビルドしたプログラムは、再コンパイルが必要です。
@@ -94,7 +94,7 @@ int main(void) {
 
 ## ライブラリに対してビルドする
 
-CMake であれば、エクスポートされたターゲットが両方を担います。
+CMake であれば、エクスポートされたターゲットが、インクルードパスとリンクの両方を設定します。
 
 ```cmake
 find_package(nvecd 0.8 CONFIG REQUIRED)
@@ -131,7 +131,7 @@ cc -I /usr/local/include main.c -L /usr/local/lib -Wl,-rpath,/usr/local/lib -lnv
 
 ::: tip 実行時のライブラリ検索
 
-`-Wl,-rpath,/usr/local/lib` は、実行時にプログラムがライブラリを見つけられるようにします。macOS ではインストール名が `@rpath` 相対だからです。Linux では、インストール後に `sudo ldconfig` を実行すれば同じ効果があります。
+`-Wl,-rpath,/usr/local/lib` は、実行時にプログラムがライブラリを見つけられるようにします。macOS ではインストール名が `@rpath` 相対なので、これを付けると実行時にライブラリが見つかります。Linux では、インストール後に `sudo ldconfig` を実行すれば同じ効果があります。
 
 :::
 
@@ -147,7 +147,7 @@ config.timeout_ms = 5000;
 config.recv_buffer_bytes = 65536;
 ```
 
-| 項目 | 型 | 既定値 | 意味 |
+| フィールド | 型 | 既定値 | 意味 |
 |---|---|---|---|
 | `host` | `std::string` | `"127.0.0.1"` | サーバーのホスト名または IPv4 アドレス |
 | `port` | `uint16_t` | `11017` | サーバーのポート |
@@ -179,19 +179,19 @@ nvecd::client::ClientConfig config;
 config.unix_socket_path = "/var/run/nvecd.sock";
 ```
 
-`NvecdClientConfig_C` にも `unix_socket_path` の欄があり、`NULL` または空文字列なら TCP です。
+`NvecdClientConfig_C` にも `unix_socket_path` のフィールドがあり、`NULL` または空文字列なら TCP です。
 
 ### 読み取り専用での再試行
 
-`readonly_retry_ms` は、プライマリが移る場面に備えるものです。詳細は[レプリケーション](/ja/docs/replication#役割の切り替え中のクライアント)を参照してください。この値は `ClientConfig` または `NvecdClientConfig_C` でだけ、クライアントを作る前に設定します。動作中のクライアントは値を保持し続けます。
+`readonly_retry_ms` は、プライマリが移る場面に備えるものです。詳細は[レプリケーション](/ja/docs/replication#役割の切り替え中のクライアント)を参照してください。この値を設定できるのは、クライアントを作る前の `ClientConfig` か `NvecdClientConfig_C` だけです。作成後は変更できません。
 
 再試行の対象は、`READONLY` クラスで拒否されたコマンドです。拒否の文面は `Replica; writes go to the primary`、`Role change in progress`、`Snapshot in progress` のいずれかです。拒否されると、クライアントは次の順に動きます。
 
-1. 接続を閉じる。
-2. 待つ。待ち時間は 50 ms から始めて、500 ms まで倍にする。
-3. 再接続する。
-4. 直前に成功した `Auth` と、有効だった場合は `DEBUG ON` を繰り返す。
-5. コマンドを再送する。
+1. 接続を閉じます。
+2. 待ちます。待ち時間は 50 ms から始めて、500 ms まで倍にします。
+3. 再接続します。
+4. 直前に成功した `Auth` と、有効だった場合は `DEBUG ON` を繰り返します。
+5. コマンドを再送します。
 
 <DocDiagram name="readonly-retry" alt="READONLY で拒否された書き込みの再試行: クライアントは 50 ms から 500 ms まで間隔を広げながら再接続し、AUTH と DEBUG ON をやり直して再送します。書き込みが受け付けられるか readonly_retry_ms を過ぎるまで続きます" />
 
@@ -213,7 +213,7 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 
 - `IsConnected()` は false を返します。
 - `Disconnect()` は何もしません。
-- すべてのコマンドは、手放した実装を参照せずに `ErrorCode::kNotConnected` を返します。
+- すべてのコマンドは、`ErrorCode::kNotConnected` を返します（手放した実装には触れません）。
 
 すべてのコマンドは `Expected<T>` を返します。これは `client/error.h` で宣言された `nvecd::utils::Expected<T, Error>` の別名です。`Expected<void>` は値を持たない結果です。
 
@@ -243,7 +243,7 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 | `Expected<void> Metaset(const std::string& id, const Metadata& metadata) const` | 成功またはエラー |
 | `Expected<void> Itemdel(const std::string& id) const` | 成功またはエラー |
 | `Expected<void> Ctxdel(const std::string& ctx) const` | 成功またはエラー |
-| `Expected<std::vector<ContextState>> Ctxget(const std::string& ctx) const` | コンテキストのアイテム状態（変化が古い順） |
+| `Expected<std::vector<ContextState>> Ctxget(const std::string& ctx) const` | コンテキストのアイテム状態（最後の変更が古い順） |
 
 `EventType` によって、使うオーバーロードが決まります。
 
@@ -267,16 +267,16 @@ client.Event("user_alice", EventType::kSet, "item2", 40, event_options);
 
 `Metaset` は、アイテムのメタデータのマップ全体を置き換えます。`Metadata` は `std::map<std::string, MetadataValue>` です。`MetadataValue` は `std::string`、`int64_t`、`double`、`bool` のいずれかを保持し、どれになるかは引数の型で決まります。`value()` は、保持している `std::variant` を返します。
 
-| 引数 | 保持される型 | 送られる形 |
+| 引数 | 保持される型 | 送られる表現 |
 |---|---|---|
 | 文字列（文字列リテラルを含む） | `std::string` | 引用符つき |
-| `bool` | `bool` | `true` か `false` を裸のまま |
-| `int64_t` に収まる整数型 | `int64_t` | 裸のまま |
-| 浮動小数点型 | `double` | 裸のまま。往復しても変わらない精度 |
+| `bool` | `bool` | `true` か `false` を引用符なし |
+| `int64_t` に収まる整数型 | `int64_t` | 引用符なし |
+| 浮動小数点型 | `double` | 引用符なし。往復しても変わらない精度 |
 
 64 ビットの符号なし整数はコンパイルできません。`"007"` のような文字列は文字列のままで、先頭の 0 も保たれます。
 
-空のマップは消去の形です。`METASET <id>` を送ってアイテムのメタデータを取り除くもので、エラーではありません。アイテムにベクトルは要りません。
+空のマップを渡すと、アイテムのメタデータを消去します。`METASET <id>` を送るだけで、エラーにはなりません。アイテムにベクトルは要りません。
 
 ```cpp
 nvecd::client::Metadata metadata;
@@ -288,15 +288,15 @@ client.Metaset("item1", metadata);
 client.Metaset("item1", {});  // clear
 ```
 
-このマップは、TCP の `METASET` の形であり、HTTP の `/metaset` ルートが受け取る `metadata` オブジェクトの形でもあります。
+このマップの形は、TCP の `METASET` や、HTTP の `/metaset` ルートが受け取る `metadata` オブジェクトと同じです。
 
-`Vecdel` は `VECDEL` を送り、ベクトルとその ANN エントリを削除します。アイテムのメタデータとイベントは残り、ベクトルのないアイテムでも成功します。
+`Vecdel` は `VECDEL` を送り、ベクトルと、近似インデックス（ANN）のエントリを削除します。アイテムのメタデータとイベントは残り、ベクトルのないアイテムでも成功します。
 
 `Itemdel` は `ITEMDEL` を送り、アイテムをすべてのストアから恒久的に削除します。以後、サーバーはその ID への `Vecset` と `Metaset` を拒否し、そのイベントを捨てます。コマンドの説明は [TCP プロトコル](/ja/docs/protocol)にあります。
 
 `Ctxdel` は `CTXDEL` を送ります。コンテキストのアイテムごとの状態を取り除き、共起と人気に加えた分を差し引きます。サーバーがそのコンテキストを知っていたかどうかにかかわらず成功します。コストは、コンテキストの状態数の 2 乗に比例して増えます。
 
-`Ctxget` は `CTXGET` を送り、コンテキストが持つアイテムごとに `ContextState` をひとつ、変化が古い順に返します。未知のコンテキストは空のベクタになります。
+`Ctxget` は `CTXGET` を送り、コンテキストが持つアイテムごとに `ContextState` をひとつ、最後の変更が古い順に返します。未知のコンテキストは空のベクタになります。
 
 ```cpp
 struct ContextState {
@@ -328,7 +328,7 @@ struct ContextState {
 | `Sim`、`Rec` | 必須。`kEvents`、`kVectors`、`kFusion` のいずれか。常に `mode=` を送る |
 | `Simv`、`Top` | なし。ベクトル検索と人気による検索には、順位づけの方法がひとつしかない |
 
-オプションの型は互いを拡張しているため、各欄はサーバーが受け付けるコマンドにだけ存在します。
+オプションの型は互いを拡張しているため、各フィールドはサーバーが受け付けるコマンドにだけ存在します。
 
 | 型 | 追加するもの | 使うコマンド |
 |---|---|---|
@@ -337,12 +337,12 @@ struct ContextState {
 | `SimOptions`（`SimvOptions` を拡張） | `adaptive`、`explain`、`events_norm`、`fusion_method` | `Sim` と、以下すべて |
 | `RecOptions`（`SimOptions` を拡張） | `max_seeds`、`exclude_seen`、`explore` | `Rec` |
 
-未設定の省略可能な欄はコマンドから省かれ、サーバーの既定値が有効なままになります。各欄は次のとおりです。
+未設定の省略可能なフィールドはコマンドから省かれ、サーバーの既定値が有効なままになります。各フィールドは次のとおりです。
 
-| 欄 | 値と効果 |
+| フィールド | 値と効果 |
 |---|---|
-| `filter` | メタデータのフィルタ式。書いたとおりに送られるので、中の値の引用は自分で行う。文法は [TCP プロトコル](/ja/docs/protocol)にある |
-| `exclude` | アイテム ID。引用が必要なときは、クライアントが各 ID を引用する |
+| `filter` | メタデータのフィルタ式。書いたとおりに送られるので、中の値を引用符で囲むのは呼び出し側の役目。文法は [TCP プロトコル](/ja/docs/protocol)にある |
+| `exclude` | アイテム ID。引用符が必要な ID は、クライアントが囲む |
 | `diversify` | `Diversify{field, limit}`。`field` の値ごとに残す結果を制限する |
 | `min_score` | これを下回るスコアの行を落とす |
 | `explain` | 行ごとのスコアの内訳を要求する |
@@ -354,9 +354,9 @@ struct ContextState {
 
 `events_norm` と `fusion_method` の値の意味は、[統合検索](/ja/docs/fusion)と[イベントと共起](/ja/docs/events-and-co-occurrence)にあります。
 
-3 つの欄は、特定のモードでだけ効きます。それ以外の組み合わせは、`kInvalidClientArgument` とサーバーの文面でローカルに拒否されます。
+3 つのフィールドは、特定のモードでだけ効きます。それ以外の組み合わせは、`kInvalidClientArgument` とサーバーの文面でローカルに拒否されます。
 
-| 欄 | 使えるモード | それ以外のときの拒否文面 |
+| フィールド | 使えるモード | それ以外のときの拒否文面 |
 |---|---|---|
 | `adaptive` | `SearchMode::kFusion` | `adaptive= applies only to mode=fusion` |
 | `fusion_method` | `SearchMode::kFusion` | `fusion_method= applies only to mode=fusion` |
@@ -377,7 +377,7 @@ auto found = client.Sim("item1", 10, SearchMode::kFusion, options);
 |---|---|
 | `results` | `SearchResultItem` の行（`id`、`score`）。スコアの高い順です。履歴のないコンテキストはエラーではなく、空の `results` になります |
 | `explain` | `explain` を要求したときは行ごとに `Explain` をひとつ、それ以外は空 |
-| `explored` | `explore` を要求し、サーバーが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主の行だけが入ります |
+| `explored` | `explore` を要求し、サーバーが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主結果の行だけが入ります |
 | `debug` | `std::optional<DebugInfo>`。デバッグモードが有効な間だけ設定されます |
 
 `Explain` は次を持ちます。
@@ -385,7 +385,7 @@ auto found = client.Sim("item1", 10, SearchMode::kFusion, options);
 - 行の `id`
 - 省略可能な成分の `event_score`、`event_score_normalized`、`vector_score`、`vector_score_normalized`。その行にない成分は未設定
 - `event_weight` と `vector_weight`
-- 行につながった `seeds`
+- その行を導いたシード（`seeds`）
 
 `DebugInfo` は `mode`、`query_time_us`、`candidates`、`results` を持ちます。
 
@@ -507,20 +507,20 @@ struct ServerInfo {
 };
 ```
 
+空いている接続の数は、`performance.max_connections` から `active_connections` と `http_active_connections` を引いた数です。上限は、`GetConfig()` が返すテキストの `performance.max_connections` です。
+
 `NvecdServerInfo_C` は、`struct_size` の後に同じメンバーを同じ順で持ちます。違いは 3 点です。
 
 - `bool` のメンバーは `int` です。
 - 型を持つ 3 つの行は、下の C の列挙型を使います。
-- 欠けることがある数の後ろには、`has_<name>` があります。
-
-空いている接続の数は、`performance.max_connections` から `active_connections` と `http_active_connections` を引いた数です。上限は、`GetConfig()` が返すテキストの `performance.max_connections` です。
+- 欠けることがある数値のメンバーの後ろには、`has_<name>` があります。
 
 `INFO` から欠けることがある行は 9 つです。
 
 - `process_*` の 4 行。サーバーが自分のプロセスの値を読めないときに欠けます。
 - `*system_memory*` の 5 行。システムの値を読めないときに欠けます。`system_memory_usage_ratio` は、合計が 0 と読めたときにも欠けます。
 
-9 つのうち 5 つは数、4 つはテキストです。行が欠けたときの読み方は次のとおりです。
+9 つのうち 5 つは数値、4 つは文字列です。行が欠けたときの読み方は次のとおりです。
 
 | メンバー | C++ | C |
 |---|---|---|
@@ -541,7 +541,7 @@ C のほかのテキストのメンバーは値の複製です。サーバーが
 
 値がメンバーの型として読めないとき、`Info()` は `kProtocolError` で失敗します。数として読めない値、`0` と `1` 以外のフラグ、集合にない語がこれに当たります。コメントの行とクライアントが知らないキーは読み飛ばすので、新しいサーバーが足した行で古いクライアントが壊れることはありません。
 
-`DumpStatus` と `CacheStats` は、応答のテキストを受け取ったまま返します。解析済みの形は次のとおりです。
+`DumpStatus` と `CacheStats` は、応答のテキストを受け取ったまま返します。解析済みの値は次のとおりです。
 
 | メソッド | 戻り値 | メンバー |
 |---|---|---|
@@ -564,7 +564,7 @@ struct SaveResult {
 | `snapshot.mode: fork`（既定） | false | まだ読めない。存在しないか、前のスナップショットのままの場合がある。コピーや読み込みの前に、`GetDumpStatus()` を繰り返し呼んで `status` が `DumpState::kCompleted` になるのを待つ |
 | `snapshot.mode: lock` | true | `Save` が返った時点で使える |
 
-`SendCommand` は、クラスが包んでいないコマンド（`SET`、`GET`、`SHOW VARIABLES` など）のための抜け道です。末尾の CRLF を除いた応答を返します。`ERROR` の応答は、ほかと同じく `Error` として返ります。
+`SendCommand` は、クラスがラップしていないコマンド（`SET`、`GET`、`SHOW VARIABLES` など）のための抜け道です。末尾の CRLF を除いた応答を返します。`ERROR` の応答は、ほかと同じく `Error` として返ります。
 
 NUL、CR、LF を含むコマンドは、1 バイトも送らずに `kInvalidClientArgument` でローカルに拒否されます。そのため、1 回の呼び出しが通信路に載せるコマンド行は、必ずひとつだけです。
 
@@ -573,8 +573,8 @@ NUL、CR、LF を含むコマンドは、1 バイトも送らずに `kInvalidCli
 すべてのメソッドは `nvecd::client::Expected<T>` を返します。
 
 - `bool` に文脈的に変換できます。
-- `*result` と `result->` で値に届きます。
-- `result.error()` で `Error` に届きます。
+- `*result` と `result->` で値を取り出せます。
+- `result.error()` で `Error` を取り出せます。
 
 `Error` は `code()`（`nvecd::client::ErrorCode`）、`message()`、`context()` を持ちます。
 
@@ -604,7 +604,7 @@ for (const auto& item : result->results) {
 | `kAlreadyConnected` | 7006 | 開いている接続に `Connect` を呼んだ |
 | `kConnectionClosed` | 7008 | サーバーが接続を閉じた |
 | `kInvalidClientArgument` | 7009 | 何も送る前にローカルで拒否した |
-| `kProtocolError` | 7011 | 応答が想定した形ではなかった |
+| `kProtocolError` | 7011 | 応答が想定した書式ではなかった |
 
 7000〜7099 は、クライアント自身が発行するコードです。7100〜7118 はサーバーのエラークラスで、`ERROR <TOKEN> <text>` の行のトークンごとにひとつあります。`message()` は、トークンの後ろの文面です。
 
@@ -630,7 +630,7 @@ for (const auto& item : result->results) {
 | `kShutdown` | 7117 | `SHUTDOWN` |
 | `kInternal` | 7118 | `INTERNAL` |
 
-7199 の `kUnknownServerError` は、このクライアントの版が知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバーのクラスも見分けられます。各トークンの意味は[プロトコル](/ja/docs/protocol)にあります。
+7199 の `kUnknownServerError` は、このバージョンのクライアントが知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバーのクラスも見分けられます。各トークンの意味は[プロトコル](/ja/docs/protocol)にあります。
 
 エラーの種類によって、その後の接続の扱いが変わります。
 
@@ -703,7 +703,7 @@ int main() {
 
 ## C API
 
-`nvecdclient_c.h` は、不透明な `NvecdClient_C*` の背後で同じ実装を包みます。FFI バインディングが使う面です。
+`nvecdclient_c.h` は、不透明な `NvecdClient_C*` を通して同じ実装を公開します。FFI バインディングはこちらを使います。
 
 コマンドを送るすべての関数は、成功なら `0`、失敗なら `-1` を返します。どの関数も境界を越えて例外を投げません。想定外の例外はラッパーで捕捉され、同じ失敗コードに変換されます。
 
@@ -730,12 +730,12 @@ typedef struct NvecdClientConfig_C {
 } NvecdClientConfig_C;
 ```
 
-必ず `nvecdclient_config_init()` から始めてください。`struct_size` と既定値（`"127.0.0.1"`、`11017`、`5000`、`65536`、Unix ソケットなし、READONLY の再試行なし）をすべて設定するので、その後は変えたい欄だけを代入します。
+必ず `nvecdclient_config_init()` から始めてください。`struct_size` と既定値（`"127.0.0.1"`、`11017`、`5000`、`65536`、Unix ソケットなし、READONLY の再試行なし）をすべて設定するので、その後は変えたいフィールドだけを代入します。
 
 `nvecdclient_create()` は、次のとき `NULL` を返します。
 
 - `config` が `NULL` のとき
-- `struct_size` が `0` か、最初に公開された配置より小さいとき
+- `struct_size` が `0` か、最初に公開されたレイアウトより小さいとき
 - 割り当てに失敗したとき
 
 構造体はコピーされるので、呼び出し側はすぐに解放してかまいません。`nvecdclient_is_connected()` は `1` か `0` を返します。
@@ -744,19 +744,19 @@ typedef struct NvecdClientConfig_C {
 
 ### バージョンつきの構造体
 
-呼び出し側が渡す構造体（設定とオプションの構造体）は、すべて `struct_size` で始まります。対応する `*_init` 関数がこれを設定します。欄は末尾に追加されるだけです。
+呼び出し側が渡す構造体（設定とオプションの構造体）は、すべて `struct_size` で始まります。対応する `*_init` 関数がこれを設定します。フィールドは末尾に追加されるだけです。
 
 ライブラリは呼び出し側の構造体を `struct_size` までしか読みません。古いヘッダでビルドしたプログラムは、新しいライブラリでもそのまま動きます。
 
 | 呼び出し側の `struct_size` | 結果 |
 |---|---|
-| `0`、または最初に公開された配置より小さい | 拒否される。`nvecdclient_create()` は `NULL`、そのほかの関数は `-1` と `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` を返す |
-| ライブラリの配置より小さい | `struct_size` より後ろの欄に既定値が入る |
-| ライブラリの配置より大きい | 受け入れる。超過分は無視する |
+| `0`、または最初に公開されたレイアウトより小さい | 拒否される。`nvecdclient_create()` は `NULL`、そのほかの関数は `-1` と `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` を返す |
+| ライブラリのレイアウトより小さい | `struct_size` より後ろのフィールドに既定値が入る |
+| ライブラリのレイアウトより大きい | 受け入れる。超過分は無視する |
 
-ライブラリが確保する構造体（`NvecdSearchResponse_C`、`NvecdContextStates_C`、`NvecdServerInfo_C`、`NvecdDumpStatus_C`、`NvecdCacheStatistics_C`）には、ライブラリが作った配置の大きさが入ります。
+ライブラリが確保する構造体（`NvecdSearchResponse_C`、`NvecdContextStates_C`、`NvecdServerInfo_C`、`NvecdDumpStatus_C`、`NvecdCacheStatistics_C`）には、ライブラリが作ったレイアウトの大きさが入ります。
 
-配列の要素の構造体（結果の行、explain の行、メタデータの組）に `struct_size` はなく、配置は固定です。
+配列の要素の構造体（結果の行、explain の行、メタデータの組）に `struct_size` はなく、レイアウトは固定です。
 
 ### データコマンド
 
@@ -781,16 +781,16 @@ int nvecdclient_ctxget(NvecdClient_C* client, const char* ctx, NvecdContextState
 
 `nvecdclient_metaset()` は `NvecdMetadataPair_C` の配列を受け取ります。各要素は `key`、`value`、`is_string` です。
 
-| `is_string` | 送られる形 | 制約 |
+| `is_string` | 送られる表現 | 制約 |
 |---|---|---|
 | 0 でない | 文字列として引用符つき | なし |
-| 0 | 裸のまま。サーバーが綴りから型を決める（`42`、`4.5`、`true`） | 空であるか、空白か二重引用符を含む値は、`NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` でローカルに拒否される |
+| 0 | 引用符なし。サーバーが綴りから型を決める（`42`、`4.5`、`true`） | 空であるか、空白か二重引用符を含む値は、`NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` でローカルに拒否される |
 
 `pairs` が `NULL` で `count` が `0` なら、アイテムのメタデータを消去します。
 
 `nvecdclient_itemdel()` は `ITEMDEL` を送り、サーバーがその ID を知っていたかどうかにかかわらず `0` を返します。`nvecdclient_ctxdel()` は `CTXDEL` を送り、サーバーがそのコンテキストを知っていたかどうかにかかわらず `0` を返します。
 
-`nvecdclient_ctxget()` は `*result` にコンテキストの状態を、変化が古い順に入れます。未知のコンテキストは `count == 0` かつ `states == NULL` になります。結果は `nvecdclient_free_context_states()` で解放します。この関数は、各 `id`、`states` 配列、構造体そのものを解放します。
+`nvecdclient_ctxget()` は `*result` にコンテキストの状態を、最後の変更が古い順に入れます。未知のコンテキストは `count == 0` かつ `states == NULL` になります。結果は `nvecdclient_free_context_states()` で解放します。この関数は、各 `id`、`states` 配列、構造体そのものを解放します。
 
 ```c
 typedef struct NvecdContextState_C {
@@ -830,14 +830,14 @@ int nvecdclient_top(NvecdClient_C* client, uint32_t top_k,
 | `NvecdSimOptions_C` | `nvecdclient_sim_options_init()` |
 | `NvecdRecOptions_C` | `nvecdclient_rec_options_init()` |
 
-各構造体は、直前の構造体の欄を同じ順で繰り返してから自分の欄を加えます。そのため、C++ の規則がそのまま当てはまります。同じ欄が同じコマンドにだけ存在し、同じ組み合わせが `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` とサーバーの文面で拒否されます。
+各構造体は、直前の構造体のフィールドを同じ順で繰り返してから自分のフィールドを加えます。そのため、C++ の規則がそのまま当てはまります。同じフィールドが同じコマンドにだけ存在し、同じ組み合わせが `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` とサーバーの文面で拒否されます。
 
-省略可能な欄は、対になる `has_` の欄が 0 でないときだけ送られます。`filter`、`exclude`、`explain` には対になる欄がありません。
+省略可能なフィールドは、対になる `has_` のフィールドが 0 でないときだけ送られます。`filter`、`exclude`、`explain` には対になるフィールドがありません。
 
-| 欄 | 有効にする条件 | 値 |
+| フィールド | 有効にする条件 | 値 |
 |---|---|---|
 | `filter` | `NULL` か `""` で指定なし | 書いたとおりに送られる |
-| `exclude` | `exclude_count` 個のアイテム ID の配列 | 引用が必要な ID は、クライアントが引用する |
+| `exclude` | `exclude_count` 個のアイテム ID の配列 | 引用符が必要な ID は、クライアントが囲む |
 | `explain` | 単なるフラグ | |
 | `diversify_field`、`diversify_limit` | `has_diversify` が 0 でない | |
 | `min_score` | `has_min_score` が 0 でない | |
@@ -851,14 +851,14 @@ int nvecdclient_top(NvecdClient_C* client, uint32_t top_k,
 
 成功すると、`*result` には呼び出し側が所有するヒープ上の `NvecdSearchResponse_C` が入ります。
 
-| 欄 | 内容 |
+| フィールド | 内容 |
 |---|---|
 | `results`、`count` | `NvecdSearchResultItem_C` の行（`id`、`score`）。スコアの高い順で、`count` が 0 なら `NULL` |
 | `explain`、`explain_count` | `explain` を要求したときの `NvecdExplain_C` の行。それ以外は `NULL` |
 | `explored`、`explored_count` | `# EXPLORE` の行。ないときは `NULL` |
-| `has_debug`、`debug_mode`、`debug_query_time_us`、`debug_candidates`、`debug_results` | `# DEBUG` ブロック。`debug_*` の欄が有効なのは `has_debug` が 0 でないときだけです |
+| `has_debug`、`debug_mode`、`debug_query_time_us`、`debug_candidates`、`debug_results` | `# DEBUG` ブロック。`debug_*` のフィールドが有効なのは `has_debug` が 0 でないときだけです |
 
-`NvecdExplain_C` は `id`、`event_weight`、`vector_weight`、`seed_count` つきの `seeds` 配列、省略可能な 4 つの成分 `event_score`、`event_score_normalized`、`vector_score`、`vector_score_normalized` を持ちます。成分が有効なのは、対応する `has_` の欄が 0 でないときだけです。
+`NvecdExplain_C` は `id`、`event_weight`、`vector_weight`、`seed_count` つきの `seeds` 配列、省略可能な 4 つの成分 `event_score`、`event_score_normalized`、`vector_score`、`vector_score_normalized` を持ちます。成分が有効なのは、対応する `has_` のフィールドが 0 でないときだけです。
 
 応答は `nvecdclient_free_search_response()` で解放します。入れ子になったすべての配列と文字列、応答自身を一度に解放します。メンバーを個別に解放すると二重解放になります。失敗したときは `*result` が `NULL` になります。
 
@@ -902,7 +902,7 @@ int nvecdclient_send_command(NvecdClient_C* client, const char* command, char** 
 | `nvecdclient_dump_verify()` | `NVECDCLIENT_ERR_CORRUPT` | ファイルが使えない |
 | `nvecdclient_info()` | `NVECDCLIENT_ERR_PROTOCOL_ERROR` | 値がメンバーの型として読めない |
 
-ダンプの状態とキャッシュの統計には、2 つの形があります。
+ダンプの状態とキャッシュの統計には、取得方法が 2 通りあります。
 
 | 関数 | 戻り値 |
 |---|---|
@@ -1019,7 +1019,7 @@ int main(void) {
 
 ひとつのハンドルは、どちらの API でも複数のスレッドから同時に使えます。ハンドル上のコマンドは内部で直列化され、C のハンドルは呼び出したスレッドごとにエラーの枠をひとつ持つため、壊れたメッセージや解放済みのメッセージを読むことはありません。
 
-直列化は並列実行ではありません。遅いコマンドは、後ろに並んだコマンドを遅らせます。スレッドをまたいだスループットは、ひとつのハンドルの共有からではなく、それぞれ独自の接続を持つ複数のハンドルから得られます。
+直列化は並列実行ではありません。遅いコマンドは、後ろに並んだコマンドを遅らせます。複数スレッドでスループットを上げたいときは、ハンドルを共有せず、それぞれ接続を持つ複数のハンドルを使います。
 
 ::: warning 使用中のハンドルの破棄
 
@@ -1029,7 +1029,7 @@ int main(void) {
 
 ## 接続の再利用
 
-接続には TCP のハンドシェイクが必要で、`security.requirepass` が設定されていれば `AUTH` の往復も加わります。リクエストをまたいで開いたままのハンドルは、どちらも再び払わずに済みます。リクエストごとに接続するのではなく、長く保持するハンドル、またはその小さなプールを土台にします。
+接続には TCP のハンドシェイクが必要で、`security.requirepass` が設定されていれば `AUTH` の往復も加わります。開いたままのハンドルなら、この手間は最初の 1 回で済みます。リクエストごとに接続せず、長く使うハンドルか、その小さなプールを用意してください。
 
 `IsConnected()` が報告するのは、ローカルのソケットの状態です。到達可能かどうかは分かりません。直前のコマンド以降に消えたサーバーは、次のコマンドが通信路のエラーで失敗することで分かります。再接続するには、同じハンドルで `Connect()` を呼び直し、サーバーが要求するなら続けて `Auth` を呼びます。
 
@@ -1043,9 +1043,9 @@ C API は `ctypes` から直接呼び出せます。使うすべての関数に 
 
 :::
 
-下の `Structure` の定義は、C の構造体を同じ順で 1 欄ずつ写したものです。ライブラリと突き合わせる仕組みはないため、次の点に注意してください。
+下の `Structure` の定義は、C の構造体を同じ順で 1 フィールドずつ写したものです。ライブラリと突き合わせる仕組みはないため、次の点に注意してください。
 
-- 例のように、ライブラリは版つきの名前で読み込みます。違う ABI の版のライブラリしかインストールされていないとき、古い定義のまま呼び出すのではなく、読み込みが失敗します。
+- 例のように、ライブラリはバージョンつきの名前で読み込みます。ABI バージョンの違うライブラリしかインストールされていないときは、読み込みが失敗するので、古い定義がそのライブラリを呼び出すことはありません。
 - ライブラリを新しい `SOVERSION` に上げるときは、`Structure` の定義と名前を一緒に直します。
 - 設定は手で組み立てず、`nvecdclient_config_init()` で作ります。そうすれば `struct_size` が常に正しくなります。
 
@@ -1168,7 +1168,7 @@ lib.nvecdclient_destroy(client)
 
 `nvecdclient_get_last_error` はハンドルを引数に取り、`restype` は `c_char_p` でなければなりません。どちらも書き忘れやすく、書き忘れるとエラーにならず間違った答えが返ります。
 
-`is_string` を `0` にして渡したメタデータの値は裸のまま送られるため、空であったり、空白や二重引用符を含んだりしてはいけません。
+`is_string` を `0` にして渡したメタデータの値は引用符なし送られるため、空であったり、空白や二重引用符を含んだりしてはいけません。
 
 ほかの FFI 層でも規則は同じです。すべてのシグネチャを宣言し、所有権の表に従い、失敗の直後に `nvecdclient_get_last_error_code(handle)` と `nvecdclient_get_last_error(handle)` を読みます。バインディングが何を宣言すべきかは、ヘッダが基準です。
 
