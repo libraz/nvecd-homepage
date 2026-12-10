@@ -73,6 +73,8 @@ A failure in either step is a failed snapshot, reported as such, not a warning a
 
 A save to a path that already holds a checkpointed snapshot replaces the file before its new sidecar exists. For a moment the old sidecar describes bytes that are gone. To cover that window, before such a save writes anything, the existing snapshot and its sidecar are hard-linked under a hidden name, `.<name>.prev<extension>` (for `nvecd.nvec`, `.nvecd.nvec.prev.nvec`). Recovery treats the preserved pair as an ordinary candidate.
 
+<DocDiagram name="checkpoint-crash-points" alt="One save over a checkpointed snapshot in six steps, with the recovery base a crash in each gap leaves: the previous pair until the rename, the preserved .prev pair between the rename and the sidecar, then the new snapshot with a longer WAL, and finally the new snapshot with the WAL truncated." />
+
 | Situation | Result |
 |---|---|
 | Crash inside the window | Recovery uses the previous generation |
@@ -374,7 +376,7 @@ In lock mode the same command answers `OK DUMP_SAVED /var/lib/nvecd/snapshots/ba
 
 A fork-mode save is finished when `DUMP STATUS` reports `completed` for the path that was requested. Over HTTP, poll `GET /dump/status` after a `POST /dump/save` that answered `"completed":false`. Then read `file_size`; `failed` carries the reason. Only after that is the file safe to copy or verify. `INFO` shows the same figures as `snapshot_last_size_bytes` and `snapshot_last_duration_ms`.
 
-One snapshot session runs at a time. A session is a lock-mode save, a load, or a background save from its capture until its child has been reaped.
+One snapshot session runs at a time. A session is a lock-mode save, a load, or a background save from its capture until its durability handshake has finished.
 
 - A `DUMP SAVE` or `DUMP LOAD` that arrives while another session is running is refused, not queued, with `ERROR SNAPSHOT_BUSY Another snapshot is already in progress`, whichever operation is running.
 - The `snapshot_refused` log line is the only place that names the session holding the slot. `requested` is the refused operation (`save`, `load` or `cleanup`), `reason` names the running session (listed under [Log reasons](/docs/configuration#log-reasons)), and `child_pid` is the background save's child while one exists.
@@ -445,6 +447,8 @@ END
 
 Issuing `DUMP STATUS` also publishes a finished background snapshot's outcome. On a server with no snapshot scheduler running, that is how the writer leaves `in_progress`.
 
+<DocDiagram name="dump-save-lifecycle" alt="DUMP STATUS moves from idle to in_progress when a save starts: the child writes, the session thread reaps it and runs the handshake, and the outcome waits until a scheduler tick, DUMP STATUS or the next DUMP SAVE publishes it as completed or failed. DUMP SAVE and DUMP LOAD get SNAPSHOT_BUSY meanwhile." />
+
 ## Automated snapshots
 
 ```yaml
@@ -464,7 +468,7 @@ snapshot:
 - A pruned snapshot's `.walseq` sidecar is removed with it, sidecar first, so no orphaned sidecar accumulates.
 - Cleanup runs after a fork child has been reaped, not while one is in flight. A newly started snapshot therefore cannot appear after the file count was taken and leave `retain + 1` files behind.
 
-Each scheduler tick also publishes the outcome of a finished background snapshot. That moves the writer out of `in_progress` so the next snapshot can start. The durability handshake itself does not wait for that tick; the session's own thread has already run it. On a server with the scheduler disabled, the next `DUMP SAVE` or `DUMP STATUS` publishes the outcome instead.
+Each scheduler tick also publishes the outcome of a finished background snapshot, which moves the writer out of `in_progress`. The tick is one of three publishers: `DUMP STATUS` and the next `DUMP SAVE` publish a finished outcome too, so a `DUMP SAVE` never waits for a tick. The durability handshake itself waits for none of them; the session's own thread has already run it.
 
 ### Decay maintenance without a WAL
 
