@@ -294,20 +294,21 @@ HNSW のリンクは 4 バイトの ID です。1 ノードが持つのは、第
 
 - 各エントリは、`METASET` がそのアイテムに与えたフィールドを持ちます。フィールドは、フィールド名の文字列と、値（文字列、整数、浮動小数点数、bool のいずれか）の組です。
 - メモリは、メタデータを持つアイテムの数とそのフィールド数の積に、文字列のキーと値の長さを加えた分だけ増えます。
-- 上限を決める設定は `memory.limit_mb` だけで、プロセスが上限に達すると `METASET` を拒否します。メタデータのメモリを報告する `INFO` のフィールドも、メトリクスもありません。
+- 上限を決める設定は `memory.limit_mb` だけで、プロセスが上限に達すると `METASET` を拒否します。メタデータのメモリは `INFO` の `metadata_bytes` が報告し、`used_memory_bytes` に含まれます。
 
 合計は見積もらず、次のフィールドで実測値を読んでください。
 
 | フィールド | 報告するもの |
 |---|---|
-| `used_memory_bytes`（`INFO`） | `events_bytes`、`vectors_bytes`、`cooccurrence_bytes` の合計 |
+| `used_memory_bytes`（`INFO`） | `events_bytes`、`vectors_bytes`、`cooccurrence_bytes`、`metadata_bytes` の合計 |
 | `vector_matrix_bytes`（`INFO`） | ベクトル行列だけの大きさ。ベクトル数と次元と 4 の積 |
 | `nvecd_memory_bytes`（HTTP のメトリクスエンドポイント） | `used_memory_bytes` と同じ合計 |
+| `metadata_bytes`（`INFO`） | メタデータストアだけの大きさ |
 | `cache_memory_bytes` | キャッシュ |
 | `ann_index_bytes` | 近似インデックス |
 | `process_rss_bytes` | プラットフォームが答えられる場合に、オペレーティングシステムがプロセスに割り当てている量 |
 
-`used_memory_bytes` と `nvecd_memory_bytes` は、キャッシュ、近似インデックス、メタデータストアを含みません。メタデータを含むのは `process_rss_bytes` だけです。これらのどれもアロケーターのオーバーヘッドを含まないため、マシンのサイジングはオペレーティングシステムが報告するプロセスの値に対して行い、これらは内訳の把握に使ってください。
+`used_memory_bytes` と `nvecd_memory_bytes` は、キャッシュと近似インデックスを含みません。この 2 つは `cache_memory_bytes` と `ann_index_bytes` が報告します。これらのどれもアロケーターのオーバーヘッドを含まないため、マシンのサイジングはオペレーティングシステムが報告するプロセスの値に対して行い、これらは内訳の把握に使ってください。
 
 ### メモリの上限
 
@@ -349,7 +350,7 @@ nvecd-cli INFO
 | メモリ逼迫 | `memory_health`。サーバー自身の判断 |
 | キャッシュの代表値 | `cache_hit_rate`。キャッシュの統計と同じ値 |
 | コマンドグループ別 | `cmdstat_*` の行。呼び出し数と失敗数 |
-| ほかの数値の前提となるデータ量 | `tracked_ids`、`contexts`、`vectors`、`total_events` |
+| ほかの数値の前提となるデータ量 | `tracked_ids`、`contexts`、`vectors`、`metadata_items`、`total_events` |
 
 #### 拒否された接続
 
@@ -434,7 +435,7 @@ curl http://localhost:8080/metrics
 | パターン | 意味 |
 |---|---|
 | `vecset` の `nvecd_commands_total` が伸びながら `nvecd_cache_hit_ratio` が下がる | 書き込みによる無効化が、読み取りによる再格納を上回っている |
-| `nvecd_vectors` が横ばいのまま `nvecd_memory_bytes` が伸びる | 増えているのはイベント側 |
+| `nvecd_vectors` が横ばいのまま `nvecd_memory_bytes` が伸びる | 増えているのはイベント側かメタデータ側。`events_bytes`、`cooccurrence_bytes`、`metadata_bytes` で見分けられる |
 
 ### ヘルスエンドポイント
 
@@ -445,7 +446,7 @@ curl http://localhost:8080/metrics
 | `GET /health` | タイムスタンプ付きの単純な生存確認 |
 | `GET /health/live` | 生存プローブ。プロセスが動いている間は 200 |
 | `GET /health/ready` | 準備プローブ。準備できていれば 200、`DUMP LOAD` の間とレプリカが全体同期を取り込んでいる間は 503 |
-| `GET /health/detail` | コンポーネントごとの状態、稼働時間、イベントストア・ベクトルストア・共起インデックスの件数 |
+| `GET /health/detail` | コンポーネントごとの状態、稼働時間、イベントストア・ベクトルストア・共起インデックス・メタデータストアの件数 |
 | `GET /health/primary` | 書き込みの振り分け。書き込みを受けるノードでは 200、それ以外では 503 |
 
 ::: tip ロードバランサーには /health/ready
@@ -465,6 +466,7 @@ curl -s http://localhost:8080/health/detail
 | `vector_store` | ベクトル数と次元 |
 | `event_store` | コンテキスト数とイベント数 |
 | `cooccurrence_index` | 共起の相手を持つアイテムの数 |
+| `metadata_store` | メタデータのマップを持つアイテムの数 |
 
 ## 遅いクエリの切り分け
 
@@ -476,7 +478,7 @@ curl -s http://localhost:8080/health/detail
 4. モードが、問いに必要な以上の仕事をしていないか確認します。`mode=vectors` で答えられる問いを統合検索で投げれば、両方のシグナルのコストを払います。
 5. コーパスサイズとインデックスの種類を突き合わせます。`flat` はすべてを走査するので、コーパスがレイテンシの予算を超えて育ったのなら、必要なのはチューニングではなく構造の見直しです。
 
-レイテンシではなくメモリが問題なら、プロセスの RSS（`INFO` の `process_rss_bytes`）を、個別の値と比べます。イベント・ベクトル・共起インデックスは `used_memory_bytes`（`nvecd_memory_bytes`）、キャッシュは `cache_memory_bytes`、近似インデックスは `ann_index_bytes` です。差として残るのは、メタデータとアロケーターのオーバーヘッドです。伸びている側を抑えます。
+レイテンシではなくメモリが問題なら、プロセスの RSS（`INFO` の `process_rss_bytes`）を、個別の値と比べます。`used_memory_bytes`（`nvecd_memory_bytes`）はイベント、ベクトル、共起、メタデータの各ストアの合計で、`events_bytes`、`vectors_bytes`、`cooccurrence_bytes`、`metadata_bytes` でどのストアかを見分けられます。キャッシュは `cache_memory_bytes`、近似インデックスは `ann_index_bytes` です。伸びている側を抑えます。
 
 | 伸びている側 | 抑える手段 |
 |---|---|

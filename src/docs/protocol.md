@@ -965,12 +965,13 @@ cmdstat_replication: calls=0,failed=0
 cmdstat_other: calls=0,failed=0
 
 # Memory
-used_memory_bytes: 1672
-used_memory_human: 1.63KB
+used_memory_bytes: 1880
+used_memory_human: 1.84KB
 vector_matrix_bytes: 0
 events_bytes: 960
 vectors_bytes: 416
 cooccurrence_bytes: 296
+metadata_bytes: 208
 ann_index_bytes: 0
 ann_stash_bytes: 0
 memory_limit_bytes: 0
@@ -1002,6 +1003,7 @@ tracked_ids: 0
 contexts: 0
 vectors: 0
 dimension: 0
+metadata_items: 0
 total_events: 0
 deleted_items: 0
 deleted_item_events_dropped: 0
@@ -1044,9 +1046,10 @@ Flags print as `0` or `1`. HTTP `/info` uses the same key names.
 
 | Row | Meaning |
 |---|---|
-| `used_memory_bytes` | memory held by the event, vector and co-occurrence stores: the sum of `events_bytes`, `vectors_bytes` and `cooccurrence_bytes` |
+| `used_memory_bytes` | memory held by the event, vector, co-occurrence and metadata stores: the sum of `events_bytes`, `vectors_bytes`, `cooccurrence_bytes` and `metadata_bytes` |
 | `used_memory_human` | `used_memory_bytes` with the unit and precision of a byte count (`1.63KB`, `0B`) |
 | `vector_matrix_bytes` | the vector matrix alone (`vectors × dimension × 4`) |
+| `metadata_bytes` | memory held by the metadata store; part of `used_memory_bytes` |
 | `ann_index_bytes` | the ANN index's own memory; 0 without an index |
 | `ann_stash_bytes` | the part of the ANN index holding the old rows of replaced vectors until the next rebuild; 0 without an index |
 | `memory_limit_bytes` | `memory.limit_mb` in bytes; 0 when no limit is set |
@@ -1057,6 +1060,7 @@ Flags print as `0` or `1`. HTTP `/info` uses the same key names.
 | `wal_replay_records_skipped` | running count of WAL records that recovery could not restore, described in [Persistence](/docs/persistence) |
 | `deleted_items` | number of IDs on the deleted list |
 | `deleted_item_events_dropped` | number of events dropped because their item was on the deleted list, counted from server start or the last `DUMP LOAD`; unlike the list, the count is not saved in a snapshot |
+| `metadata_items` | number of items with a metadata map stored; an item whose map was emptied by `METASET` with no pairs still counts until `ITEMDEL` removes it |
 | `total_events` | number of events that changed a context's state; an event that changed nothing, and one the deduplication window dropped, is not in it |
 
 The `# Cache` section always has its rows, all 0 when no cache is attached. It carries the `CACHE STATS` rows of the same names, so `cache_enabled` tells the two cases apart.

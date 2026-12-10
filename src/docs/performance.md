@@ -294,20 +294,21 @@ Metadata memory has no formula either. The metadata store is a hash map keyed by
 
 - An entry holds the fields `METASET` gave that item, each a field-name string and a value that is a string, an integer, a floating-point number or a bool.
 - It grows with the number of items that carry metadata times their field count, plus the length of string keys and values.
-- Only `memory.limit_mb` caps it, by refusing `METASET` once the process reaches the limit. No `INFO` field or metric reports it.
+- Only `memory.limit_mb` caps it, by refusing `METASET` once the process reaches the limit. `metadata_bytes` in `INFO` reports it, and it is part of `used_memory_bytes`.
 
 Rather than estimating the total, read it:
 
 | Field | Reports |
 |---|---|
-| `used_memory_bytes` (`INFO`) | The sum of `events_bytes`, `vectors_bytes` and `cooccurrence_bytes` |
+| `used_memory_bytes` (`INFO`) | The sum of `events_bytes`, `vectors_bytes`, `cooccurrence_bytes` and `metadata_bytes` |
 | `vector_matrix_bytes` (`INFO`) | The vector matrix alone: vectors times dimension times four |
 | `nvecd_memory_bytes` (HTTP metrics endpoint) | The same total as `used_memory_bytes` |
+| `metadata_bytes` (`INFO`) | The metadata store alone |
 | `cache_memory_bytes` | The cache |
 | `ann_index_bytes` | The ANN index |
 | `process_rss_bytes` | What the operating system holds for the process, where the platform can tell |
 
-`used_memory_bytes` and `nvecd_memory_bytes` exclude the cache, the ANN index and the metadata store; only `process_rss_bytes` includes metadata. None of these fields includes allocator overhead. Size the machine against what the operating system reports for the process, and use these fields to attribute it.
+`used_memory_bytes` and `nvecd_memory_bytes` exclude the cache and the ANN index, which `cache_memory_bytes` and `ann_index_bytes` report. None of these fields includes allocator overhead. Size the machine against what the operating system reports for the process, and use these fields to attribute it.
 
 ### Memory limit
 
@@ -349,7 +350,7 @@ The response is grouped into sections and ends with `END`. These fields answer t
 | Memory pressure | `memory_health`, the server's own assessment |
 | Cache headline | `cache_hit_rate`, repeated from the cache |
 | Per command group | The `cmdstat_*` lines: calls and failures |
-| Data volume the rest applies to | `tracked_ids`, `contexts`, `vectors` and `total_events` |
+| Data volume the rest applies to | `tracked_ids`, `contexts`, `vectors`, `metadata_items` and `total_events` |
 
 #### Refused connections
 
@@ -434,7 +435,7 @@ Alert on the rate of change:
 | Pattern | Meaning |
 |---|---|
 | `nvecd_cache_hit_ratio` falls while `nvecd_commands_total` for `vecset` rises | Writes are invalidating faster than reads can repopulate |
-| `nvecd_memory_bytes` rises while `nvecd_vectors` is flat | The growth is on the event side |
+| `nvecd_memory_bytes` rises while `nvecd_vectors` is flat | The growth is on the event or metadata side; `events_bytes`, `cooccurrence_bytes` and `metadata_bytes` tell them apart |
 
 ### Health endpoints
 
@@ -445,7 +446,7 @@ There are five endpoints. None is counted, so probing them does not move the com
 | `GET /health` | A bare liveness answer with a timestamp |
 | `GET /health/live` | Liveness probe; 200 while the process is running |
 | `GET /health/ready` | Readiness probe; 200 when ready, 503 during `DUMP LOAD` and while a replica installs a full sync |
-| `GET /health/detail` | Per-component status, uptime, and counts for the event store, vector store and co-occurrence index |
+| `GET /health/detail` | Per-component status, uptime, and counts for the event store, vector store, co-occurrence index and metadata store |
 | `GET /health/primary` | Write routing; 200 on the node that takes writes, 503 elsewhere |
 
 ::: tip Probe readiness behind a load balancer
@@ -465,6 +466,7 @@ The response carries `status`, `uptime_seconds` and a `components` object:
 | `vector_store` | The vector count and dimension |
 | `event_store` | The context and event counts |
 | `cooccurrence_index` | The number of items with neighbours |
+| `metadata_store` | The number of items with a metadata map |
 
 ## Diagnosing a slow query
 
@@ -476,7 +478,7 @@ Work through the settings in the order they affect cost.
 4. Check whether the mode does more work than the question needs. A fusion query where `mode=vectors` would answer pays for both signals.
 5. Check the corpus size against the index type. A `flat` index scans everything. If the corpus has outgrown the latency budget, the answer is structural, not a tuning one.
 
-For memory rather than latency, compare the process RSS (`process_rss_bytes` in `INFO`) with the separate figures: `used_memory_bytes` (`nvecd_memory_bytes`) for the event, vector and co-occurrence stores, `cache_memory_bytes` for the cache and `ann_index_bytes` for the ANN index. What is left over is metadata and allocator overhead. Bound the side that is growing:
+For memory rather than latency, compare the process RSS (`process_rss_bytes` in `INFO`) with the separate figures. `used_memory_bytes` (`nvecd_memory_bytes`) covers the event, vector, co-occurrence and metadata stores, and `events_bytes`, `vectors_bytes`, `cooccurrence_bytes` and `metadata_bytes` tell those sides apart. `cache_memory_bytes` covers the cache and `ann_index_bytes` the ANN index. Bound the side that is growing:
 
 | Growing side | Bound it with |
 |---|---|

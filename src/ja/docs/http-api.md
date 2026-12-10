@@ -915,6 +915,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
     "deleted_item_events_dropped": 0,
     "deleted_items": 0,
     "dimension": 0,
+    "metadata_items": 0,
     "total_events": 0,
     "tracked_ids": 0,
     "vectors": 0
@@ -941,6 +942,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
     "memory_health": "healthy",
     "memory_limit_bytes": 0,
     "memory_limited": false,
+    "metadata_bytes": 208,
     "process_rss_bytes": 12189696,
     "process_rss_human": "11.6MB",
     "process_rss_peak_bytes": 12189696,
@@ -948,8 +950,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
     "system_memory_usage_ratio": 0.4418,
     "total_system_memory_bytes": 137438953472,
     "total_system_memory_human": "128GB",
-    "used_memory_bytes": 1672,
-    "used_memory_human": "1.63KB",
+    "used_memory_bytes": 1880,
+    "used_memory_human": "1.84KB",
     "vector_matrix_bytes": 0,
     "vectors_bytes": 416
   },
@@ -1014,13 +1016,13 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | `commandstats` | TCP の `INFO` の `# Commandstats` セクションと同じ、コマンドグループ別の呼び出し数と失敗数 |
 | `memory` | メモリの値。各キーの意味は表の下の一覧にある |
 | `cache` | 行は常にそろっている。キャッシュが接続されていなければ、すべて 0 で、`cache_enabled` は `false` |
-| `data` | ストアの値。`total_events` は状態を変えたイベントの数、`tracked_ids` は共起インデックスが把握しているアイテムの数。`deleted_items` と `deleted_item_events_dropped` は、TCP の `INFO` の同名の行と同じ値 |
+| `data` | ストアの値。`total_events` は状態を変えたイベントの数、`tracked_ids` は共起インデックスが把握しているアイテムの数、`metadata_items` はメタデータのマップを保存しているアイテムの数。`deleted_items` と `deleted_item_events_dropped` は、TCP の `INFO` の同名の行と同じ値 |
 | `maintenance` | `decay_last_duration_ms` は直近の減衰が共起インデックスを排他的にロックしていた時間、`cooccurrence_pairs` は有向の共起のペアの数。`snapshot_last_size_bytes` と `snapshot_last_duration_ms` は直近に成功したスナップショットの値（初回の前は 0） |
 | `replication` | `GET /replication/status` の本体から `status` メンバーを除いたもの。`# Replication` セクションのキーを持ち、レプリカごとの行は配列 `replicas` になる。[レプリケーション](/ja/docs/replication#監視)を参照 |
 
 `memory` のキーは次のとおりです。
 
-- `memory.used_memory_bytes`: 3 つのストアが保持するメモリで、`events_bytes`、`vectors_bytes`、`cooccurrence_bytes` の合計。
+- `memory.used_memory_bytes`: 4 つのストアが保持するメモリで、`events_bytes`、`vectors_bytes`、`cooccurrence_bytes`、`metadata_bytes` の合計。
 - `vector_matrix_bytes`: ベクトル行列だけの大きさ。
 - `memory.ann_index_bytes`、`ann_stash_bytes`、`memory_limit_bytes`、`memory_limited`: TCP の `INFO` の同名の行と同じ値。
 - `process_rss*`: プロセスのメモリ情報が読める場合にだけ現れる。
@@ -1291,6 +1293,7 @@ lock モードの保存はリクエストのスレッドで実行されるため
   "components": {
     "cooccurrence_index": {"status": "ok", "tracked_ids": 2},
     "event_store": {"contexts": 1, "status": "ok", "total_events": 4},
+    "metadata_store": {"metadata_items": 1, "status": "ok"},
     "server": {"loading": false, "status": "ready"},
     "vector_store": {"dimension": 4, "status": "ok", "vectors": 1}
   },
@@ -1312,6 +1315,7 @@ lock モードの保存はリクエストのスレッドで実行されるため
 | `event_store` | `contexts`、`total_events` |
 | `vector_store` | `vectors`、`dimension` |
 | `cooccurrence_index` | `tracked_ids` |
+| `metadata_store` | `metadata_items` |
 
 `GET /health/primary` — 書き込みの振り分け用のプローブです。書き込みを受けるノードでは `200` を返します。
 
@@ -1460,9 +1464,9 @@ nvecd_http_busy_workers 1
 # TYPE nvecd_wal_replay_records_skipped_total counter
 nvecd_wal_replay_records_skipped_total 0
 
-# HELP nvecd_memory_bytes Memory held by the event, vector and co-occurrence stores in bytes
+# HELP nvecd_memory_bytes Memory held by the event, vector, co-occurrence and metadata stores in bytes
 # TYPE nvecd_memory_bytes gauge
-nvecd_memory_bytes 1672
+nvecd_memory_bytes 1880
 
 # HELP nvecd_ann_index_bytes Memory held by the ANN index structure
 # TYPE nvecd_ann_index_bytes gauge
@@ -1511,6 +1515,10 @@ nvecd_contexts 0
 # HELP nvecd_vectors Vectors stored
 # TYPE nvecd_vectors gauge
 nvecd_vectors 0
+
+# HELP nvecd_metadata_items Items with a metadata map stored, an emptied one included
+# TYPE nvecd_metadata_items gauge
+nvecd_metadata_items 0
 
 # HELP nvecd_events_total Events that changed a context's state since start (deduplicated and no-op events excluded)
 # TYPE nvecd_events_total counter
@@ -1667,7 +1675,7 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_queued_connections` | gauge | `queued_connections` | リクエストがワーカースレッドを待っている TCP と Unix ソケットの接続の数 |
 | `nvecd_http_busy_workers` | gauge | `http_busy_workers` | HTTP のリクエストを処理中のワーカースレッドの数。`/metrics` を読んでいるリクエスト自身も含みます。HTTP のリクエストは待ち行列で待たないので、HTTP の飽和はこの数で見ます |
 | `nvecd_wal_replay_records_skipped_total` | counter | `wal_replay_records_skipped` | 起動時のリプレイが想定された欠落として読み飛ばした WAL レコードの数 |
-| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起インデックスの合計で、`used_memory_bytes` と同じ値です。キャッシュ、近似インデックス（ANN）、メタデータストアは含みません |
+| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起インデックス、メタデータストアの合計で、`used_memory_bytes` と同じ値です。キャッシュと近似インデックス（ANN）は含みません |
 | `nvecd_ann_index_bytes` | gauge | `ann_index_bytes` | 近似インデックスのメモリ。インデックスが無ければ 0 |
 | `nvecd_ann_stash_bytes` | gauge | `ann_stash_bytes` | そのうち、置き換えられたベクトルの古い行を次の再構築まで持っている部分 |
 | `nvecd_memory_limit_bytes` | gauge | `memory_limit_bytes` | `memory.limit_mb` をバイトにした値。上限が無ければ 0 |
@@ -1680,6 +1688,7 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_cache_hit_ratio` | gauge | `cache_hit_rate` | ヒット率（0 から 1） |
 | `nvecd_contexts` | gauge | `contexts` | 状態を 1 つ以上持つコンテキストの数 |
 | `nvecd_vectors` | gauge | `vectors` | 保存しているベクトルの数 |
+| `nvecd_metadata_items` | gauge | `metadata_items` | メタデータのマップを保存しているアイテムの数。空にしたマップも数えます |
 | `nvecd_events_total` | counter | `total_events` | 起動以降にコンテキストの状態を変えたイベントの数。重複除去ウィンドウで捨てられたイベントと変化のないイベントは数えない |
 | `nvecd_deleted_items` | gauge | `deleted_items` | `ITEMDEL` で恒久的に削除したアイテム ID の数 |
 | `nvecd_deleted_item_events_dropped_total` | counter | `deleted_item_events_dropped` | アイテムが削除済みだったために捨てたイベントの数 |

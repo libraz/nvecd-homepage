@@ -971,12 +971,13 @@ cmdstat_replication: calls=0,failed=0
 cmdstat_other: calls=0,failed=0
 
 # Memory
-used_memory_bytes: 1672
-used_memory_human: 1.63KB
+used_memory_bytes: 1880
+used_memory_human: 1.84KB
 vector_matrix_bytes: 0
 events_bytes: 960
 vectors_bytes: 416
 cooccurrence_bytes: 296
+metadata_bytes: 208
 ann_index_bytes: 0
 ann_stash_bytes: 0
 memory_limit_bytes: 0
@@ -1008,6 +1009,7 @@ tracked_ids: 0
 contexts: 0
 vectors: 0
 dimension: 0
+metadata_items: 0
 total_events: 0
 deleted_items: 0
 deleted_item_events_dropped: 0
@@ -1050,9 +1052,10 @@ END
 
 | 行 | 意味 |
 |---|---|
-| `used_memory_bytes` | イベント、ベクトル、共起の各ストアが保持するメモリ。`events_bytes`、`vectors_bytes`、`cooccurrence_bytes` の合計 |
+| `used_memory_bytes` | イベント、ベクトル、共起、メタデータの各ストアが保持するメモリ。`events_bytes`、`vectors_bytes`、`cooccurrence_bytes`、`metadata_bytes` の合計 |
 | `used_memory_human` | `used_memory_bytes` を単位付きのバイト数表記にした値（`1.63KB`、`0B`） |
 | `vector_matrix_bytes` | ベクトル行列だけの大きさ（`vectors × dimension × 4`） |
+| `metadata_bytes` | メタデータストアが保持するメモリ。`used_memory_bytes` に含まれる |
 | `ann_index_bytes` | 近似インデックス自身のメモリ。インデックスがなければ 0 |
 | `ann_stash_bytes` | 近似インデックスのうち、置き換えられたベクトルの古い行を次の再構築まで持っている部分。インデックスがなければ 0 |
 | `memory_limit_bytes` | `memory.limit_mb` をバイトにした値。上限がなければ 0 |
@@ -1063,6 +1066,7 @@ END
 | `wal_replay_records_skipped` | 復旧が復元できなかった WAL レコードの累計。[永続化](/ja/docs/persistence) で説明する |
 | `deleted_items` | 削除済みリストにある ID の数 |
 | `deleted_item_events_dropped` | アイテムが削除済みリストにあったために捨てたイベントの数。サーバーの起動時または直前の `DUMP LOAD` から数える。リストと違い、この数はスナップショットに保存されない |
+| `metadata_items` | メタデータのマップを保存しているアイテムの数。`METASET` を組なしで実行してマップを空にしたアイテムも、`ITEMDEL` で消すまで数えます |
 | `total_events` | コンテキストの状態を変えたイベントの数。何も変えなかったイベントと、重複排除の時間窓で捨てたイベントは含まない |
 
 `# Cache` セクションの行は常にそろっていて、キャッシュが付いていなければすべて 0 です。同名の行は `CACHE STATS` にもあるので、2 つの場合は `cache_enabled` で見分けます。
