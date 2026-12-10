@@ -1,0 +1,1086 @@
+/* ============================================================================
+   Landing page (src/index.md, src/ja/index.md; layout: page)
+   Everything is scoped to `.nv-landing`, the wrapper both index pages mount,
+   so the docs reading surface (docs.css, scoped to `.VPDoc`) is untouched.
+   The two lanes recur throughout: amber and segmented for events, violet and
+   solid for vectors, so the signals differ by shape as well as by hue.
+   ========================================================================== */
+
+.nv-landing {
+  --nv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nv-lane-w: 3px;
+
+  position: relative;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 32px 112px;
+}
+
+html[lang='ja'] .nv-landing h1,
+html[lang='ja'] .nv-landing h2,
+html[lang='ja'] .nv-landing h3 {
+  word-break: auto-phrase;
+}
+
+html[lang='ja'] .nv-landing p,
+html[lang='ja'] .nv-landing li {
+  line-height: 1.85;
+}
+
+/* ------------------------------------------------------------ Lane marks */
+/* events: segmented amber; vectors: solid violet; fusion: both side by side */
+.nv-landing {
+  --nv-lane-events: repeating-linear-gradient(180deg, var(--nv-event-2) 0 4px, transparent 4px 6px);
+  --nv-lane-vectors: linear-gradient(var(--vp-c-brand-2), var(--vp-c-brand-2));
+}
+
+/* full-bleed bands reach the viewport edges; clip them so the page never scrolls sideways */
+.nv-landing-page .VPPage {
+  overflow-x: clip;
+}
+
+/* --------------------------------------------------------------- Sections */
+.nv-sec {
+  margin-top: 120px;
+}
+
+.nv-landing .nv-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vp-c-brand-1);
+}
+
+.nv-landing .nv-eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+html[lang='ja'] .nv-landing .nv-eyebrow {
+  font-family: var(--vp-font-family-base);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.nv-landing h2.nv-h2 {
+  max-width: 24em;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  font-family: var(--nv-font-head);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+  text-wrap: balance;
+}
+
+html[lang='ja'] .nv-landing h2.nv-h2 {
+  font-size: 30px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.nv-landing .nv-sec__intro {
+  max-width: 68ch;
+  margin: 0 0 28px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.nv-landing .nv-sec__more {
+  margin: 22px 0 0;
+  font-size: 15px;
+}
+
+.nv-landing .nv-sec__more a,
+.nv-landing .nv-fact__link,
+.nv-landing .nv-use__guide,
+.nv-landing .nv-next a {
+  text-decoration: none;
+}
+
+.nv-landing .nv-sec__more a {
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .nv-landing .nv-sec__more a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* --------------------------------------------------------- Command chips */
+.nv-landing code.nv-cmd {
+  position: relative;
+  display: block;
+  padding: 7px 12px 7px 18px;
+  overflow-x: auto;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--vp-c-text-1);
+  background: var(--vp-code-block-bg);
+  border: 1px solid var(--nv-panel-border);
+  border-radius: 7px;
+}
+
+.nv-landing code.nv-cmd::before,
+.nv-landing code.nv-cmd::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: var(--nv-lane-w);
+  border-radius: 2px;
+}
+
+.nv-landing code.nv-cmd.is-events::before {
+  left: 7px;
+  background: var(--nv-lane-events);
+}
+
+.nv-landing code.nv-cmd.is-vectors::after {
+  left: 7px;
+  background: var(--nv-lane-vectors);
+}
+
+.nv-landing code.nv-cmd.is-fusion {
+  padding-left: 22px;
+}
+
+.nv-landing code.nv-cmd.is-fusion::before {
+  left: 6px;
+  background: var(--nv-lane-events);
+}
+
+.nv-landing code.nv-cmd.is-fusion::after {
+  left: 11px;
+  background: var(--nv-lane-vectors);
+}
+
+/* ------------------------------------------------------------------ Hero */
+.nv-hero {
+  padding-top: 36px;
+}
+
+.nv-landing h1.nv-hero__title {
+  margin: 0;
+  font-family: var(--nv-font-head);
+  font-size: clamp(34px, 4vw, 56px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.034em;
+  color: var(--vp-c-text-1);
+  text-wrap: balance;
+}
+
+html[lang='ja'] .nv-landing h1.nv-hero__title {
+  font-size: clamp(28px, 3.7vw, 50px);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  font-feature-settings: 'palt';
+  line-break: strict;
+}
+
+.nv-hero__line {
+  display: block;
+}
+
+/* Japanese phrases stay whole, so a narrow screen breaks only between them */
+html[lang='ja'] .nv-hero__unit {
+  white-space: nowrap;
+}
+
+/* one highlighter band per signal, behind ink type */
+.nv-mark {
+  padding: 0 0.04em;
+  white-space: nowrap;
+  background-repeat: no-repeat;
+  background-position: 0 80%;
+  background-size: 100% 0.42em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.nv-mark.is-events {
+  background-image: repeating-linear-gradient(90deg, rgba(245, 158, 11, 0.42) 0 0.46em, transparent 0.46em 0.58em);
+}
+
+.nv-mark.is-vectors {
+  background-image: linear-gradient(rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0.3));
+}
+
+.dark .nv-mark.is-events {
+  background-image: repeating-linear-gradient(90deg, rgba(251, 191, 36, 0.62) 0 0.46em, transparent 0.46em 0.58em);
+}
+
+.dark .nv-mark.is-vectors {
+  background-image: linear-gradient(rgba(167, 139, 250, 0.48), rgba(167, 139, 250, 0.48));
+}
+
+.nv-hero__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 48px;
+  align-items: end;
+  margin-top: 18px;
+}
+
+.nv-landing .nv-hero__lead {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+  text-wrap: pretty;
+}
+
+html[lang='ja'] .nv-landing .nv-hero__lead {
+  max-width: 42em;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.nv-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nv-landing .nv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nv-landing .nv-btn.is-brand {
+  color: var(--vp-button-brand-text);
+  background: var(--vp-button-brand-bg);
+}
+
+.nv-landing .nv-btn.is-alt {
+  color: var(--vp-c-text-1);
+  background: transparent;
+  border-color: var(--vp-c-divider);
+}
+
+.nv-landing .nv-btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nv-landing .nv-btn.is-brand:hover {
+    background: var(--vp-button-brand-hover-bg);
+  }
+
+  .nv-landing .nv-btn.is-alt:hover {
+    border-color: var(--vp-c-text-3);
+  }
+}
+
+.nv-hero__stage {
+  margin-top: 26px;
+}
+
+/* ------------------------------------------------------------- Use cases */
+.nv-landing ol.nv-uses__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.nv-landing .nv-use {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) 200px;
+  gap: 32px;
+  align-items: center;
+  margin: 0;
+  padding: 26px 0;
+  border-top: 1px solid var(--vp-c-divider);
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px);
+}
+
+.nv-use__want {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+.nv-use__num {
+  grid-row: 1 / 3;
+  padding-top: 3px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.nv-landing h3.nv-use__title {
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+html[lang='ja'] .nv-landing h3.nv-use__title {
+  letter-spacing: 0;
+}
+
+.nv-landing .nv-use__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.nv-use__cmds {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nv-landing .nv-use__guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 48px;
+  color: var(--vp-c-text-1);
+}
+
+.nv-use__guide-label {
+  grid-column: 1;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.nv-use__guide-name {
+  grid-column: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nv-use__guide .nv-arrow {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  color: var(--vp-c-brand-1);
+}
+
+.nv-landing .nv-use__guide:focus-visible,
+.nv-landing .nv-next a:focus-visible,
+.nv-landing .nv-fact__link:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nv-landing .nv-use__guide:hover .nv-use__guide-name {
+    color: var(--vp-c-brand-1);
+  }
+}
+
+/* ---------------------------------------------------------------- Bands */
+/* A band runs edge to edge; its content keeps the page column. */
+.nv-band {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding: 96px calc(50vw - 50%);
+}
+
+.nv-band.is-tint {
+  background: #f5f3fa;
+}
+
+.dark .nv-band.is-tint {
+  background: #121019;
+}
+
+/* The ink band carries the dark palette locally, in both themes (as the replay stage does). */
+.nv-band.is-ink {
+  --vp-c-text-1: #efecf8;
+  --vp-c-text-2: rgba(239, 236, 248, 0.76);
+  --vp-c-text-3: rgba(239, 236, 248, 0.58);
+  --vp-c-divider: rgba(196, 181, 253, 0.16);
+  --vp-c-brand-1: #c4b5fd;
+  --vp-c-brand-2: #a78bfa;
+  --vp-c-brand-3: #8b5cf6;
+  --vp-c-brand-soft: rgba(167, 139, 250, 0.2);
+  --vp-c-brand-softer: rgba(167, 139, 250, 0.08);
+  --nv-panel-border: rgba(196, 181, 253, 0.14);
+
+  color-scheme: dark;
+  color: var(--vp-c-text-1);
+  background: #14121c;
+}
+
+/* --------------------------------------------------------------- Lanes */
+.nv-lanes__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  margin-top: 40px;
+}
+
+.nv-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nv-lane__bar {
+  display: block;
+  height: 8px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+}
+
+.nv-lane.is-events .nv-lane__bar {
+  background: repeating-linear-gradient(90deg, var(--nv-event-2) 0 22px, transparent 22px 30px);
+}
+
+.nv-lane.is-vectors .nv-lane__bar {
+  background: var(--vp-c-brand-2);
+}
+
+.nv-landing .nv-lane__tag {
+  margin: 0;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[lang='ja'] .nv-landing .nv-lane__tag {
+  font-family: var(--vp-font-family-base);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.nv-landing .nv-lane.is-events .nv-lane__tag { color: var(--nv-event-1); }
+.nv-landing .nv-lane.is-vectors .nv-lane__tag { color: var(--vp-c-brand-1); }
+
+.nv-landing h3.nv-lane__label {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-text-1);
+}
+
+html[lang='ja'] .nv-landing h3.nv-lane__label {
+  font-size: 20px;
+  letter-spacing: 0;
+}
+
+.nv-landing .nv-lane__body {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.nv-lane .nv-cmd {
+  margin-top: 6px;
+}
+
+/* the lanes turn in from the middle of each column and meet at the centre */
+.nv-lanes__merge {
+  position: relative;
+  height: 72px;
+  margin-top: 14px;
+}
+
+.nv-lanes__merge span {
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  border-width: 0 0 4px;
+}
+
+.nv-lanes__merge .is-events {
+  left: calc(25% - 14px);
+  right: 50%;
+  border-left-width: 4px;
+  border-style: dashed;
+  border-color: var(--nv-event-2);
+  border-bottom-left-radius: 22px;
+}
+
+.nv-lanes__merge .is-vectors {
+  left: 50%;
+  right: calc(25% - 14px);
+  border-right-width: 4px;
+  border-style: solid;
+  border-color: var(--vp-c-brand-2);
+  border-bottom-right-radius: 22px;
+}
+
+/* the joined lane continues down into the result, both strokes side by side */
+.nv-lanes__merge::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: 0;
+  width: 8px;
+  height: 28px;
+  background:
+    repeating-linear-gradient(180deg, var(--nv-event-2) 0 6px, transparent 6px 9px) 0 0 / 4px 100% no-repeat,
+    linear-gradient(var(--vp-c-brand-2), var(--vp-c-brand-2)) 4px 0 / 4px 100% no-repeat;
+}
+
+.nv-lanes__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 14px auto 0;
+  text-align: center;
+}
+
+.nv-lanes__result .nv-cmd {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+.nv-landing ul.nv-lanes__none {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-landing .nv-lanes__none li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+/* a struck-through circle: "none needed" */
+.nv-landing .nv-lanes__none li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--vp-c-text-3);
+  border-radius: 50%;
+  background: linear-gradient(135deg, transparent 45%, var(--vp-c-text-3) 45% 55%, transparent 55%);
+}
+
+/* ----------------------------------------------------------- Cold start */
+.nv-cold__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.nv-landing .nv-cold__text p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.nv-landing .nv-cold__text .nv-sec__more {
+  margin-top: 18px;
+}
+
+.nv-landing .nv-cold__fig {
+  margin: 0;
+}
+
+.nv-landing table.nv-cold__table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-family: var(--vp-font-family-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nv-landing .nv-cold__table tr,
+.nv-landing .nv-cold__table tr:nth-child(2n) {
+  background: transparent;
+  border: 0;
+}
+
+.nv-landing .nv-cold__table th,
+.nv-landing .nv-cold__table td {
+  padding: 10px 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nv-landing .nv-cold__table thead th {
+  font-family: var(--vp-font-family-base);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.nv-landing .nv-cold__table thead td {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.nv-landing .nv-cold__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.nv-landing .nv-cold__table tbody th {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.nv-landing .nv-cold__table .is-vectors { color: var(--vp-c-brand-1); }
+.nv-landing .nv-cold__table .is-events { color: var(--nv-event-1); }
+
+.nv-landing .nv-cold__bar-cell {
+  width: 46%;
+}
+
+.nv-cold__bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+
+.nv-cold__seg {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.nv-cold__seg.is-vectors {
+  background: var(--vp-c-brand-2);
+}
+
+.nv-cold__seg.is-events {
+  background: repeating-linear-gradient(90deg, var(--nv-event-2) 0 6px, transparent 6px 8px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nv-event-2) 45%, transparent);
+}
+
+.nv-landing .nv-cold__fig figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vp-c-text-3);
+}
+
+/* ------------------------------------------------- Try it and interfaces */
+.nv-try,
+.nv-talk {
+  counter-reset: nv-step;
+}
+
+.nv-landing .nv-try > p:not(.nv-eyebrow) {
+  max-width: 76ch;
+}
+
+.nv-landing h3.nv-step {
+  counter-increment: nv-step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 36px 0 12px;
+  padding: 0;
+  border: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.nv-landing h3.nv-step::before {
+  content: counter(nv-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-3) 28%, transparent);
+  border-radius: 50%;
+}
+
+.nv-landing h2.nv-h2 + h3.nv-step {
+  margin-top: 24px;
+}
+
+.nv-landing div[class*='language-'],
+.nv-landing .vp-code-group .tabs {
+  border-radius: 12px;
+}
+
+.nv-landing div[class*='language-'] {
+  border: 1px solid var(--nv-panel-border);
+}
+
+.nv-landing .vp-code-group .tabs {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.nv-landing .vp-code-group div[class*='language-'] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.nv-landing div[class*='language-'] code {
+  font-size: 0.86em;
+}
+
+.nv-landing :not(pre) > code:not(.nv-cmd) {
+  font-size: 0.86em;
+  background: var(--vp-c-brand-softer);
+  border: 1px solid var(--nv-panel-border);
+}
+
+.nv-landing .custom-block.warning {
+  background: color-mix(in srgb, var(--cb-warning) 6%, var(--vp-c-bg));
+  border: 1px solid color-mix(in srgb, var(--cb-warning) 26%, transparent);
+  border-radius: 12px;
+}
+
+.nv-landing .custom-block.warning .custom-block-title {
+  color: var(--cb-warning);
+}
+
+/* --------------------------------------------------------------- Facts */
+.nv-landing ul.nv-facts__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-landing .nv-fact {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.nv-landing h3.nv-fact__title {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+html[lang='ja'] .nv-landing h3.nv-fact__title {
+  letter-spacing: 0;
+}
+
+.nv-landing .nv-fact__body {
+  flex: 1;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.nv-landing .nv-fact__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------- Limits */
+/* plain large type on the ink band: each limit is a short claim and its reason */
+.nv-landing .nv-limits ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 64px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-landing .nv-limits li {
+  margin: 0;
+  padding: 26px 0 28px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.nv-landing .nv-limits li strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--vp-c-text-1);
+}
+
+html[lang='ja'] .nv-landing .nv-limits li strong {
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+.nv-landing .nv-limits li :not(pre) > code {
+  color: var(--vp-c-text-1);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--nv-panel-border);
+}
+
+/* ----------------------------------------------------------------- Next */
+.nv-landing ul.nv-next__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 40px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-landing .nv-next__grid li {
+  margin: 0;
+}
+
+.nv-landing .nv-next a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.nv-next__text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.nv-next__text .nv-arrow {
+  color: var(--vp-c-brand-1);
+}
+
+.nv-next__note {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+
+@media (hover: hover) {
+  .nv-landing .nv-next a:hover .nv-next__text {
+    color: var(--vp-c-brand-1);
+  }
+}
+
+/* --------------------------------------------------- Press and transitions */
+@media (prefers-reduced-motion: no-preference) {
+  .nv-landing .nv-btn,
+  .nv-landing .nv-use__guide,
+  .nv-landing .nv-next a {
+    transition:
+      background-color 180ms var(--nv-ease),
+      border-color 180ms var(--nv-ease),
+      color 180ms var(--nv-ease),
+      transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .nv-landing .nv-btn:active {
+    transform: scale(0.95);
+    transition-duration: 90ms;
+  }
+
+  .nv-landing .nv-use__guide:active,
+  .nv-landing .nv-next a:active {
+    transform: scale(0.98);
+    transition-duration: 90ms;
+  }
+}
+
+/* ----------------------------------------------------------- Responsive */
+@media (max-width: 1100px) {
+  .nv-landing ul.nv-facts__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nv-landing .nv-use {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .nv-landing .nv-use__guide {
+    grid-column: 2;
+    justify-self: start;
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 960px) {
+  .nv-cold__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+
+  .nv-landing ul.nv-next__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .nv-landing {
+    padding: 0 20px 80px;
+  }
+
+  /* the docs surface bleeds code blocks to the screen edge on phones; the landing keeps them in its column */
+  .nv-landing div[class*='language-'],
+  .nv-landing .vp-code-group .tabs {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .nv-sec {
+    margin-top: 80px;
+  }
+
+  .nv-band {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .nv-lanes__cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 28px;
+  }
+
+  /* stacked lanes have nothing to turn in from: the joined stroke alone leads to the result */
+  .nv-lanes__merge {
+    height: 40px;
+    margin-top: 20px;
+  }
+
+  .nv-lanes__merge span {
+    display: none;
+  }
+
+  .nv-lanes__merge::after {
+    height: 40px;
+  }
+
+  .nv-landing ul.nv-lanes__none {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 36px;
+  }
+
+  .nv-hero {
+    padding-top: 28px;
+  }
+
+  .nv-hero__intro {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+
+  .nv-hero__stage {
+    margin-top: 24px;
+  }
+
+  .nv-landing h2.nv-h2 {
+    font-size: 27px;
+  }
+
+  html[lang='ja'] .nv-landing h2.nv-h2 {
+    font-size: 23px;
+  }
+
+  .nv-landing .nv-hero__lead,
+  html[lang='ja'] .nv-landing .nv-hero__lead {
+    font-size: 16px;
+  }
+
+  .nv-landing .nv-use {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nv-landing .nv-use__guide {
+    grid-column: 1;
+    justify-self: stretch;
+  }
+
+  .nv-landing .nv-limits ul,
+  .nv-landing ul.nv-facts__grid,
+  .nv-landing ul.nv-next__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nv-landing .nv-cold__table th,
+  .nv-landing .nv-cold__table td {
+    padding: 9px 6px;
+  }
+
+  .nv-landing .nv-cold__bar-cell {
+    width: 38%;
+  }
+}

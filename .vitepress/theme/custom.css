@@ -1,5 +1,5 @@
 @import './styles/tokens.css';
 @import './styles/vitepress-overrides.css';
 @import './styles/docs.css';
-@import './styles/home.css';
+@import './styles/landing.css';
 @import './styles/components.css';

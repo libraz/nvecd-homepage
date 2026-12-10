@@ -1,66 +1,37 @@
 ---
-layout: home
+layout: page
 title: nvecd - 共起とベクトル検索を 1 つにまとめたインメモリサーバー
 titleTemplate: false
-description: nvecd は、一緒に扱われたアイテムの共起とベクトルの近さの両方で順位を付け、1 回のクエリで統合できるインメモリサーバーです。レコメンドや関連アイテムの表示に使えます。
-
-hero:
-  name: "nvecd"
-  text: "一緒に扱われたものと、内容が近いもの"
-  tagline: 同じアイテムについて、アイテム同士を結びつけるイベントと、アイテムに与えたベクトルの 2 つを 1 つのインメモリサーバーで保持します。クエリにはどちらか一方でも、両方を 1 つの順位に統合しても答えます。
-  actions:
-    - theme: brand
-      text: GitHub で見る
-      link: https://github.com/libraz/nvecd
-    - theme: alt
-      text: はじめる
-      link: /ja/docs/getting-started
-
-features:
-  - icon:
-      src: /icons/share-2.svg
-    title: イベントからの共起
-    details: 一緒に扱われたものでアイテムを順位づけます。最初のイベントから機能し、埋め込みモデルも学習の工程も要りません。
-  - icon:
-      src: /icons/compass.svg
-    title: ベクトル検索
-    details: 保存済みのアイテムやクエリベクトルに近いアイテムを探します。ベクトルは任意で、あとから足せます。nvecd はベクトルを保存しますが、生成はしません。
-  - icon:
-      src: /icons/merge.svg
-    title: 1 回のクエリでフュージョン
-    details: 2 つの順位を固定の配分か、アイテムごとのデータ量に応じた配分で混ぜます。新しいアイテムは主にベクトルで、十分に観測されたアイテムは主に行動で順位づけられます。
-  - icon:
-      src: /icons/clock.svg
-    title: 減衰と削除
-    details: イベントには時刻が伴い、古い結びつきは薄れていきます。CTXDEL はコンテキストを忘れてその寄与を取り消し、ITEMDEL はアイテムをすべてのストアから消します。
-  - icon:
-      src: /icons/hard-drive.svg
-    title: 永続化とレプリケーション
-    details: スナップショットと先行書き込みログで再起動から復旧でき、読み取り用のレプリカはプライマリの全体の複製から応答します。
-  - icon:
-      src: /icons/plug.svg
-    title: テキストプロトコル、HTTP、C/C++
-    details: TCP のテキストプロトコル、HTTP の JSON API、C++ と C のクライアントライブラリ、nvecd-cli から使えます。
+description: nvecd は、ユーザーの行動から「一緒に選ばれるアイテム」を、ベクトルから「内容が似ているアイテム」を求め、1 回のクエリで 1 つのランキングにまとめるインメモリサーバーです。MIT ライセンスで公開しています。
+sidebar: false
+aside: false
+pageClass: nv-landing-page
 ---
 
-<BehaviorReplay />
+<div class="vp-doc nv-landing">
 
-## システム構成 {#how-it-fits}
+<LandingHero />
 
-nvecd はアプリケーションの隣で 1 つのプロセスとして動きます。アプリケーションは起きたこと（`EVENT`）と、手元にあればアイテムの内容を表すベクトル（`VECSET`）を書き込み、順位（`SIM`、`SIMV`、`REC`、`TOP`）を問い合わせます。応答はすべてメモリから返し、ローカルディスク上のスナップショットと先行書き込みログで再起動から復旧できます。
+<LandingUseCases />
 
-<DocDiagram name="deployment-topology" alt="アプリケーションが 1 つの nvecd プロセスにイベントとベクトルを書き込み、順位を読み取る。プロセスはローカルディスクに永続化し、先行書き込みログを読み取り用レプリカへ送ることができる。" />
+<LandingLanes />
 
-## クイックスタート {#quick-start}
+<LandingColdStart />
 
-### インストール {.qs-step #install}
+<section class="nv-sec nv-try" aria-labelledby="try-it">
 
-各[リリース](https://github.com/libraz/nvecd/releases)には、`x86_64` と `aarch64` 向けの RPM パッケージ（Enterprise Linux 9 と 10）と DEB パッケージ（Ubuntu 22.04 と 24.04）を添付しています。コンテナイメージは `linux/amd64` と `linux/arm64` 向けの `ghcr.io/libraz/nvecd` です。
+<p class="nv-eyebrow">試す</p>
+
+<h2 id="try-it" class="nv-h2">バイナリかコンテナを 1 つ動かして、コマンドを打つだけ</h2>
+
+### インストール {.nv-step}
+
+各[リリース](https://github.com/libraz/nvecd/releases)に、`x86_64` と `aarch64` 向けの RPM パッケージ（Enterprise Linux 9 と 10）と DEB パッケージ（Ubuntu 22.04 と 24.04）を添付しています。コンテナイメージ `ghcr.io/libraz/nvecd` は `linux/amd64` と `linux/arm64` に対応しています。
 
 ::: code-group
 
 ```bash [パッケージ]
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # DEB の場合: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # または: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
 sudo systemctl enable --now nvecd
 ```
@@ -72,62 +43,117 @@ docker run -d -p 11017:11017 -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" -v 
 ```bash [ソース]
 git clone https://github.com/libraz/nvecd.git
 cd nvecd
-make                 # build/bin/nvecd、build/bin/nvecd-cli、build/lib/libnvecdclient を生成
-sudo make install    # 任意: /usr/local 以下にインストール
+make                 # build/bin/nvecd、build/bin/nvecd-cli、build/lib/libnvecdclient ができる
+sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nvecd.yaml
+./build/bin/nvecd -c /tmp/nvecd.yaml         # 127.0.0.1:11017 で待ち受ける
 ```
 
 :::
 
 ::: warning 接続を許可するネットワーク
-コンテナは `0.0.0.0` で待ち受けますが、`network.allow_cidrs` を設定した構成をマウントするまで、受け付けるのはループバックのクライアントだけです。詳しくは[インストール](/ja/docs/installation)を参照してください。
+コンテナは `0.0.0.0` で待ち受けますが、`network.allow_cidrs` を設定した設定ファイルをマウントするまでは、ループバックからの接続しか受け付けません。[インストール](/ja/docs/installation)を参照してください。
 :::
 
-### サーバーを起動する {.qs-step #start-the-server}
-
-ソースからビルドした場合は、設定例のスナップショット保存先を書き込める場所に変えてから起動します。
+### 行動を記録して、問い合わせる {.nv-step}
 
 ```bash
-sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nvecd.yaml
-./build/bin/nvecd -c /tmp/nvecd.yaml         # 127.0.0.1:11017 で待ち受け
-```
+nvecd-cli -p 11017 EVENT alice ADD widget 100
+nvecd-cli -p 11017 EVENT alice ADD gasket 80
+nvecd-cli -p 11017 EVENT bob   ADD widget 100
+nvecd-cli -p 11017 EVENT bob   ADD flange 95
 
-### イベントを記録して問い合わせる {.qs-step #record-events-then-ask}
-
-一緒に扱われたものを記録します。ベクトルは使いません。
-
-```bash
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD gasket 80
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD widget 100
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD flange 95
-
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=events
+nvecd-cli -p 11017 SIM widget 10 mode=events
 # (2 results)
 # 1) flange (score: 9500.0000)
 # 2) gasket (score: 8000.0000)
 ```
 
-### ベクトルを足して統合する {.qs-step #add-vectors-and-blend}
-
-同じアイテムにベクトルを与えると、内容による類似も使えるようになります。
+### ベクトルを足して、混ぜる {.nv-step}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 VECSET widget 0.10 0.20 0.30 0.40
-./build/bin/nvecd-cli -p 11017 VECSET gasket 0.15 0.18 0.32 0.41
+nvecd-cli -p 11017 VECSET widget 0.10 0.20 0.30 0.40
+nvecd-cli -p 11017 VECSET gasket 0.15 0.18 0.32 0.41
 
-./build/bin/nvecd-cli -p 11017 SIM widget 10 mode=fusion
+nvecd-cli -p 11017 SIM widget 10 mode=fusion
 # (2 results)
 # 1) gasket (score: 0.5972)
 # 2) flange (score: 0.4000)
 ```
 
-フュージョンのクエリで最初の答えの順位が入れ替わるのは、`gasket` がベクトルを得て、`flange` にはベクトルがないからです。[クイックスタート](/ja/docs/getting-started)ではもう少し長い操作を順にたどり、それぞれのスコアを説明しています。
+`gasket` が 1 位に上がるのは、`widget` に近いベクトルを持ったからです。`flange` にはベクトルがありません。もう少し長いセッションと各スコアの読み方は[クイックスタート](/ja/docs/getting-started)にあります。
 
-## nvecd が扱わないもの {#what-it-is-not}
+</section>
 
-- **埋め込みは作りません。** nvecd はベクトルを保存して検索するだけです。アイテムのエンコードは手元のモデルで行い、その結果を `VECSET` で送ってください。
-- **書き込めるノードは 1 台です。** データセットは 1 プロセスのメモリに載ります。[レプリカ](/ja/docs/replication)は全体の複製から読み取りに応答しますが、書き込みを受けるのはプライマリだけです。シャーディングとノードをまたぐ検索はありません。
-- **メモリ常駐です。** ディスクから読みながら応答することはなく、メモリに載らない規模は対象外です。
-- **モデルのサービングは行いません。** 順位づけは 2 つのスコア列の重み付き統合であって、推論ではありません。
+<section class="nv-sec nv-talk" aria-labelledby="talk-to-it">
 
-nvecd は 1.0 到達前です。ワイヤプロトコルと設定キーはバージョン間で変わることがあります。
+<p class="nv-eyebrow">接続方法</p>
+
+<h2 id="talk-to-it" class="nv-h2">手元の言語や環境に合う方法でつなぐ</h2>
+
+<p class="nv-sec__intro">同じクエリを 5 通りの方法で送る例です。TCP のテキストプロトコルはポート 11017 で待ち受けます。HTTP の JSON API は、<code>api.http.enabled</code> を設定するとポート 8080 で待ち受けます。C++ と C のクライアントライブラリと <code>nvecd-cli</code> は、同じソースからビルドされます。</p>
+
+::: code-group
+
+```bash [TCP]
+printf 'SIM widget 10 mode=fusion\n' | nc 127.0.0.1 11017
+# OK RESULTS 2
+# gasket 0.5972
+# flange 0.4000
+# END
+```
+
+```bash [HTTP]
+curl -X POST http://127.0.0.1:8080/sim \
+  -H 'Content-Type: application/json' \
+  -d '{"id": "widget", "top_k": 10, "mode": "fusion"}'
+```
+
+```cpp [C++]
+auto results = client.Sim("widget", 10, SearchMode::kFusion);
+for (const auto& item : results->results) {
+  std::cout << item.id << ' ' << item.score << '\n';
+}
+```
+
+```c [C]
+NvecdSearchResponse_C* result = NULL;
+if (nvecdclient_sim(client, "widget", 10, NVECDCLIENT_MODE_FUSION, NULL, &result) == 0) {
+  for (size_t i = 0; i < result->count; ++i) {
+    printf("%s %.4f\n", result->results[i].id, result->results[i].score);
+  }
+  nvecdclient_free_search_response(result);
+}
+```
+
+```bash [CLI]
+nvecd-cli -p 11017 SIM widget 10 mode=fusion
+# (2 results)
+# 1) gasket (score: 0.5972)
+# 2) flange (score: 0.4000)
+```
+
+:::
+
+<p class="nv-sec__more"><a href="/ja/docs/protocol">TCP プロトコル</a> · <a href="/ja/docs/http-api">HTTP API</a> · <a href="/ja/docs/client-library">クライアントライブラリ</a></p>
+
+</section>
+
+<LandingFacts />
+
+<section class="nv-sec nv-band is-ink nv-limits" aria-labelledby="limits">
+
+<p class="nv-eyebrow">制約</p>
+
+<h2 id="limits" class="nv-h2">nvecd がしないこと</h2>
+
+- **埋め込みは作りません。** nvecd はベクトルを保存して検索するだけです。アイテムのベクトル化は手元のモデルで行い、結果を `VECSET` で送ってください。
+- **書き込めるのは 1 台だけです。** データは 1 つのプロセスのメモリにあります。[レプリカ](/ja/docs/replication)は全データの複製から読み取りに答えますが、書き込みはプライマリだけが受け付けます。シャーディングも、ノードをまたぐクエリもありません。
+- **データはメモリに置きます。** ディスクから直接答えることはなく、メモリに収まらない規模のデータは対象外です。
+- **モデルの推論はしません。** 順位は 2 つのスコア一覧を重みづけして合わせたもので、推論の結果ではありません。
+- **1.0 未満です。** 通信プロトコルと設定キーは、バージョン間で変わることがあります。
+
+</section>
+
+<LandingNext />
+
+</div>
