@@ -11,7 +11,7 @@ export type Measured = Record<string, number | boolean | string | Range | null |
  * runs and may carry `<key>Range` and `<key>Runs`; a value is null where the case did not report.
  */
 export type Benchmark = {
-  status: 'pending' | 'measured'
+  status: 'pending' | 'partial' | 'measured'
   run: {
     version: string
     commit: string | null

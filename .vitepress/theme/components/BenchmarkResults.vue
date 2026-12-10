@@ -9,6 +9,9 @@ import { useLocale, useLocaleCopy } from '../locale'
  * The environment section lists the fixed facts of the run. Every results
  * section renders from measured values only: while the snapshot's status is
  * "pending" it says so in place of a table, and no figure is ever estimated.
+ * A "partial" snapshot renders the tables; a timing whose case has not yet
+ * reached its counted runs is null with a run count and reads "pending" in its
+ * cell, keeping the column, while a null without a run count does not apply.
  *
  * Each measured cell shows the median with its min–max beside it and the
  * number of counted runs; a column whose cells share one count states it once
@@ -23,6 +26,8 @@ const COPY = {
   en: {
     pending: 'Measurement pending. This section shows the measured figures once the run has finished.',
     pendingValue: 'pending',
+    pendingCell: 'measurement pending',
+    partial: 'Some cases are still being measured. Their cells read “measurement pending” until each has enough counted runs.',
     rows: {
       version: 'nvecd',
       machine: 'Machine',
@@ -88,6 +93,8 @@ const COPY = {
   ja: {
     pending: '計測待ちです。計測が終わると、この節に計測した数値を表示します。',
     pendingValue: '計測待ち',
+    pendingCell: '計測待ち',
+    partial: 'まだ計測中のケースがあります。そのセルは、採用した実行が足りるまで「計測待ち」と表示します。',
     rows: {
       version: 'nvecd',
       machine: 'マシン',
@@ -108,7 +115,7 @@ const COPY = {
       start === undefined ? String(n) : `${n}。各実行はロードアベレージが ${start} 未満のときに開始`,
     legend: '各数値は採用した実行の中央値で、横にそれらの実行での最小–最大を並べます。n は採用した実行の回数です。',
     maxNote: '「1 回の呼び出しの最長」と記した列は、1 回の実行の中で最も長かった呼び出しです。最悪の 1 回であって、典型的なコストではありません。',
-    longest: '1 回の呼び出しの最長',
+    longest: '1\u00a0回の呼び出しの最長',
     on: 'オン',
     off: 'オフ',
     recall: {
@@ -153,7 +160,7 @@ const COPY = {
   }
 }
 
-type Cell = { text: string; code?: boolean; n?: number } | { v: string; r?: string; n?: number }
+type Cell = { text: string; code?: boolean; n?: number } | Figure
 type Col = { label: string; num?: boolean; max?: boolean; code?: boolean; n?: number }
 type Table = { title?: string; detail?: string[]; note?: string; groups?: { label: string; span: number }[]; cols: Col[]; rows: Cell[][] }
 
@@ -161,6 +168,7 @@ const t = useLocaleCopy(COPY)
 const locale = useLocale()
 const run = benchmark.run
 const pending = benchmark.status === 'pending'
+const partial = benchmark.status === 'partial'
 
 const MIB = 1024 * 1024
 
@@ -176,12 +184,12 @@ const fmt = (x: number, d: number) =>
 /** One measured cell: `<key>` with its `<key>Range` and `<key>Runs`, divided by `scale`. */
 const measured = (o: Measured, key: string, opts: { scale?: number; decimals?: number; suffix?: string } = {}): Cell => {
   const value = o[key]
-  if (typeof value !== 'number') return { v: '—' }
+  const runs = o[`${key}Runs`]
+  if (typeof value !== 'number') return typeof runs === 'number' ? { v: t.value.pendingCell, pending: true } : { v: '—' }
   const scale = opts.scale ?? 1
   const d = opts.decimals ?? decimalsFor(value / scale)
   const suffix = opts.suffix ?? ''
   const range = o[`${key}Range`] as Range | undefined
-  const runs = o[`${key}Runs`]
   return {
     v: fmt(value / scale, d) + suffix,
     r: range ? `${fmt(range[0] / scale, d)}–${fmt(range[1] / scale, d)}${suffix}` : undefined,
@@ -199,7 +207,8 @@ const microsAuto = (o: Measured, key: string): Cell => {
 
 const text = (s: string, code = false): Cell => ({ text: s, code })
 
-type Figure = { v: string; r?: string; n?: number }
+/** A measured cell; `pending` marks a case that has not yet reached its counted runs. */
+type Figure = { v: string; r?: string; n?: number; pending?: boolean }
 
 /** The single run count shared by every cell, or undefined when the cells disagree or carry none. */
 const sharedRuns = (cells: Figure[]) => {
@@ -421,8 +430,9 @@ const hasMax = computed(() => tables.value.some((tb) => tb.cols.some((c) => c.ma
       </tr>
     </tbody>
   </table>
-  <p v-else-if="pending" class="nv-bench-pending">{{ t.pending }}</p>
-  <div v-else class="nv-bench">
+  <p v-if="props.section === 'environment' && partial" class="nv-bench-pending">{{ t.partial }}</p>
+  <p v-else-if="props.section !== 'environment' && pending" class="nv-bench-pending">{{ t.pending }}</p>
+  <div v-else-if="props.section !== 'environment'" class="nv-bench">
     <p class="nv-bench__legend">
       {{ t.legend }}<template v-if="hasMax"><br />{{ t.maxNote }}</template>
     </p>
@@ -455,7 +465,7 @@ const hasMax = computed(() => tables.value.some((tb) => tb.cols.some((c) => c.ma
                 <td v-if="'text' in cell" :class="{ 'is-code': cell.code }">
                   {{ cell.text }}<span v-if="cell.n !== undefined" class="nv-bench__rown">n={{ cell.n }}</span>
                 </td>
-                <td v-else class="is-num" :class="{ 'is-max': tb.cols[ci].max }">
+                <td v-else class="is-num" :class="{ 'is-max': tb.cols[ci].max, 'is-pending': cell.pending }">
                   <span class="nv-bench__cell">
                     <span class="nv-bench__v">{{ cell.v }}</span>
                     <span v-if="cell.r" class="nv-bench__r">{{ cell.r }}</span>
@@ -606,6 +616,20 @@ const hasMax = computed(() => tables.value.some((tb) => tb.cols.some((c) => c.ma
 
 .nv-bench__r {
   font-size: 0.85em;
+  color: var(--vp-c-text-3);
+}
+
+/* Headers and pending cells wrap only at spaces, so Japanese labels never split per character. */
+.vp-doc .nv-bench__table th,
+.vp-doc .nv-bench__table td.is-pending {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.is-pending .nv-bench__v {
+  font-size: 0.85em;
+  font-weight: 400;
   color: var(--vp-c-text-3);
 }
 
