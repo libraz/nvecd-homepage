@@ -178,7 +178,7 @@
     <text class="s" x="591" y="240">止まった後</text>
 
     <text class="lbl" x="776" y="122">バックグラウンドと設定</text>
-    <text class="s" x="776" y="296">ワーカは最初に停止する</text>
+    <text class="s" x="776" y="296">ワーカーは最初に停止する</text>
 
     <text class="s" x="122" y="339">参照するだけで所有しない</text>
     <text class="s" x="480" y="339" text-anchor="middle">ネットワーク側へのポインタはない</text>

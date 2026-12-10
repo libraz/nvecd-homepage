@@ -140,7 +140,7 @@
   <!-- text: ja -->
   <g data-i18n="ja">
     <text class="lbl" x="40" y="42">受付スレッド</text>
-    <text class="s" x="68" y="84">リスナごとに 1 スレッド</text>
+    <text class="s" x="68" y="84">リスナーごとに 1 スレッド</text>
     <text class="s" x="264" y="68">接続数の上限と <tspan class="mono">network.allow_cidrs</tspan> を確認し、</text>
     <text class="s" x="264" y="84">ディスクリプタをリアクタに登録する。以後の所有者はリアクタ</text>
 
@@ -150,14 +150,14 @@
     <text class="s" x="292" y="180">読み取ってリクエストを切り出す</text>
     <text class="s" x="516" y="180">応答をキューに積み、書き出す</text>
 
-    <text class="lbl" x="40" y="234">ワーカプール</text>
-    <text class="s" x="40" y="260">ワーカを占有するのは手順 4 と 5 だけ。</text>
+    <text class="lbl" x="40" y="234">ワーカープール</text>
+    <text class="s" x="40" y="260">ワーカーを占有するのは手順 4 と 5 だけ。</text>
     <text class="s" x="40" y="276">RateLimiter は有効なら最初に実行。</text>
-    <text class="s" x="292" y="276">ワーカ上で DrainRequests</text>
+    <text class="s" x="292" y="276">ワーカー上で DrainRequests</text>
     <text class="s" x="516" y="276">解析・認証・ゲート・ハンドラ</text>
 
     <text class="lbl" x="744" y="42">HTTP サーバー</text>
-    <text class="s" x="744" y="60">独自のリスナとワーカスレッド。</text>
+    <text class="s" x="744" y="60">独自のリスナーとワーカースレッド。</text>
     <text class="s" x="744" y="75">リアクタは経由しない</text>
     <text class="s" x="756" y="124">同じ接続予算と CIDR リスト</text>
     <text class="h" x="756" y="168">JSON ルート</text>
@@ -168,6 +168,6 @@
     <text class="lbl" x="40" y="330">共有状態</text>
     <text class="s" x="920" y="330" text-anchor="end">HandlerContext は 1 つ。変更とその WAL 追記は <tspan class="mono">write_serialization_gate</tspan> で直列化</text>
 
-    <text class="s" x="480" y="424" text-anchor="middle">アイドル中のソケットはリアクタが保持し、ワーカを占有するのはリクエストに応答している間だけです。</text>
+    <text class="s" x="480" y="424" text-anchor="middle">アイドル中のソケットはリアクタが保持し、ワーカーを占有するのはリクエストに応答している間だけです。</text>
   </g>
 </svg>
