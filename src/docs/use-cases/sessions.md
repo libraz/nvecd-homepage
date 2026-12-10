@@ -1,5 +1,5 @@
 ---
-title: "nvecd within a session: recommendations from the current visit"
+title: Session-based recommendations from the current visit
 description: "Recommend from what a visitor does in the current visit with REC on a session context: seed weighting by recency, max_seeds, exclude_seen and the TOP fallback."
 ---
 
