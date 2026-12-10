@@ -49,7 +49,7 @@ wal:
   dir: /var/lib/nvecd/wal
 
 network:
-  allow_cidrs: ["10.0.0.0/24"]   # クライアントと他のノード
+  allow_cidrs: ["10.0.0.0/24"]   # クライアントとほかのノード
 
 replication:
   initial_role: primary          # 2 台目では replica
@@ -62,7 +62,7 @@ replication:
 
 `replication.listen.bind` の既定は `127.0.0.1` で、ほかのノードからは届きません。リスナーが受け入れるのは `network.allow_cidrs` に含まれる接続元だけで、一覧が空なら何も受け入れません。そのため、ほかのノードのアドレスを含めておきます。
 
-`initial_role` を読むのは初回起動時、つまり `<wal.dir>/replication.state` がまだ無い間だけです。それ以降は状態ファイルが役割を決め、役割は後述の `REPLICATION` コマンドでしか変わりません。
+`initial_role` を読むのは初回起動時、つまり `<wal.dir>/replication.state` がまだない間だけです。それ以降は状態ファイルが役割を決め、役割は後述の `REPLICATION` コマンドでしか変わりません。
 
 `listen.enabled` が true のときは、`initial_role` を明示し、WAL の 2 つの設定をどちらも true にする必要があります。そうしていなければ、起動時に `config_load_failed` の行を出して設定が拒否されます。
 
@@ -114,7 +114,7 @@ nvecd --standby /etc/nvecd/config.yaml
 
 ノードは状態ファイルの履歴を残し、接続先と未完了のハンドオーバーを消します。書き込みは受けません。`PROMOTE` か、このノードへのハンドオーバーで昇格するまではレプリカのままです。`REPLICATION FOLLOW` を送ると、フォローするプライマリが決まります。
 
-障害を起こしたプライマリを、古い履歴のまま書き込みを受けさせずに戻すときに使います（[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照）。リスナーと同じ WAL の設定が必要です。無いときは `Error: --standby requires wal.enabled and wal.include_vectors to be true` で起動が止まります。
+障害を起こしたプライマリを、古い履歴のまま書き込みを受けさせずに戻すときに使います（[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照）。リスナーと同じ WAL の設定が必要です。ないときは `Error: --standby requires wal.enabled and wal.include_vectors to be true` で起動が止まります。
 
 ### WAL があってリスナーのないノード
 
@@ -128,7 +128,7 @@ nvecd --standby /etc/nvecd/config.yaml
 
 WAL があってリスナーのないノードは、レプリカのための WAL を残しません。そのため、そこでは `replication.wal_retain_mb` は効きません。このノードが一度も誰もフォローしていないプライマリである間は、レプリケーションの状態をメモリ上に持ち、状態ファイルを書かず、`replication_history_id` は空です。最初の `FOLLOW` で状態ファイルが書かれます。
 
-レプリケーションできないノードの `REPLICATION STATUS` は、`INFO` と同じく、リンクもレプリカの行も無いプライマリとして報告します。
+レプリケーションできないノードの `REPLICATION STATUS` は、`INFO` と同じく、リンクもレプリカの行もないプライマリとして報告します。
 
 ## 途中からの再開と全体同期
 
@@ -147,7 +147,7 @@ WAL があってリスナーのないノードは、レプリカのための WAL
 
 | 条件 | 全体同期で送るスナップショット |
 |---|---|
-| 使えるスナップショットが無い | 新しく取ったもの |
+| 使えるスナップショットがない | 新しく取ったもの |
 | `max_lag_mb` が 0 より大きく、最新のスナップショット以降の WAL がその半分以下 | 最新のスナップショット |
 | `max_lag_mb` が 0 より大きく、それ以降の WAL がその半分を超える | 新しく取ったもの |
 | `max_lag_mb` が 0 で、それ以降の WAL が `wal_retain_mb` 以下 | 最新のスナップショット |
@@ -160,7 +160,7 @@ WAL があってリスナーのないノードは、レプリカのための WAL
 | 段階 | データを持つレプリカ | 空のレプリカ、または前回の同期を終えられなかったレプリカ |
 |---|---|---|
 | 転送と検証 | 手元のデータを返し続ける | `loading` |
-| 取り込み | `loading` で、読み取りに応じない。以前のデータはもう無い | `loading` |
+| 取り込み | `loading` で、読み取りに応じない。以前のデータはもうない | `loading` |
 | 取り込みの失敗 | データを持たない。後の全体同期が成功するまで `loading` | データを持たない。後の全体同期が成功するまで `loading` |
 :::
 
@@ -204,7 +204,7 @@ DISCARD は、それを付けた 1 回の `FOLLOW` に対する同意です。�
 1. 移行先が streaming であることを確かめる。
 2. プライマリにハンドオーバーを送る。
 3. クライアントの通信を移す。
-4. 他のレプリカを新しいプライマリに向ける。
+4. ほかのレプリカを新しいプライマリに向ける。
 
 ### 1. 移行先が streaming であることを確かめる {#handover-confirm}
 
@@ -251,9 +251,9 @@ OK REPLICATION_HANDED_OVER final_sequence=48230 primary=10.0.0.12:11019 follow_b
 
 `GET /health/primary` で振り分ける仮想 IP やプロキシは、自動で追従します。それ以外は、ここで向け先を変えます。
 
-### 4. 他のレプリカを新しいプライマリに向ける {#handover-repoint}
+### 4. ほかのレプリカを新しいプライマリに向ける {#handover-repoint}
 
-ハンドオーバーが成功すると、元のプライマリの他のレプリカはすべて切断されます。それらは、それぞれに `FOLLOW` を送るまで `not_primary` で拒否されます。
+ハンドオーバーが成功すると、元のプライマリのほかのレプリカはすべて切断されます。それらは、それぞれに `FOLLOW` を送るまで `not_primary` で拒否されます。
 
 ```bash
 nvecd-cli -h 10.0.0.13 REPLICATION FOLLOW 10.0.0.12 11019
@@ -274,14 +274,14 @@ nvecd-cli -h 10.0.0.13 REPLICATION FOLLOW 10.0.0.12 11019
 | `ERROR CONFLICT not primary` | 変化なし | `HANDOVER` をレプリカに送った。プライマリに送る |
 | `ERROR CONFLICT cannot change role: <reason>` | 変化なし | `durability failed`、`snapshot in progress`（`lock` モードの `DUMP SAVE` が実行中）、`loading`（`DUMP LOAD` が実行中）のいずれか。終わってからやり直す。`durability failed` は再起動が要る。役割の変更中にシャットダウンが始まった場合は `ERROR SHUTDOWN Server is shutting down` を返す |
 | `ERROR ARG Invalid host: <v> (must be 1 to 255 printable ASCII bytes)`、`ERROR ARG Invalid port: <v> (must be 1 to 65535)`、`ERROR ARG Invalid timeout_ms: <v> (must be 1 to 600000)` | 変化なし | 引数が範囲外。文言は拒否した値をそのまま含む |
-| `ERROR CONFLICT replication is not enabled` | 変化なし | ベクトル本体を含む WAL が無いノードでの `FOLLOW`、`PROMOTE`、`HANDOVER` |
+| `ERROR CONFLICT replication is not enabled` | 変化なし | ベクトル本体を含む WAL がないノードでの `FOLLOW`、`PROMOTE`、`HANDOVER` |
 
 **unresolved** は、移行先に昇格を求めたものの、時間内に答えが返らなかった状態です。元のプライマリはすでに移行先のレプリカになっていて、フォローを試み続けます。対処は移行先の状態で決まります。
 
 | 移行先 | 起きること | 対処 |
 |---|---|---|
 | プライマリになった | 元のプライマリのリンクが `streaming` に達し、unresolved は自動で消える | 移行先で `REPLICATION STATUS` を実行し、`role: primary` を確かめる |
-| プライマリにならなかった | プライマリのノードが無い | どちらかを意図して昇格させる。移行先では `REPLICATION PROMOTE`、元のプライマリでは `REPLICATION PROMOTE FORCE` |
+| プライマリにならなかった | プライマリのノードがない | どちらかを意図して昇格させる。移行先では `REPLICATION PROMOTE`、元のプライマリでは `REPLICATION PROMOTE FORCE` |
 
 元のプライマリでの単なる `PROMOTE` は、`ERROR CONFLICT handover unresolved; promote <host>:<port> or use FORCE` で拒否されます。すでに役割を引き継いだかもしれない移行先と並んで、元のプライマリが 2 台目のプライマリになるのを防ぐためです。`FORCE` は、移行先がプライマリではなく、これからもならないと確かめてから使います。
 
@@ -300,7 +300,7 @@ nvecd-cli -h 10.0.0.13 REPLICATION FOLLOW 10.0.0.12 11019
 1. 元のプライマリを隔離する。
 2. 昇格させるレプリカを選ぶ。
 3. 昇格させる。
-4. 他のレプリカを新しいプライマリに向ける。
+4. ほかのレプリカを新しいプライマリに向ける。
 5. 元のプライマリをレプリカとして戻す。
 
 ### 1. 元のプライマリを隔離する {#failover-fence}
@@ -309,7 +309,7 @@ nvecd-cli -h 10.0.0.13 REPLICATION FOLLOW 10.0.0.12 11019
 
 ### 2. 昇格させるレプリカを選ぶ {#failover-choose}
 
-各レプリカの `REPLICATION STATUS` で、`replication_applied_sequence` が最も大きいものを選びます。他のレプリカを昇格させると失う書き込みが増えます。また、昇格したレプリカより先まで適用していたレプリカは、フォローするときに `diverged` で拒否されます。
+各レプリカの `REPLICATION STATUS` で、`replication_applied_sequence` が最も大きいものを選びます。ほかのレプリカを昇格させると失う書き込みが増えます。また、昇格したレプリカより先まで適用していたレプリカは、フォローするときに `diverged` で拒否されます。
 
 ### 3. 昇格させる {#failover-promote}
 
@@ -334,7 +334,7 @@ OK REPLICATION_PROMOTED replication_history_id=4f1c9a0e7b2d4c6f8a1e3b5d7c9f0a2e 
 
 `loading` での拒否には例外があります。一度も同期しておらず履歴も持たないレプリカです。この場合、`PROMOTE` は空のデータセットで `first_sequence=1` のプライマリにします。設定を変えずに新しいノードをプライマリとして始める方法がこれです。
 
-### 4. 他のレプリカを新しいプライマリに向ける {#failover-repoint}
+### 4. ほかのレプリカを新しいプライマリに向ける {#failover-repoint}
 
 残りの各レプリカで `REPLICATION FOLLOW 10.0.0.12 11019` を実行します。新しいプライマリの `first_sequence` の 1 つ前より先まで適用していたレプリカは、`ERROR CONFLICT follow refused: diverged` で拒否されます。`FOLLOW ... DISCARD` は、それらのレコードを捨てて全体同期を受けます。
 
@@ -352,8 +352,8 @@ nvecd-cli -h 10.0.0.11 REPLICATION FOLLOW 10.0.0.12 11019
 | 昇格の位置より後の元のプライマリ | `FOLLOW` の結果 |
 |---|---|
 | 書き込みを受けておらず、新しいプライマリが次のレコードをまだ持っている | `DISCARD` なしで受け入れられ、継続する |
-| 書き込みを受けておらず、次のレコードがもう無い | `DISCARD` なしで受け入れられ、全体同期（`sync=fullsync`）を受ける |
-| 書き込みを受けていた | その書き込みは元のプライマリにしか無いので、`ERROR CONFLICT follow refused: diverged` で拒否される |
+| 書き込みを受けておらず、次のレコードがもうない | `DISCARD` なしで受け入れられ、全体同期（`sync=fullsync`）を受ける |
+| 書き込みを受けていた | その書き込みは元のプライマリにしかないので、`ERROR CONFLICT follow refused: diverged` で拒否される |
 
 最後の場合は、`DISCARD` を付けてやり直します。それらの書き込みを捨てて、全体同期を受けます。
 
@@ -503,7 +503,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 | `failed_snapshot_verify` | 受け取った全体同期のスナップショットが整合性検査に通らなかった | 捨てて、30 秒後に新しい全体同期を求める |
 | `failed_snapshot_load` | 検証済みのスナップショットを取り込めなかった | データを持たず `loading` のまま、30 秒後に新しい全体同期を求める |
 | `failed_durability` | 自分の WAL か状態ファイルに書けなかったか、レコードを適用できなかった | リンクを止め、再起動まで書き込みを拒否する。[永続化](/ja/docs/persistence)を参照 |
-| `none` | 接続先が無い。プライマリか、`--standby` で起動したレプリカ | — |
+| `none` | 接続先がない。プライマリか、`--standby` で起動したレプリカ | — |
 
 拒否のコードは次のとおりです。
 
@@ -512,7 +512,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 | `auth` | `replication.password` が違う |
 | `not_primary` | 接続先自身がレプリカ |
 | `busy` | 接続先が役割を変えている途中 |
-| `version` | 2 つのビルドに共通する WAL・スナップショット・プロトコルのバージョンが無い |
+| `version` | 2 つのビルドに共通する WAL・スナップショット・プロトコルのバージョンがない |
 | `dimension` | [履歴と DISCARD](#履歴と-discard) を参照 |
 | `unknown_history` | [履歴と DISCARD](#履歴と-discard) を参照 |
 | `diverged` | [履歴と DISCARD](#履歴と-discard) を参照 |
@@ -540,7 +540,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 
 レプリケーションのリスナーは、クライアント用ポートと同じ `network.allow_cidrs` で接続元を許可し、一覧が空なら何も許可しません。`network.monitoring_allow_cidrs` は適用されません。
 
-- 一覧に無い接続元には、コード `acl` の `refuse` フレームを待たずに 1 度だけ送ってから閉じます。この拒否は `connection_rejected_acl` としてログに出ます（拒否をどの頻度でログに出すかは [性能](/ja/docs/performance#info) を参照してください）。
+- 一覧にない接続元には、コード `acl` の `refuse` フレームを待たずに 1 度だけ送ってから閉じます。この拒否は `connection_rejected_acl` としてログに出ます（拒否をどの頻度でログに出すかは [性能](/ja/docs/performance#info) を参照してください）。
 - 接続の枠を超えた接続元には、同じ方法で `capacity` を送ります。
 - リスナーは、クライアントの接続数の上限とは別に、最大 16 接続（`capacity` が報告する枠）を受け付けます。
 - `replication.timeout_ms` の間にハンドシェイクを送らない接続元は切断します。
@@ -560,7 +560,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 
 `sync` は `continue` か `fullsync` です。`follow_blocked` はハンドオーバーの応答に必ず含まれ、このノードが新しいプライマリのバージョンをフォローできないときに `true` になります。
 
-`GET /replication/status` は `"status":"ok"` と、`GET /info` の `replication` と同じキーを返し、レプリケーションの無いノードでも `200` を返します。
+`GET /replication/status` は `"status":"ok"` と、`GET /info` の `replication` と同じキーを返し、レプリケーションのないノードでも `200` を返します。
 
 ```json
 {"replicas":[{"acked_sequence":48230,"addr":"10.0.0.12:11019","lag_ms":0,"lag_records":0,"state":"streaming"}],"replication_applied_sequence":0,"replication_config_mismatch":false,"replication_connections_refused_acl":0,"replication_connections_refused_limit":0,"replication_full_syncs":0,"replication_handover_state":"none","replication_handshakes_refused":0,"replication_history_id":"4f1c9a0e7b2d4c6f8a1e3b5d7c9f0a2e","replication_lag_ms":0,"replication_lag_records":0,"replication_last_handover_result":"","replication_link_state":"none","replication_records_skipped":0,"replication_replicas":1,"replication_source":"","role":"primary","status":"ok","wal_durable_sequence":48230,"wal_sequence":48230}
@@ -583,10 +583,10 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 |---|---|
 | プライマリは 1 台 | すべての書き込みはプライマリへ送ります。マルチプライマリのモードも、競合の解決もありません |
 | 非同期のみ | 同期モードはありません |
-| 自動フェイルオーバーは無い | nvecd はプライマリを選出せず、障害も検知しません。昇格は運用者のコマンドで行います。[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照してください |
-| 多段のレプリケーションは無い | レプリカがフォローするのはプライマリで、別のレプリカではありません |
+| 自動フェイルオーバーはない | nvecd はプライマリを選出せず、障害も検知しません。昇格は運用者のコマンドで行います。[計画外のフェイルオーバー](#計画外のフェイルオーバー)を参照してください |
+| 多段のレプリケーションはない | レプリカがフォローするのはプライマリで、別のレプリカではありません |
 | ハンドオーバーの移行先は IPv4 | `HANDOVER` は移行先を IPv4 アドレスで照合します |
-| 暗号化は無い | [セキュリティ](#セキュリティ)を参照してください |
+| 暗号化はない | [セキュリティ](#セキュリティ)を参照してください |
 | メモリの上限はノードごと | `memory.limit_mb` は、設定したノードでデータを増やす書き込みを拒否します。レプリカは自分の上限にかかわらず複製されたレコードを適用するので、レプリカにはプライマリ以上のメモリを用意します。書き込みを拒否しているプライマリは `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` を返します。[性能](/ja/docs/performance#メモリのサイジング)を参照してください |
 
 ## 関連ページ

@@ -21,7 +21,7 @@ description: nvecd のユースケースガイド 6 本の案内です。レコ�
 | [レコメンド](/ja/docs/use-cases/recommendations) | コンテキストキー、スコア、`SIM` と `REC`、`TOP`、減衰と刈り込み。 |
 | [セッション内のレコメンド](/ja/docs/use-cases/sessions) | `REC` によるセッション内のアイテムの重みづけ、`max_seeds`、`exclude_seen`、訪問が終わったときの扱い。 |
 | [いま人気のアイテム](/ja/docs/use-cases/trending) | 人気が数えるもの、「いま」の幅を決める減衰、`filter=`、`exclude=`、`diversify=`。 |
-| [EC サイト](/ja/docs/use-cases/e-commerce) | 閲覧・カート追加・購入で重みを変えたイベント、商品の埋め込み、適応的な重みづけを伴う `mode=fusion`、メタデータフィルタ。 |
+| [EC サイト](/ja/docs/use-cases/e-commerce) | 閲覧・カート追加・購入で重みを変えたイベント、商品の埋め込み、適応的な統合を伴う `mode=fusion`、メタデータフィルタ。 |
 | [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) | 短い半減期、負のシグナル、メモリ使用量を抑える設定、探索枠。 |
 | [意味検索](/ja/docs/use-cases/semantic-search) | クエリベクトルからの `SIMV` 検索、関連の薄い結果の切り捨て、近似インデックス（ANN）の選択、コーパス規模での再現率。 |
 
