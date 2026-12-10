@@ -7,6 +7,59 @@ description: "libnvecdclient reference: building and linking, the C++ class, the
 
 `libnvecdclient` is a shared library that speaks the [TCP protocol](/docs/protocol) over a managed connection. It ships two entry points from one binary: a C++ class returning `Expected<T>`, and a C API with integer return codes suitable for FFI bindings.
 
+## Quick start
+
+To use the library, create a client, connect, send a command and read the reply. The default configuration connects to `127.0.0.1:11017`. These examples read the server's `INFO` reply, and they link as described under [Building against it](/docs/client-library#building-against-it).
+
+```cpp
+#include <iostream>
+
+#include <nvecd/nvecdclient.h>
+
+int main() {
+  nvecd::client::NvecdClient client{nvecd::client::ClientConfig{}};
+  if (auto connected = client.Connect(); !connected) {
+    std::cerr << connected.error().message() << '\n';
+    return 1;
+  }
+  auto info = client.Info();
+  if (!info) {
+    std::cerr << info.error().message() << '\n';
+    return 1;
+  }
+  std::cout << info->version << '\n';
+  return 0;
+}
+```
+
+```c
+#include <stdio.h>
+#include <nvecd/nvecdclient_c.h>
+
+int main(void) {
+  NvecdClientConfig_C config;
+  nvecdclient_config_init(&config);
+  NvecdClient_C* client = nvecdclient_create(&config);
+  if (client == NULL) {
+    return 1;
+  }
+  if (nvecdclient_connect(client) != 0) {
+    fprintf(stderr, "%s\n", nvecdclient_get_last_error(client));
+    nvecdclient_destroy(client);
+    return 1;
+  }
+  NvecdServerInfo_C* info = NULL;
+  if (nvecdclient_info(client, &info) == 0) {
+    printf("%s\n", info->version);
+    nvecdclient_free_server_info(info);
+  }
+  nvecdclient_destroy(client);
+  return 0;
+}
+```
+
+Both programs follow the same pattern. A C++ call returns an `Expected<T>` that is false on failure. A C call returns `-1` on failure, and the message is read with `nvecdclient_get_last_error()`. Any command the typed methods do not wrap goes through `SendCommand` or `nvecdclient_send_command()`. The sections below cover the options and the rest of the API; the complete example at the end of the C++ API and C API sections each writes data and searches.
+
 ## What is installed
 
 `make install` places the library and its headers under the install prefix:
@@ -105,6 +158,8 @@ config.recv_buffer_bytes = 65536;
 
 A zero `timeout_ms` or `recv_buffer_bytes` means "unset" and is replaced by the default, in the C++ client and the C API alike.
 
+When the server sets `security.requirepass`, call `Auth` (or `nvecdclient_auth()`) once after connecting, before the first write or admin command. Authentication belongs to the connection, so a reconnect has to repeat it.
+
 `timeout_ms` is the deadline for every command except the long-running ones. A snapshot of a large store or a role change can take far longer than a query, so those commands wait longer for their reply:
 
 | Command | Reply wait |
@@ -115,6 +170,8 @@ A zero `timeout_ms` or `recv_buffer_bytes` means "unset" and is replaced by the 
 
 The wait is the same whether the command goes through a typed method (`Save`, `Load`, `DumpVerify`), through `SendCommand` or `nvecdclient_send_command`, or through `nvecd-cli`.
 
+### Unix domain socket
+
 Setting `unix_socket_path` switches the transport. The client connects to that socket and ignores `host` and `port`.
 
 ```cpp
@@ -124,7 +181,7 @@ config.unix_socket_path = "/var/run/nvecd.sock";
 
 `NvecdClientConfig_C` has a `unix_socket_path` field as well; `NULL` or an empty string means TCP.
 
-When the server sets `security.requirepass`, call `Auth` (or `nvecdclient_auth()`) once after connecting, before the first write or admin command. Authentication belongs to the connection, so a reconnect has to repeat it.
+### Read-only retry
 
 `readonly_retry_ms` covers a primary that moves, as described in [Replication](/docs/replication#clients-during-a-role-change). It is set only in `ClientConfig` or `NvecdClientConfig_C`, before the client is created. A running client keeps its value.
 
@@ -174,6 +231,8 @@ The destructor disconnects.
 `Disconnect()` and `nvecdclient_disconnect()` are serialized like a command. They wait for the call in flight to finish and cannot abort it. That wait lasts up to one hour for the long-running commands above, and up to `readonly_retry_ms` during a read-only retry.
 
 ### Events and metadata
+
+These methods write to the server: they record events, store and delete vectors and metadata, delete items and contexts, and read a context's state back.
 
 | Signature | Returns |
 |---|---|
@@ -253,6 +312,8 @@ Every string argument is also checked for bytes the line protocol cannot carry: 
 
 ### Search
 
+There is one method per search command. Each returns a `SearchResponse` whose `results` hold the matching item IDs with scores, best first.
+
 | Signature | Returns |
 |---|---|
 | `Expected<SearchResponse> Sim(const std::string& id, uint32_t top_k, SearchMode mode, const SimOptions& options = {}) const` | rows like the item `id` |
@@ -331,6 +392,8 @@ A `DebugInfo` carries `mode`, `query_time_us`, `candidates` and `results`.
 `EnableDebug` and `DisableDebug` toggle the connection's debug mode. While it is on, every subsequent successful `SIM`, `SIMV`, `REC` and `TOP` response carries a `# DEBUG` block. The block comes after any `# EXPLAIN` and `# EXPLORE` block and before the closing `END`. The client parses it into `SearchResponse::debug`.
 
 ### Administration
+
+These methods authenticate, read server information, take and load snapshots, control the cache and the debug mode, and send a raw command.
 
 | Signature | Returns |
 |---|---|

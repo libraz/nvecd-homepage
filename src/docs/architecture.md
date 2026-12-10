@@ -98,7 +98,7 @@ The HTTP surface runs its own listener and its own worker threads and does not g
 
 <DocDiagram name="query-path" alt="A fusion query checking the cache, running both filtered signals, normalizing and blending, then cutting to top_k and storing the result" />
 
-A fusion `SIM` takes this path.
+A search reads two signals, merges them and caches the result. A fusion `SIM`, which uses both signals, takes this path.
 
 1. **Parse the filter.** A `filter=` argument becomes a `MetadataFilter`. Its presence changes the cache's search-type classification, since filtered and unfiltered results are not interchangeable.
 2. **Check the cache.** A `SIM` carrying `exclude=` or `explain=on` skips the cache entirely. Otherwise the key is derived from:
@@ -134,6 +134,8 @@ The scoring itself is covered by [Fusion](/docs/fusion).
 :::
 
 ## Concurrency model
+
+Many threads touch the stores at once. A reader-writer lock per store lets reads run side by side, server-wide gates keep a snapshot's point in time exact, and atomics carry the counters and flags. The locks are taken in one fixed order.
 
 <DocDiagram name="thread-model" alt="The threads nvecd runs, request-serving and background, and the one order in which every path takes its locks" />
 
@@ -218,6 +220,8 @@ Recovery (snapshot load and WAL replay) runs after the stores exist and before t
 The close is explicit: `Stop()`, or `AbortStart()` after a failed startup, closes the WAL once the schedulers that reference it are joined. Member destruction order is not what keeps the WAL valid.
 
 ## Error model
+
+A failure is returned as a value and turned into a response at the edge. A client sees the same error classes on TCP and on HTTP.
 
 Every fallible operation returns `Expected<T, Error>`. There are no exceptions on the request path; a failure is a value that propagates up to whichever layer knows how to turn it into a response. `Error` carries a code, a message and an optional context string; for a storage failure, the context is the file path.
 

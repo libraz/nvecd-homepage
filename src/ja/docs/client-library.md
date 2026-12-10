@@ -7,6 +7,59 @@ description: "libnvecdclient のリファレンスです。ビルドとリンク
 
 `libnvecdclient` は、管理された接続の上で [TCP プロトコル](/ja/docs/protocol)を話す共有ライブラリです。ひとつのバイナリから 2 つの入口を提供します。`Expected<T>` を返す C++ クラスと、FFI バインディングに適した整数の戻り値を持つ C API です。
 
+## クイックスタート
+
+ライブラリを使うには、クライアントを作り、接続し、コマンドを送って応答を読みます。既定の設定では `127.0.0.1:11017` に接続します。次の例はサーバーの `INFO` 応答を読むもので、リンクの方法は[ライブラリに対してビルドする](/ja/docs/client-library#ライブラリに対してビルドする)のとおりです。
+
+```cpp
+#include <iostream>
+
+#include <nvecd/nvecdclient.h>
+
+int main() {
+  nvecd::client::NvecdClient client{nvecd::client::ClientConfig{}};
+  if (auto connected = client.Connect(); !connected) {
+    std::cerr << connected.error().message() << '\n';
+    return 1;
+  }
+  auto info = client.Info();
+  if (!info) {
+    std::cerr << info.error().message() << '\n';
+    return 1;
+  }
+  std::cout << info->version << '\n';
+  return 0;
+}
+```
+
+```c
+#include <stdio.h>
+#include <nvecd/nvecdclient_c.h>
+
+int main(void) {
+  NvecdClientConfig_C config;
+  nvecdclient_config_init(&config);
+  NvecdClient_C* client = nvecdclient_create(&config);
+  if (client == NULL) {
+    return 1;
+  }
+  if (nvecdclient_connect(client) != 0) {
+    fprintf(stderr, "%s\n", nvecdclient_get_last_error(client));
+    nvecdclient_destroy(client);
+    return 1;
+  }
+  NvecdServerInfo_C* info = NULL;
+  if (nvecdclient_info(client, &info) == 0) {
+    printf("%s\n", info->version);
+    nvecdclient_free_server_info(info);
+  }
+  nvecdclient_destroy(client);
+  return 0;
+}
+```
+
+どちらも同じ流れです。C++ の呼び出しは `Expected<T>` を返し、失敗すると false になります。C の呼び出しは失敗すると `-1` を返し、メッセージは `nvecdclient_get_last_error()` で読みます。型付きメソッドが包んでいないコマンドは、`SendCommand` または `nvecdclient_send_command()` で送ります。オプションと残りの API は以降の節で説明します。C++ API と C API の各節の末尾にある完全な例は、データを書き込んで検索します。
+
 ## インストールされるもの
 
 `make install` はライブラリとヘッダをインストール先の接頭辞の下に配置します。
@@ -105,6 +158,8 @@ config.recv_buffer_bytes = 65536;
 
 `timeout_ms` または `recv_buffer_bytes` が 0 なら「未指定」を意味し、既定値に置き換わります。C++ クライアントと C API のどちらも同じです。
 
+サーバーが `security.requirepass` を設定している場合は、接続後、最初の書き込みコマンドか管理コマンドの前に `Auth`（または `nvecdclient_auth()`）を一度呼びます。認証は接続に属するため、再接続したときは改めて行う必要があります。
+
 `timeout_ms` は、長時間かかるコマンドを除くすべてのコマンドの期限です。大きなストアのスナップショットや役割の変更は、クエリよりはるかに時間がかかることがあります。そのため、これらのコマンドは応答を長く待ちます。
 
 | コマンド | 応答の待ち時間 |
@@ -115,6 +170,8 @@ config.recv_buffer_bytes = 65536;
 
 待ち時間は、型付きメソッド（`Save`、`Load`、`DumpVerify`）、`SendCommand` や `nvecdclient_send_command`、`nvecd-cli` のどれで送っても同じです。
 
+### Unix ドメインソケット
+
 `unix_socket_path` を設定すると通信路が切り替わります。クライアントはそのソケットに接続し、`host` と `port` は無視されます。
 
 ```cpp
@@ -124,7 +181,7 @@ config.unix_socket_path = "/var/run/nvecd.sock";
 
 `NvecdClientConfig_C` にも `unix_socket_path` の欄があり、`NULL` または空文字列なら TCP です。
 
-サーバーが `security.requirepass` を設定している場合は、接続後、最初の書き込みコマンドか管理コマンドの前に `Auth`（または `nvecdclient_auth()`）を一度呼びます。認証は接続に属するため、再接続したときは改めて行う必要があります。
+### 読み取り専用での再試行
 
 `readonly_retry_ms` は、プライマリが移る場面に備えるものです。詳細は[レプリケーション](/ja/docs/replication#役割の切り替え中のクライアント)を参照してください。この値は `ClientConfig` または `NvecdClientConfig_C` でだけ、クライアントを作る前に設定します。動作中のクライアントは値を保持し続けます。
 
@@ -174,6 +231,8 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 `Disconnect()` と `nvecdclient_disconnect()` は、コマンドと同じく直列化されます。実行中の呼び出しが終わるまで待ち、その呼び出しを中断できません。待ち時間は、上の長時間かかるコマンドなら最大 1 時間、読み取り専用の再試行中なら最大 `readonly_retry_ms` です。
 
 ### イベントとメタデータ
+
+これらのメソッドはサーバーに書き込みます。イベントの記録、ベクトルとメタデータの保存と削除、アイテムとコンテキストの削除ができ、コンテキストの状態も読み戻せます。
 
 | シグネチャ | 戻り値 |
 |---|---|
@@ -253,6 +312,8 @@ struct ContextState {
 
 ### 検索
 
+検索コマンドごとにメソッドがひとつあります。どれも `SearchResponse` を返し、その `results` に、該当するアイテムの ID とスコアが上位から並びます。
+
 | シグネチャ | 戻り値 |
 |---|---|
 | `Expected<SearchResponse> Sim(const std::string& id, uint32_t top_k, SearchMode mode, const SimOptions& options = {}) const` | アイテム `id` に似た行 |
@@ -331,6 +392,8 @@ auto found = client.Sim("item1", 10, SearchMode::kFusion, options);
 `EnableDebug` と `DisableDebug` は、接続のデバッグモードを切り替えます。有効な間は、以降に成功するすべての `SIM`、`SIMV`、`REC`、`TOP` の応答に `# DEBUG` ブロックが加わります。ブロックの位置は、`# EXPLAIN` と `# EXPLORE` のブロックの後、閉じの `END` の前です。クライアントはこれを `SearchResponse::debug` に解析します。
 
 ### 管理
+
+これらのメソッドは、認証、サーバー情報の取得、スナップショットの保存と読み込み、キャッシュとデバッグモードの制御、生のコマンドの送信を担います。
 
 | シグネチャ | 戻り値 |
 |---|---|
