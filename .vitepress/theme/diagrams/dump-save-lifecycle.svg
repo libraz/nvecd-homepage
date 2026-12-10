@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 312" role="img">
+  <title>DUMP STATUS states of a fork-mode save</title>
+  <defs>
+    <marker id="dl-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="dl-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="dl-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="72" width="96" height="52" rx="5"/>
+  <rect class="grp" x="236" y="40" width="488" height="140" rx="8"/>
+  <rect class="chip" x="252" y="80" width="144" height="88" rx="5"/>
+  <rect class="card" x="408" y="80" width="144" height="88" rx="5"/>
+  <rect class="alt" x="564" y="80" width="144" height="88" rx="5"/>
+  <rect class="card" x="776" y="40" width="160" height="64" rx="5"/>
+  <rect class="alt" x="776" y="120" width="160" height="64" rx="5"/>
+  <rect class="fill2" x="252" y="192" width="300" height="44" rx="4"/>
+  <rect class="seam" x="564" y="192" width="144" height="44" rx="4"/>
+  <path class="ln" d="M 120 98 H 234" marker-end="url(#dl-a)"/>
+  <path class="ln" d="M 396 124 H 406" marker-end="url(#dl-a)"/>
+  <path class="ln" d="M 552 124 H 562" marker-end="url(#dl-a)"/>
+  <path class="ln" d="M 708 124 H 748 V 72 H 774" marker-end="url(#dl-a)"/>
+  <path class="ln2" d="M 748 124 V 152 H 774" marker-end="url(#dl-b)"/>
+  <path class="rule" d="M 24 272 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="36" y="94">idle</text>
+  <text class="mono" x="24" y="152">OK DUMP_SAVE_STARTED &lt;path&gt;</text>
+  <text class="mono" x="252" y="64">in_progress</text>
+  <text class="mono" x="356" y="64">filepath · pid · start_time</text>
+  <text class="mono" x="788" y="60">completed</text>
+  <text class="mono" x="788" y="78">filepath · start_time</text>
+  <text class="mono" x="788" y="94">end_time · file_size</text>
+  <text class="mono" x="788" y="140">failed</text>
+  <text class="mono" x="788" y="158">filepath · start_time</text>
+  <text class="mono" x="788" y="174">end_time · error</text>
+  <text class="mono" x="264" y="210">ERROR SNAPSHOT_BUSY</text>
+
+  <g data-i18n="en">
+    <text class="s" x="36" y="112">no fields</text>
+    <text class="s" x="128" y="72">DUMP SAVE, or a</text>
+    <text class="s" x="128" y="86">scheduled snapshot</text>
+    <text class="s" x="24" y="168">the reply, sent once the child exists</text>
+    <text class="h" x="264" y="102">Child writes</text>
+    <text class="s" x="264" y="124">serializes the stores</text>
+    <text class="s" x="264" y="139">to a temporary file,</text>
+    <text class="s" x="264" y="154">exits 0 or 1</text>
+    <text class="h" x="420" y="102">Reap, handshake</text>
+    <text class="s" x="420" y="124">the session thread</text>
+    <text class="s" x="420" y="139">reaps the child, then</text>
+    <text class="s" x="420" y="154">runs the handshake</text>
+    <text class="h" x="576" y="102">Awaiting publication</text>
+    <text class="s" x="576" y="124">by a scheduler tick,</text>
+    <text class="s" x="576" y="139">DUMP STATUS or the</text>
+    <text class="s" x="576" y="154">next DUMP SAVE</text>
+    <text class="s" x="264" y="226">answered to DUMP SAVE and DUMP LOAD</text>
+    <text class="s" x="576" y="210">the next DUMP SAVE</text>
+    <text class="s" x="576" y="225">publishes, then starts</text>
+    <text class="s" x="788" y="208">both persist until</text>
+    <text class="s" x="788" y="223">the next save starts</text>
+    <text class="s" x="480" y="296" text-anchor="middle">In fork mode the reply comes before the file is done; DUMP STATUS reads completed only after the handshake has run and its outcome is published.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="s" x="36" y="112">フィールドなし</text>
+    <text class="s" x="128" y="72">DUMP SAVE または</text>
+    <text class="s" x="128" y="86">定期スナップショット</text>
+    <text class="s" x="24" y="168">子プロセスができた時点で返る応答</text>
+    <text class="h" x="264" y="102">子プロセスが書く</text>
+    <text class="s" x="264" y="124">ストアを一時ファイルへ</text>
+    <text class="s" x="264" y="139">直列化し、</text>
+    <text class="s" x="264" y="154">0 か 1 で終了</text>
+    <text class="h" x="420" y="102">回収とハンドシェイク</text>
+    <text class="s" x="420" y="124">セッションスレッドが</text>
+    <text class="s" x="420" y="139">子プロセスを回収し、</text>
+    <text class="s" x="420" y="154">ハンドシェイクを実行</text>
+    <text class="h" x="576" y="102">公開待ち</text>
+    <text class="s" x="576" y="124">スケジューラの周期、</text>
+    <text class="s" x="576" y="139">DUMP STATUS、次の</text>
+    <text class="s" x="576" y="154">DUMP SAVE のいずれか</text>
+    <text class="s" x="264" y="226">DUMP SAVE と DUMP LOAD への応答</text>
+    <text class="s" x="576" y="210">次の DUMP SAVE が</text>
+    <text class="s" x="576" y="225">公開してから始まる</text>
+    <text class="s" x="788" y="208">どちらも次の保存が</text>
+    <text class="s" x="788" y="223">始まるまで残る</text>
+    <text class="s" x="480" y="296" text-anchor="middle">fork モードでは応答がファイルの完成より先に返ります。DUMP STATUS が completed になるのは、ハンドシェイクが終わり、結果が公開されたあとです。</text>
+  </g>
+</svg>
