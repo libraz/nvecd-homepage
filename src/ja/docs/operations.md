@@ -96,7 +96,7 @@ curl -fsS http://127.0.0.1:8080/health/ready
 curl -fsS http://127.0.0.1:8080/health/primary
 ```
 
-スナップショットの読み込み中になるのは、`DUMP LOAD` の実行中と、レプリカがフル同期を取り込んでいる間です。起動時の復旧はこの期間に含まれません。復旧が終わるまでリスナーが開かないためです。
+スナップショットの読み込み中になるのは、`DUMP LOAD` の実行中と、レプリカが全体同期を取り込んでいる間です。起動時の復旧はこの期間に含まれません。復旧が終わるまでリスナーが開かないためです。
 
 メモリ上限に達したノードや、lock モードで保存中のノードも、`/health/primary` には `200` を返します。データを増やす書き込みは拒否しますが、書き込みを受け付けられるノードはそのノードだけです。
 
@@ -239,7 +239,7 @@ WAL の領域を回収するのは切り詰めだけで、切り詰めはスナ�
 | `ERROR READONLY Snapshot in progress` | lock モードの保存が実行中 | 保存の完了 |
 | `ERROR READONLY Replica; writes go to the primary` | 書き込みがレプリカに届いた。このあと接続は閉じられます | 書き込みをプライマリに送る |
 | `ERROR READONLY Role change in progress` | ハンドオーバーか昇格が実行中 | ロール変更の完了 |
-| `ERROR LOADING Snapshot load in progress` | `DUMP LOAD` かフル同期の内容を公開している途中 | 読み込みの完了 |
+| `ERROR LOADING Snapshot load in progress` | `DUMP LOAD` か全体同期の内容を公開している途中 | 読み込みの完了 |
 | `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` | RSS が `memory.limit_mb` に達している | RSS が上限の 95% まで下がるか、上限を引き上げる |
 | `ERROR SERVER_BUSY Too many connections (performance.max_connections)` | 接続数の上限に達している | いずれかの接続が閉じる |
 | `ERROR RATELIMIT Rate limit exceeded` | クライアントのバケットが空 | バケットの補充 |
