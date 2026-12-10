@@ -106,7 +106,7 @@ nvecd-cli -p 11017 REC user_carol 5 mode=events
 | `SET` | 状態のイベント。評価、ブックマーク、いいね | スコアを置き換えます。同じ値を同じ `timestamp=` で送り直しても何も起きません |
 | `DEL` | 取り消し。いいねの解除、ブックマークの削除 | スコアを `0` にし、そのアイテムが足した寄与を取り消します |
 
-クライアントが安全に再送できるのは `SET` のおかげです。`EVENT dave SET widget 90` を同じ `timestamp=` で 2 回送っても、索引の状態は 1 回送ったときと同じです。タイムアウト後に再送しても、スコアは膨らみません。
+クライアントが安全に再送できるのは `SET` のおかげです。`EVENT dave SET camera 90` を同じ `timestamp=` で 2 回送っても、索引の状態は 1 回送ったときと同じです。タイムアウト後に再送しても、スコアは膨らみません。
 
 お気に入りの一覧から `SET` でコンテキストを種まきする処理も、次の条件がすべて成り立てば 2 回流して構いません。
 
@@ -126,12 +126,12 @@ nvecd-cli -p 11017 REC user_carol 5 mode=events
 3 人の買い物客が何をしたかを記録します。買い物客がコンテキストで、購入がイベントです。
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD widget 100
-nvecd-cli -p 11017 EVENT alice ADD gasket 80
-nvecd-cli -p 11017 EVENT bob   ADD widget 100
-nvecd-cli -p 11017 EVENT bob   ADD flange 95
-nvecd-cli -p 11017 EVENT carol ADD gasket 80
-nvecd-cli -p 11017 EVENT carol ADD flange 95
+nvecd-cli -p 11017 EVENT alice ADD camera 100
+nvecd-cli -p 11017 EVENT alice ADD lens 80
+nvecd-cli -p 11017 EVENT bob   ADD camera 100
+nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+nvecd-cli -p 11017 EVENT carol ADD lens 80
+nvecd-cli -p 11017 EVENT carol ADD tripod 95
 ```
 
 いずれも受理されたコマンド名を返します。
@@ -140,19 +140,19 @@ nvecd-cli -p 11017 EVENT carol ADD flange 95
 EVENT
 ```
 
-`widget` と一緒に選ばれたアイテムを聞きます。
+`camera` と一緒に選ばれたアイテムを聞きます。
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events
+nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
-`flange` が `9500` なのは、bob が `widget` と並べて買ったからです（`100 × 95`）。`gasket` の `8000` は alice の `100 × 80` です。carol の組は `gasket`–`flange` の辺に効いていて、`widget` の隣接には関係しません。
+`tripod` が `9500` なのは、bob が `camera` と並べて買ったからです（`100 × 95`）。`lens` の `8000` は alice の `100 × 80` です。carol の組は `lens`–`tripod` の辺に効いていて、`camera` の隣接には関係しません。
 
 ## 結果の読み方
 
@@ -160,8 +160,8 @@ nvecd-cli -p 11017 SIM widget 10 mode=events
 
 ```nvecd
 OK RESULTS 2
-flange 9500.0000
-gasket 8000.0000
+tripod 9500.0000
+lens 8000.0000
 END
 ```
 
@@ -170,10 +170,10 @@ END
 生の合計は、多くのコンテキストが持つアイテムも有利にします。`events_norm=popularity` は、各辺を `sqrt(max(P_i, 1) × max(P_j, 1))` で割ります。`P` はアイテムの人気で、コンテキストがそのアイテムに持つスコアの合計です。
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events events_norm=popularity
+nvecd-cli -p 11017 SIM camera 10 mode=events events_norm=popularity
 ```
 
-このセッションでは `widget` の人気が 200、`flange` が 190、`gasket` が 160 です。`flange` のスコアは `9500 / sqrt(200 × 190) ≈ 48.73`、`gasket` は `8000 / sqrt(200 × 160) ≈ 44.72` で、ここでは順序は変わりません。売れ筋の商品があるカタログでは変わります。何とでも一緒に買われる商品が、`widget` と特に一緒に買われる商品を上回らなくなります。値とその尺度は[イベントと共起](/ja/docs/events-and-co-occurrence#人気による正規化)にあります。
+このセッションでは `camera` の人気が 200、`tripod` が 190、`lens` が 160 です。`tripod` のスコアは `9500 / sqrt(200 × 190) ≈ 48.73`、`lens` は `8000 / sqrt(200 × 160) ≈ 44.72` で、ここでは順序は変わりません。売れ筋の商品があるカタログでは変わります。何とでも一緒に買われる商品が、`camera` と特に一緒に買われる商品を上回らなくなります。値とその尺度は[イベントと共起](/ja/docs/events-and-co-occurrence#人気による正規化)にあります。
 
 `mode=` を省くと、既定の統合検索になります。統合検索が返すスコアは、どちらの側に候補があるかで決まります。
 
@@ -185,19 +185,19 @@ nvecd-cli -p 11017 SIM widget 10 mode=events events_norm=popularity
 このセッションにはベクトルがないので、既定のモードでも共起検索と同じ答えになります。
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10
+nvecd-cli -p 11017 SIM camera 10
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
 そのため、ストアにベクトルを加えると、このクエリの尺度は生の合計から `[0, 1]` に変わります。その時点で、この数値に合わせた下限は意味を失います。共起検索に素の下限を付けるほうが、どちらの場合も読みやすい絞り込みです。
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events min_score=9000
+nvecd-cli -p 11017 SIM camera 10 mode=events min_score=9000
 ```
 
 ## 古い結びつきを薄れさせる

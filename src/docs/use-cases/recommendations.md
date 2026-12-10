@@ -106,7 +106,7 @@ The absolute numbers matter less than the gaps between them. Choose the gaps so 
 | `SET` | A state event: a rating, a bookmark, a like | Replaces the score; re-sending the same value with the same `timestamp=` is a no-op |
 | `DEL` | A removal: an unlike, a removed bookmark | Sets the score to `0`, which takes back what the item contributed |
 
-`SET` is what makes a client safe to retry. Sending `EVENT dave SET widget 90` twice, with the same `timestamp=`, leaves the index in the same state as sending it once, so a resend after a timeout cannot inflate a score.
+`SET` is what makes a client safe to retry. Sending `EVENT dave SET camera 90` twice, with the same `timestamp=`, leaves the index in the same state as sending it once, so a resend after a timeout cannot inflate a score.
 
 Seeding a context from a list of favourites with `SET` can likewise be run twice without effect, as long as all of these hold:
 
@@ -126,12 +126,12 @@ Start the server with the shipped example configuration:
 Record what three shoppers did. Each shopper is a context; each purchase is an event.
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD widget 100
-nvecd-cli -p 11017 EVENT alice ADD gasket 80
-nvecd-cli -p 11017 EVENT bob   ADD widget 100
-nvecd-cli -p 11017 EVENT bob   ADD flange 95
-nvecd-cli -p 11017 EVENT carol ADD gasket 80
-nvecd-cli -p 11017 EVENT carol ADD flange 95
+nvecd-cli -p 11017 EVENT alice ADD camera 100
+nvecd-cli -p 11017 EVENT alice ADD lens 80
+nvecd-cli -p 11017 EVENT bob   ADD camera 100
+nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+nvecd-cli -p 11017 EVENT carol ADD lens 80
+nvecd-cli -p 11017 EVENT carol ADD tripod 95
 ```
 
 Each of those prints the command that was accepted:
@@ -140,19 +140,19 @@ Each of those prints the command that was accepted:
 EVENT
 ```
 
-Now ask what goes with `widget`:
+Now ask what goes with `camera`:
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events
+nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
-`flange` scores `9500` because bob bought it alongside `widget` at `100 × 95`. `gasket` scores `8000` from alice's `100 × 80`. Carol's pair contributed to the `gasket`–`flange` edge, not to either of `widget`'s.
+`tripod` scores `9500` because bob bought it alongside `camera` at `100 × 95`. `lens` scores `8000` from alice's `100 × 80`. Carol's pair contributed to the `lens`–`tripod` edge, not to either of `camera`'s.
 
 ## Reading the result
 
@@ -160,8 +160,8 @@ nvecd-cli -p 11017 SIM widget 10 mode=events
 
 ```nvecd
 OK RESULTS 2
-flange 9500.0000
-gasket 8000.0000
+tripod 9500.0000
+lens 8000.0000
 END
 ```
 
@@ -170,10 +170,10 @@ Scores in `mode=events` are the raw sums of the products. They are unbounded and
 A raw sum also favours items that many contexts hold. `events_norm=popularity` divides each edge by `sqrt(max(P_i, 1) × max(P_j, 1))`. `P` is the item's popularity: the sum of the scores contexts hold for it.
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events events_norm=popularity
+nvecd-cli -p 11017 SIM camera 10 mode=events events_norm=popularity
 ```
 
-In this session `widget` has popularity 200, `flange` 190 and `gasket` 160. `flange` scores `9500 / sqrt(200 × 190) ≈ 48.73` and `gasket` scores `8000 / sqrt(200 × 160) ≈ 44.72`, so the order is unchanged here. On a catalogue with best-sellers it changes: an item bought with everything stops outranking one bought specifically with `widget`. [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization) describes the value and its scale.
+In this session `camera` has popularity 200, `tripod` 190 and `lens` 160. `tripod` scores `9500 / sqrt(200 × 190) ≈ 48.73` and `lens` scores `8000 / sqrt(200 × 160) ≈ 44.72`, so the order is unchanged here. On a catalogue with best-sellers it changes: an item bought with everything stops outranking one bought specifically with `camera`. [Events and co-occurrence](/docs/events-and-co-occurrence#popularity-normalization) describes the value and its scale.
 
 Omitting `mode=` selects fusion, which is the default mode. What a fusion query returns depends on which sides have candidates:
 
@@ -185,19 +185,19 @@ Omitting `mode=` selects fusion, which is the default mode. What a fusion query 
 With no vectors in this session, the default mode gives the events-mode answer:
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10
+nvecd-cli -p 11017 SIM camera 10
 ```
 
 ```text
 (2 results)
-1) flange (score: 9500.0000)
-2) gasket (score: 8000.0000)
+1) tripod (score: 9500.0000)
+2) lens (score: 8000.0000)
 ```
 
 Adding vectors to the store therefore changes the scale of this query from raw sums to `[0, 1]`, and a cutoff tuned against these numbers stops meaning anything. An events-mode query with a raw cutoff stays predictable either way:
 
 ```bash
-nvecd-cli -p 11017 SIM widget 10 mode=events min_score=9000
+nvecd-cli -p 11017 SIM camera 10 mode=events min_score=9000
 ```
 
 ## Ageing associations out
