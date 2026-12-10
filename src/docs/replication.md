@@ -585,7 +585,7 @@ An invalid argument echoes the JSON member as written, so a string port `"80"` i
 | Asynchronous only | There is no synchronous mode |
 | No automatic failover | nvecd does not elect a primary or detect a failed one. Promotion is an operator's command; see [Unplanned failover](#unplanned-failover) |
 | No cascading | A replica follows a primary, never another replica |
-| IPv4 handover targets | `HANDOVER` matches its target by IPv4 address |
+| IPv4 only | `HANDOVER` matches its target by IPv4 address, and the address lists admit IPv4 clients only |
 | No encryption | See [Security](#security) |
 | Memory limits per node | `memory.limit_mb` refuses growth writes on the node it is set on. A replica applies replicated records whatever its own limit, so give replicas at least the primary's memory. A primary refusing writes answers `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`; see [Performance](/docs/performance#memory-sizing) |
 

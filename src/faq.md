@@ -241,7 +241,7 @@ One shared password, a source-address list, and no TLS.
 | `network.monitoring_allow_cidrs` | Empty | Addresses admitted to the health probes and metrics only |
 | `security.requirepass` | Empty | Write and admin commands |
 
-With the password set, write and admin commands need `AUTH` on TCP, or an `Authorization` header (Bearer or Basic) on HTTP. Read commands and searches stay open. There are no users, no roles and no per-command permissions. The Unix domain socket bypasses the address list; its file permissions are its access control.
+With the password set, write and admin commands need `AUTH` on TCP, or an `Authorization` header (Bearer or Basic) on HTTP. Read commands and searches stay open. There are no users, no roles and no per-command permissions, and no delay or lockout after a failed `AUTH`. If the password is the only barrier, turn on `api.rate_limiting`. The address lists take IPv4 ranges only, and a client connecting over IPv6 matches none of them, so nvecd serves IPv4 clients only. The Unix domain socket bypasses the address list; its file permissions are its access control.
 
 The TCP protocol, the HTTP API and the replication stream are all plaintext, passwords included. `NVECD_SECURITY_REQUIREPASS` in the environment keeps the password out of the file. See [Access control](/docs/operations#access-control).
 
