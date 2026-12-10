@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 408" role="img">
+  <title>Two signals, one ranked answer</title>
+  <defs>
+    <marker id="ov-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ov-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ov-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- cache lane -->
+  <rect class="chip" x="392" y="16" width="192" height="40" rx="5"/>
+  <path class="ln3" d="M 104 78 V 28 H 390" marker-end="url(#ov-c)"/>
+  <path class="ln3 dash" d="M 392 44 H 124 V 76" marker-end="url(#ov-c)"/>
+  <path class="ln3" d="M 584 28 H 816 V 78" marker-end="url(#ov-c)"/>
+
+  <!-- application -->
+  <rect class="chip" x="24" y="80" width="160" height="232" rx="8"/>
+
+  <!-- signals -->
+  <rect class="grp" x="248" y="80" width="384" height="104" rx="8"/>
+  <rect class="alt" x="264" y="114" width="160" height="56" rx="5"/>
+  <rect class="alt" x="456" y="114" width="160" height="56" rx="5"/>
+  <rect class="grp" x="248" y="208" width="384" height="104" rx="8"/>
+  <rect class="card" x="264" y="242" width="160" height="56" rx="5"/>
+  <rect class="card" x="456" y="242" width="160" height="56" rx="5"/>
+
+  <!-- search -->
+  <rect class="card" x="696" y="80" width="240" height="232" rx="8"/>
+  <rect class="chip" x="712" y="192" width="208" height="26" rx="5"/>
+  <rect class="chip" x="712" y="224" width="208" height="26" rx="5"/>
+  <rect class="chip" x="712" y="256" width="208" height="26" rx="5"/>
+
+  <path class="ln2" d="M 184 142 H 262" marker-end="url(#ov-b)"/>
+  <path class="ln" d="M 184 270 H 262" marker-end="url(#ov-a)"/>
+  <path class="ln2" d="M 424 142 H 454" marker-end="url(#ov-b)"/>
+  <path class="ln" d="M 424 270 H 454" marker-end="url(#ov-a)"/>
+  <path class="ln2" d="M 616 142 H 694" marker-end="url(#ov-b)"/>
+  <path class="ln" d="M 616 270 H 694" marker-end="url(#ov-a)"/>
+
+  <path class="ln3" d="M 816 312 V 344 H 104 V 314" marker-end="url(#ov-c)"/>
+
+  <path class="rule" d="M 24 368 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="488" y="32" text-anchor="middle">SimilarityCache</text>
+  <text class="mono" x="196" y="22">SIM / SIMV</text>
+  <text class="mono" x="196" y="136">EVENT</text>
+  <text class="mono" x="196" y="264">VECSET</text>
+  <text class="h" x="344" y="138" text-anchor="middle">EventStore</text>
+  <text class="h" x="536" y="138" text-anchor="middle">CoOccurrenceIndex</text>
+  <text class="h" x="344" y="266" text-anchor="middle">VectorStore</text>
+  <text class="h" x="536" y="266" text-anchor="middle">AnnIndex</text>
+  <text class="s" x="536" y="284" text-anchor="middle">flat / HNSW / IVF</text>
+  <text class="h" x="712" y="126">SimilarityEngine</text>
+  <text class="mono" x="728" y="209">mode=events</text>
+  <text class="mono" x="728" y="241">mode=vectors</text>
+  <text class="mono" x="728" y="273">mode=fusion</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="s" x="488" y="48" text-anchor="middle">a repeated query is not re-run</text>
+    <text class="s" x="196" y="62">cache hit</text>
+    <text class="s" x="600" y="22">miss</text>
+
+    <text class="lbl" x="40" y="102">APPLICATION</text>
+    <text class="s" x="40" y="132">writes what happened</text>
+    <text class="s" x="40" y="148">and what each item</text>
+    <text class="s" x="40" y="164">looks like</text>
+    <text class="s" x="40" y="228">then asks for the</text>
+    <text class="s" x="40" y="244">neighbours of an</text>
+    <text class="s" x="40" y="260">item or a vector</text>
+
+    <text class="lbl" x="264" y="102">EVENT SIGNAL</text>
+    <text class="s" x="344" y="156" text-anchor="middle">per-context history</text>
+    <text class="s" x="536" y="156" text-anchor="middle">items seen together</text>
+    <text class="lbl" x="264" y="230">VECTOR SIGNAL</text>
+    <text class="s" x="344" y="284" text-anchor="middle">one vector per item</text>
+
+    <text class="lbl" x="712" y="102">SEARCH</text>
+    <text class="s" x="712" y="144">ranks by one signal</text>
+    <text class="s" x="712" y="160">or both blended</text>
+    <text class="s" x="904" y="273" text-anchor="end">default</text>
+
+    <text class="s" x="460" y="338" text-anchor="middle">a ranked list of item and score</text>
+
+    <text class="s" x="480" y="392" text-anchor="middle">The two signals are independent: an item can be found by its events, by its vector, or by both.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="s" x="488" y="48" text-anchor="middle">同じ問い合わせは再計算しない</text>
+    <text class="s" x="196" y="62">キャッシュヒット</text>
+    <text class="s" x="600" y="22">未ヒット</text>
+
+    <text class="lbl" x="40" y="102">アプリケーション</text>
+    <text class="s" x="40" y="132">起きたことと、</text>
+    <text class="s" x="40" y="148">項目の内容を</text>
+    <text class="s" x="40" y="164">両方書き込む</text>
+    <text class="s" x="40" y="228">そのうえで、項目や</text>
+    <text class="s" x="40" y="244">ベクトルに近いものを</text>
+    <text class="s" x="40" y="260">問い合わせる</text>
+
+    <text class="lbl" x="264" y="102">イベント信号</text>
+    <text class="s" x="344" y="156" text-anchor="middle">コンテキスト別の履歴</text>
+    <text class="s" x="536" y="156" text-anchor="middle">同時に現れた項目</text>
+    <text class="lbl" x="264" y="230">ベクトル信号</text>
+    <text class="s" x="344" y="284" text-anchor="middle">項目ごとに 1 本</text>
+
+    <text class="lbl" x="712" y="102">検索</text>
+    <text class="s" x="712" y="144">一方の信号、または</text>
+    <text class="s" x="712" y="160">両方を融合して順位付け</text>
+    <text class="s" x="904" y="273" text-anchor="end">デフォルト</text>
+
+    <text class="s" x="460" y="338" text-anchor="middle">項目とスコアの順位付きリスト</text>
+
+    <text class="s" x="480" y="392" text-anchor="middle">2 つの信号は独立しています。イベントだけ、ベクトルだけ、その両方、どれからでも項目は見つかります。</text>
+  </g>
+</svg>

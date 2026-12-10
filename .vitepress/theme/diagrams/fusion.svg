@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 568" role="img">
+  <title>Fusion: two normalized lists blended by weight</title>
+  <defs>
+    <marker id="fu-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="fu-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="fu-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- query -->
+  <rect class="chip" x="360" y="24" width="240" height="28" rx="5"/>
+  <path class="ln3" d="M 480 52 V 66"/>
+  <path class="ln2" d="M 480 66 H 246 V 82" marker-end="url(#fu-b)"/>
+  <path class="ln" d="M 480 66 H 714 V 82" marker-end="url(#fu-a)"/>
+
+  <!-- source lists -->
+  <rect class="alt" x="24" y="84" width="444" height="144" rx="8"/>
+  <path class="rule" d="M 40 136 H 452"/>
+  <rect class="card" x="492" y="84" width="444" height="144" rx="8"/>
+  <path class="rule" d="M 508 136 H 920"/>
+
+  <path class="ln2" d="M 246 228 V 258" marker-end="url(#fu-b)"/>
+  <path class="ln" d="M 714 228 V 258" marker-end="url(#fu-a)"/>
+
+  <!-- blend -->
+  <rect class="chip" x="24" y="260" width="912" height="76" rx="8"/>
+  <path class="ln3" d="M 480 336 V 366" marker-end="url(#fu-c)"/>
+
+  <!-- fused ranking -->
+  <rect class="chip" x="24" y="368" width="912" height="144" rx="8"/>
+  <path class="rule" d="M 40 420 H 920"/>
+  <path class="seam" d="M 40 486 H 920"/>
+
+  <path class="rule" d="M 24 528 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="480" y="42" text-anchor="middle">SIM item42 3 mode=fusion</text>
+
+  <text class="mono" x="40" y="155">itemB</text>
+  <text class="mono" x="260" y="155" text-anchor="end">120</text>
+  <text class="mono" x="452" y="155" text-anchor="end">1.00</text>
+  <text class="mono" x="40" y="175">itemC</text>
+  <text class="mono" x="260" y="175" text-anchor="end">80</text>
+  <text class="mono" x="452" y="175" text-anchor="end">0.50</text>
+  <text class="mono" x="40" y="195">itemD</text>
+  <text class="mono" x="260" y="195" text-anchor="end">40</text>
+  <text class="mono" x="452" y="195" text-anchor="end">0.00</text>
+
+  <text class="mono" x="508" y="155">itemC</text>
+  <text class="mono" x="728" y="155" text-anchor="end">0.92</text>
+  <text class="mono" x="920" y="155" text-anchor="end">1.00</text>
+  <text class="mono" x="508" y="175">itemE</text>
+  <text class="mono" x="728" y="175" text-anchor="end">0.80</text>
+  <text class="mono" x="920" y="175" text-anchor="end">0.25</text>
+  <text class="mono" x="508" y="195">itemB</text>
+  <text class="mono" x="728" y="195" text-anchor="end">0.76</text>
+  <text class="mono" x="920" y="195" text-anchor="end">0.00</text>
+
+  <text class="mono" x="104" y="282">fused = vector_weight × normalized_vector + event_weight × normalized_event</text>
+  <text class="mono" x="40" y="304">similarity.fusion_vector_weight = 0.6</text>
+  <text class="mono" x="400" y="304">similarity.fusion_event_weight = 0.4</text>
+
+  <text class="mono" x="920" y="390" text-anchor="end">top_k = 3</text>
+  <text class="mono" x="40" y="439">itemC</text>
+  <text class="mono" x="200" y="439">0.6 × 1.00 = 0.60</text>
+  <text class="mono" x="420" y="439">0.4 × 0.50 = 0.20</text>
+  <text class="mono" x="920" y="439" text-anchor="end">0.80</text>
+  <text class="mono" x="40" y="459">itemB</text>
+  <text class="mono" x="200" y="459">0.6 × 0.00 = 0.00</text>
+  <text class="mono" x="420" y="459">0.4 × 1.00 = 0.40</text>
+  <text class="mono" x="920" y="459" text-anchor="end">0.40</text>
+  <text class="mono" x="40" y="479">itemE</text>
+  <text class="mono" x="200" y="479">0.6 × 0.25 = 0.15</text>
+  <text class="mono" x="920" y="479" text-anchor="end">0.15</text>
+  <text class="mono" x="40" y="503">itemD</text>
+  <text class="mono" x="420" y="503">0.4 × 0.00 = 0.00</text>
+  <text class="mono" x="920" y="503" text-anchor="end">0.00</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="106">CO-OCCURRENCE</text>
+    <text class="s" x="40" y="128">item</text>
+    <text class="s" x="260" y="128" text-anchor="end">raw score</text>
+    <text class="s" x="452" y="128" text-anchor="end">normalized to 0–1</text>
+    <text class="s" x="40" y="216">min–max within the list: (raw − 40) / 80</text>
+
+    <text class="lbl" x="508" y="106">VECTOR SIMILARITY</text>
+    <text class="s" x="508" y="128">item</text>
+    <text class="s" x="728" y="128" text-anchor="end">cosine</text>
+    <text class="s" x="920" y="128" text-anchor="end">normalized to 0–1</text>
+    <text class="s" x="508" y="216">min–max within the list: (cosine − 0.76) / 0.16</text>
+
+    <text class="lbl" x="40" y="282">BLEND</text>
+    <text class="s" x="40" y="324">The weights are rescaled to sum to 1. A source whose whole list is empty is dropped and the other takes weight 1.</text>
+
+    <text class="lbl" x="40" y="390">FUSED RANKING</text>
+    <text class="s" x="40" y="412">item</text>
+    <text class="s" x="200" y="412">vector term</text>
+    <text class="s" x="420" y="412">event term</text>
+    <text class="s" x="920" y="412" text-anchor="end">fused</text>
+    <text class="s" x="420" y="479">absent: 0</text>
+    <text class="s" x="200" y="503">absent: 0</text>
+    <text class="s" x="640" y="503">below top_k, not returned</text>
+
+    <text class="s" x="480" y="552" text-anchor="middle">The lists are unioned, not intersected: itemE ranks on its vector alone, and itemC leads because it is strong on both sides.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="106">共起スコア</text>
+    <text class="s" x="40" y="128">項目</text>
+    <text class="s" x="260" y="128" text-anchor="end">生スコア</text>
+    <text class="s" x="452" y="128" text-anchor="end">0〜1 に正規化</text>
+    <text class="s" x="40" y="216">リスト内で min–max: (生スコア − 40) / 80</text>
+
+    <text class="lbl" x="508" y="106">ベクトル類似度</text>
+    <text class="s" x="508" y="128">項目</text>
+    <text class="s" x="728" y="128" text-anchor="end">コサイン</text>
+    <text class="s" x="920" y="128" text-anchor="end">0〜1 に正規化</text>
+    <text class="s" x="508" y="216">リスト内で min–max: (コサイン − 0.76) / 0.16</text>
+
+    <text class="lbl" x="40" y="282">統合</text>
+    <text class="s" x="40" y="324">重みは和が 1 になるよう調整されます。リスト全体が空のソースは外され、残る側の重みが 1 になります。</text>
+
+    <text class="lbl" x="40" y="390">統合ランキング</text>
+    <text class="s" x="40" y="412">項目</text>
+    <text class="s" x="200" y="412">ベクトル項</text>
+    <text class="s" x="420" y="412">イベント項</text>
+    <text class="s" x="920" y="412" text-anchor="end">統合スコア</text>
+    <text class="s" x="420" y="479">なし: 0</text>
+    <text class="s" x="200" y="503">なし: 0</text>
+    <text class="s" x="640" y="503">top_k の外。返されない</text>
+
+    <text class="s" x="480" y="552" text-anchor="middle">2 つのリストは積ではなく和で扱われます。itemE はベクトルだけで順位に入り、両側で強い itemC が首位になります。</text>
+  </g>
+</svg>

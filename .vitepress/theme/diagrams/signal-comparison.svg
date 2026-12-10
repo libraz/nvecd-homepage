@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 384" role="img">
+  <title>Two systems and glue against one process</title>
+  <defs>
+    <marker id="sc-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sc-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sc-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- left: two systems -->
+  <rect class="grp" x="24" y="24" width="444" height="296" rx="8"/>
+  <rect class="chip" x="40" y="60" width="412" height="64" rx="5"/>
+  <rect class="alt" x="40" y="164" width="198" height="76" rx="5"/>
+  <rect class="card" x="254" y="164" width="198" height="76" rx="5"/>
+  <rect class="chip" x="40" y="256" width="412" height="48" rx="5"/>
+  <path class="ln2" d="M 139 124 V 162" marker-end="url(#sc-b)"/>
+  <path class="ln" d="M 353 124 V 162" marker-end="url(#sc-a)"/>
+
+  <!-- right: one process -->
+  <rect class="grp" x="492" y="24" width="444" height="296" rx="8"/>
+  <rect class="chip" x="508" y="60" width="412" height="64" rx="5"/>
+  <rect class="card" x="508" y="164" width="412" height="76" rx="5"/>
+  <rect class="alt" x="524" y="194" width="182" height="32" rx="5"/>
+  <rect class="card" x="722" y="194" width="182" height="32" rx="5"/>
+  <rect class="chip" x="508" y="256" width="412" height="48" rx="5"/>
+  <path class="ln3" d="M 714 124 V 162" marker-end="url(#sc-c)"/>
+
+  <path class="rule" d="M 24 344 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="726" y="148">SIM &lt;id&gt; &lt;k&gt; mode=fusion</text>
+  <text class="h" x="524" y="186">nvecd</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">TWO SYSTEMS</text>
+    <text class="h" x="56" y="86">Application</text>
+    <text class="s" x="56" y="106">queries both stores and reconciles two ranked lists itself</text>
+    <text class="s" x="149" y="148">writes + queries</text>
+    <text class="s" x="363" y="148">writes + queries</text>
+    <text class="h" x="56" y="188">Association store</text>
+    <text class="s" x="56" y="206">built in the application</text>
+    <text class="s" x="56" y="222">from the event stream</text>
+    <text class="h" x="270" y="188">Vector database</text>
+    <text class="s" x="270" y="206">a separate service with</text>
+    <text class="s" x="270" y="222">its own storage</text>
+    <text class="s" x="56" y="284">two write paths, two backups, two points in time to restore</text>
+
+    <text class="lbl" x="508" y="46">ONE PROCESS</text>
+    <text class="h" x="524" y="86">Application</text>
+    <text class="s" x="524" y="106">one query returns one ranking over one data set</text>
+    <text class="s" x="584" y="186">blends both lists in the process</text>
+    <text class="h" x="615" y="215" text-anchor="middle">co-occurrence index</text>
+    <text class="h" x="813" y="215" text-anchor="middle">vector index</text>
+    <text class="s" x="524" y="284">one write path; one snapshot and WAL restore both signals</text>
+
+    <text class="s" x="480" y="368" text-anchor="middle">nvecd merges where both score lists already are; the trade-off is that every node holds the whole data set in memory.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">2 つのシステム</text>
+    <text class="h" x="56" y="86">アプリケーション</text>
+    <text class="s" x="56" y="106">両方に問い合わせ、2 つの順位リストを自前で突き合わせる</text>
+    <text class="s" x="149" y="148">書き込み・検索</text>
+    <text class="s" x="363" y="148">書き込み・検索</text>
+    <text class="h" x="56" y="188">関連ストア</text>
+    <text class="s" x="56" y="206">アプリケーション側で</text>
+    <text class="s" x="56" y="222">イベントから構築</text>
+    <text class="h" x="270" y="188">ベクトルデータベース</text>
+    <text class="s" x="270" y="206">独自のストレージを持つ</text>
+    <text class="s" x="270" y="222">別サービス</text>
+    <text class="s" x="56" y="284">書き込み経路もバックアップも復元時点も 2 つずつ</text>
+
+    <text class="lbl" x="508" y="46">1 つのプロセス</text>
+    <text class="h" x="524" y="86">アプリケーション</text>
+    <text class="s" x="524" y="106">1 回の問い合わせで、1 つのデータに対する 1 つの順位</text>
+    <text class="s" x="584" y="186">両方のリストをプロセス内で融合</text>
+    <text class="h" x="615" y="215" text-anchor="middle">共起インデックス</text>
+    <text class="h" x="813" y="215" text-anchor="middle">ベクトルインデックス</text>
+    <text class="s" x="524" y="284">書き込み経路は 1 つ。スナップショットと WAL で両方の信号を復元</text>
+
+    <text class="s" x="480" y="368" text-anchor="middle">nvecd は両方のスコアリストがある場所で統合します。その代わり、どのノードも全データをメモリに保持します。</text>
+  </g>
+</svg>

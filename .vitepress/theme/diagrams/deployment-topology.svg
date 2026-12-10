@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 384" role="img">
+  <title>Where nvecd sits</title>
+  <defs>
+    <marker id="dt-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="dt-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="dt-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="24" width="184" height="220" rx="8"/>
+
+  <rect class="grp" x="376" y="24" width="312" height="220" rx="8"/>
+  <rect class="alt" x="392" y="64" width="280" height="48" rx="5"/>
+  <rect class="card" x="392" y="120" width="280" height="48" rx="5"/>
+  <rect class="chip" x="392" y="176" width="280" height="52" rx="5"/>
+
+  <rect class="chip" x="376" y="276" width="312" height="48" rx="5"/>
+  <path class="rule" d="M 518 286 V 314"/>
+
+  <rect class="chip" x="792" y="64" width="144" height="48" rx="5"/>
+  <rect class="chip" x="792" y="120" width="144" height="48" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln2" d="M 208 88 H 390" marker-end="url(#dt-b)"/>
+  <path class="ln" d="M 208 144 H 390" marker-end="url(#dt-a)"/>
+  <path class="ln3" d="M 208 194 H 390" marker-end="url(#dt-c)"/>
+  <path class="ln3" d="M 392 210 H 210" marker-end="url(#dt-c)"/>
+  <path class="ln3" d="M 532 244 V 274" marker-end="url(#dt-c)"/>
+  <path class="ln3 dash" d="M 688 116 H 740 V 88 H 790" marker-end="url(#dt-c)"/>
+  <path class="ln3 dash" d="M 740 116 V 144 H 790" marker-end="url(#dt-c)"/>
+
+  <path class="rule" d="M 24 344 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="h" x="392" y="49">nvecd</text>
+  <text class="mono" x="672" y="49" text-anchor="end">TCP 11017 · HTTP 8080</text>
+  <text class="mono" x="40" y="158">nvecd-cli</text>
+  <text class="mono" x="40" y="176">libnvecdclient</text>
+  <text class="mono" x="220" y="81">EVENT</text>
+  <text class="mono" x="220" y="137">VECSET</text>
+  <text class="mono" x="220" y="187">SIM · SIMV · REC · TOP</text>
+  <text class="mono" x="740" y="166" text-anchor="middle">11019</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="h" x="40" y="49">Application</text>
+    <text class="s" x="40" y="71">reports interactions,</text>
+    <text class="s" x="40" y="86">stores embeddings,</text>
+    <text class="s" x="40" y="101">asks for neighbours</text>
+    <text class="lbl" x="40" y="136">CONNECTS WITH</text>
+    <text class="s" x="40" y="198">or any client of the TCP</text>
+    <text class="s" x="40" y="213">protocol or the HTTP API</text>
+
+    <text class="s" x="220" y="103">what happened</text>
+    <text class="s" x="220" y="159">what an item is</text>
+    <text class="s" x="220" y="225">ranked items and scores</text>
+
+    <text class="h" x="408" y="84">Co-occurrence index</text>
+    <text class="s" x="408" y="101">built from the event stream as it arrives</text>
+    <text class="h" x="408" y="140">Vector index</text>
+    <text class="s" x="408" y="157">flat, HNSW or IVF over the stored embeddings</text>
+    <text class="h" x="408" y="197">Similarity engine</text>
+    <text class="s" x="408" y="215">ranks by events, by vectors, or by both fused</text>
+
+    <text class="lbl" x="362" y="304" text-anchor="end">LOCAL DISK</text>
+    <text class="h" x="392" y="296">Snapshot</text>
+    <text class="s" x="392" y="313">both signals in one file</text>
+    <text class="h" x="532" y="296">Write-ahead log</text>
+    <text class="s" x="532" y="313">optional, replayed on restart</text>
+
+    <text class="lbl" x="792" y="49">OPTIONAL</text>
+    <text class="s" x="740" y="76" text-anchor="middle">WAL stream</text>
+    <text class="h" x="806" y="84">Replica</text>
+    <text class="s" x="806" y="101">serves reads</text>
+    <text class="h" x="806" y="140">Replica</text>
+    <text class="s" x="806" y="157">serves reads</text>
+    <text class="s" x="792" y="192">every node holds the</text>
+    <text class="s" x="792" y="207">whole data set in memory</text>
+
+    <text class="s" x="480" y="368" text-anchor="middle">One process holds both signals: events and vectors arrive over the same connection, and a single query ranks by either or by both.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="h" x="40" y="49">アプリケーション</text>
+    <text class="s" x="40" y="71">行動を報告し、</text>
+    <text class="s" x="40" y="86">埋め込みを保存し、</text>
+    <text class="s" x="40" y="101">近い項目を問い合わせる</text>
+    <text class="lbl" x="40" y="136">接続手段</text>
+    <text class="s" x="40" y="198">または TCP プロトコルか</text>
+    <text class="s" x="40" y="213">HTTP API の任意のクライアント</text>
+
+    <text class="s" x="220" y="103">何が起きたか</text>
+    <text class="s" x="220" y="159">項目が何であるか</text>
+    <text class="s" x="220" y="225">順位付きの項目とスコア</text>
+
+    <text class="h" x="408" y="84">共起インデックス</text>
+    <text class="s" x="408" y="101">イベントの到着と同時に更新</text>
+    <text class="h" x="408" y="140">ベクトルインデックス</text>
+    <text class="s" x="408" y="157">flat・HNSW・IVF のいずれかで埋め込みを索引</text>
+    <text class="h" x="408" y="197">類似度エンジン</text>
+    <text class="s" x="408" y="215">イベント、ベクトル、または両者の融合で順位付け</text>
+
+    <text class="lbl" x="362" y="304" text-anchor="end">ローカルディスク</text>
+    <text class="h" x="392" y="296">スナップショット</text>
+    <text class="s" x="392" y="313">両方の信号を 1 ファイルに</text>
+    <text class="h" x="532" y="296">先行書き込みログ</text>
+    <text class="s" x="532" y="313">任意。再起動時に再生</text>
+
+    <text class="lbl" x="792" y="49">任意</text>
+    <text class="s" x="740" y="76" text-anchor="middle">WAL ストリーム</text>
+    <text class="h" x="806" y="84">レプリカ</text>
+    <text class="s" x="806" y="101">読み取りに応答</text>
+    <text class="h" x="806" y="140">レプリカ</text>
+    <text class="s" x="806" y="157">読み取りに応答</text>
+    <text class="s" x="792" y="192">どのノードも全データを</text>
+    <text class="s" x="792" y="207">メモリに保持</text>
+
+    <text class="s" x="480" y="368" text-anchor="middle">1 つのプロセスが両方の信号を保持します。イベントもベクトルも同じ接続で届き、1 回の問い合わせでどちらか一方、または両方から順位を返します。</text>
+  </g>
+</svg>

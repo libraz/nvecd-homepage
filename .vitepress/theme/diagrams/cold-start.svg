@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 424" role="img">
+  <title>The cold-start asymmetry and adaptive weights</title>
+  <defs>
+    <marker id="cs-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="cs-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="cs-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- left: a brand-new item -->
+  <rect class="grp" x="24" y="24" width="312" height="344" rx="8"/>
+  <rect class="alt" x="40" y="60" width="280" height="76" rx="5"/>
+  <rect class="card" x="40" y="148" width="280" height="76" rx="5"/>
+  <rect class="chip" x="40" y="236" width="280" height="76" rx="5"/>
+
+  <!-- right: adaptive weights -->
+  <rect class="grp" x="360" y="24" width="576" height="344" rx="8"/>
+  <path class="rule" d="M 440 80 H 840"/>
+  <path class="rule" d="M 440 170 H 840"/>
+  <path class="rule" d="M 440 260 H 840"/>
+  <path class="seam" d="M 760 80 V 260"/>
+  <path class="ln2" d="M 440 242 L 760 116 H 840"/>
+  <path class="ln" d="M 440 98 L 760 224 H 840"/>
+  <circle class="ah" cx="472" cy="110.6" r="3"/>
+  <circle class="ah" cx="600" cy="161" r="3"/>
+  <circle class="ah2" cx="472" cy="229.4" r="3"/>
+  <circle class="ah2" cx="600" cy="179" r="3"/>
+
+  <path class="rule" d="M 24 384 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="56" y="120">mode=events</text>
+  <text class="mono" x="920" y="46" text-anchor="end">adaptive=on</text>
+  <text class="mono" x="432" y="84" text-anchor="end">1</text>
+  <text class="mono" x="432" y="174" text-anchor="end">0.5</text>
+  <text class="mono" x="432" y="264" text-anchor="end">0</text>
+  <text class="mono" x="440" y="278" text-anchor="middle">0</text>
+  <text class="mono" x="600" y="278" text-anchor="middle">25</text>
+  <text class="mono" x="760" y="278" text-anchor="middle">50</text>
+  <text class="mono" x="480" y="104">0.83</text>
+  <text class="mono" x="608" y="154">0.55</text>
+  <text class="mono" x="480" y="246">0.17</text>
+  <text class="mono" x="608" y="196">0.45</text>
+  <text class="mono" x="376" y="322">vector_weight = 0.9 − 0.7 × min(1, n / 50)</text>
+  <text class="mono" x="664" y="322">event_weight = 1 − vector_weight</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">A BRAND-NEW ITEM</text>
+    <text class="h" x="56" y="84">Co-occurrence</text>
+    <text class="s" x="56" y="102">no entry in the index yet</text>
+    <text class="s" x="134" y="120">returns no results</text>
+    <text class="h" x="56" y="172">Vector similarity</text>
+    <text class="s" x="56" y="190">full strength as soon as</text>
+    <text class="s" x="56" y="208">VECSET stores the embedding</text>
+    <text class="h" x="56" y="260">Fusion</text>
+    <text class="s" x="56" y="278">the empty list's weight is dropped</text>
+    <text class="s" x="56" y="296">and the vector side takes all of it</text>
+    <text class="s" x="40" y="342">the same with or without</text>
+    <text class="s" x="40" y="358">adaptive weights</text>
+
+    <text class="lbl" x="376" y="46">ADAPTIVE WEIGHTS</text>
+    <text class="s" x="848" y="120">event weight</text>
+    <text class="s" x="848" y="228">vector weight</text>
+    <text class="s" x="640" y="296" text-anchor="middle">co-occurrence neighbours of the query item (n)</text>
+    <text class="s" x="376" y="342">0.9, 0.2 and 50 are the defaults of adaptive_max_vector_weight,</text>
+    <text class="s" x="376" y="358">adaptive_min_vector_weight and adaptive_maturity_threshold.</text>
+
+    <text class="s" x="480" y="408" text-anchor="middle">A new item ranks on its vector alone; as neighbours accumulate, adaptive weights move the ranking to behaviour without a cutover.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">まったく新しい項目</text>
+    <text class="h" x="56" y="84">共起</text>
+    <text class="s" x="56" y="102">インデックスにまだ登録がない</text>
+    <text class="s" x="134" y="120">は空の結果</text>
+    <text class="h" x="56" y="172">ベクトル類似度</text>
+    <text class="s" x="56" y="190">VECSET で埋め込みを保存した</text>
+    <text class="s" x="56" y="208">時点から完全に使える</text>
+    <text class="h" x="56" y="260">融合</text>
+    <text class="s" x="56" y="278">空のリストの重みは外され、</text>
+    <text class="s" x="56" y="296">ベクトル側がすべてを受け持つ</text>
+    <text class="s" x="40" y="342">適応的な重みの有無に</text>
+    <text class="s" x="40" y="358">かかわらず同じ</text>
+
+    <text class="lbl" x="376" y="46">適応的な重み</text>
+    <text class="s" x="848" y="120">イベントの重み</text>
+    <text class="s" x="848" y="228">ベクトルの重み</text>
+    <text class="s" x="640" y="296" text-anchor="middle">クエリ項目の共起近傍数 (n)</text>
+    <text class="s" x="376" y="342">0.9、0.2、50 はそれぞれ adaptive_max_vector_weight、</text>
+    <text class="s" x="376" y="358">adaptive_min_vector_weight、adaptive_maturity_threshold のデフォルト</text>
+
+    <text class="s" x="480" y="408" text-anchor="middle">新しい項目はベクトルだけで順位付けされます。近傍が増えるにつれ、適応的な重みが切り替えなしで行動側へ比重を移します。</text>
+  </g>
+</svg>
