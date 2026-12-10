@@ -143,7 +143,16 @@ A replica that reconnects after a restart or a network break continues from wher
 
 Both can be changed at runtime with `SET`.
 
-A full sync reuses the primary's newest snapshot when the WAL written since it is small enough: at most half of `max_lag_mb`, or `wal_retain_mb` when `max_lag_mb` is 0. Otherwise, or when there is no snapshot to reuse, the primary takes a fresh one first.
+A full sync reuses the primary's newest snapshot when the WAL written since it is small enough. Otherwise the primary takes a fresh one first:
+
+| Condition | Snapshot the full sync sends |
+|---|---|
+| there is no snapshot to reuse | a fresh one |
+| `max_lag_mb` above 0, and the WAL since the newest snapshot is at most half of it | the newest snapshot |
+| `max_lag_mb` above 0, and the WAL since it is more than half | a fresh one |
+| `max_lag_mb` 0, and the WAL since it is at most `wal_retain_mb` | the newest snapshot |
+| `max_lag_mb` 0, and the WAL since it is more than `wal_retain_mb` | a fresh one |
+| both `max_lag_mb` and `wal_retain_mb` 0 | the newest snapshot, however much WAL follows it |
 
 ::: warning A full sync replaces the replica's data
 A full sync replaces the replica's whole dataset. The replica receives the snapshot into a temporary file in its snapshot directory and verifies it. To install it, the replica marks itself as needing a sync, drops its current dataset and WAL, and loads the snapshot. Whether reads are served depends on the phase:
@@ -280,7 +289,7 @@ Plain `PROMOTE` on the old primary is refused with `ERROR CONFLICT handover unre
 
 ## Unplanned failover
 
-<DocDiagram name="replication-failover" alt="After the primary is lost, a replica is promoted and starts a new history. The old primary is later started with the standby flag and follows the new primary, dropping writes the new primary never received." />
+<DocDiagram name="replication-failover" alt="Step 1: the old primary acknowledged writes up to 48230, but the replica applied only up to 48211, so 48212 to 48230 were answered to clients and never reach the new primary. Make sure the old primary cannot reach clients again before promoting. Step 2: REPLICATION PROMOTE starts a new history at 48212; the node takes writes from there and the other replicas FOLLOW it. Nothing prevents two primaries if the old one still serves clients. Step 3: the old primary returns, started with --standby and given REPLICATION FOLLOW. If it took no writes past 48211, it is accepted and catches up. If it holds writes past 48211, it is refused as diverged, and only REPLICATION FOLLOW with DISCARD drops those writes and takes a full sync." />
 
 ::: danger Two primaries
 **Nothing prevents two primaries.** Promoting a replica while the old primary is still running and reachable by clients leaves both accepting writes, on two histories that cannot be merged. Make sure the old primary is stopped or fenced off from clients before promoting, or use a handover when it is still alive.
