@@ -31,6 +31,13 @@ Build in `Release`. A plain `make` selects no build type and therefore no optimi
 
 ## Measurement environment
 
+The figures are bounded by four limits:
+
+- Everything is measured on one Apple Silicon machine, with {{ benchmark.run.simd }} kernels.
+- Recall is measured at {{ benchmark.recall.vectors.toLocaleString('en-US') }} vectors and search at up to {{ benchmark.recExplore.vectors.toLocaleString('en-US') }}.
+- The benchmarks call the library's data structures in-process, with no server in the path.
+- The shipped packages are Linux x86_64 and aarch64, and no figures are published for them.
+
 <BenchmarkResults section="environment" />
 
 The machine is a shared workstation, not an isolated benchmark host, so the run is arranged to keep other work out of the figures:
@@ -67,11 +74,11 @@ The machine is a shared workstation, not an isolated benchmark host, so the run 
 - summing the co-occurrence neighbours of fifty seeds without popularity normalization
 - the same sum with popularity normalization
 
-`stream_scale_benchmark` feeds a production-shaped event stream into the event store and the co-occurrence index, then measures snapshot size and time, recommendation reads running against decay and context deletion, and the cost of deleting one context.
+`stream_scale_benchmark` feeds a synthetic event stream with heavy-tailed item popularity into the event store and the co-occurrence index, then measures snapshot size and time, recommendation reads running against decay and context deletion, and the cost of deleting one context.
 
 ## Approximate index recall
 
-Recall at `top_k` {{ benchmark.recall.topK }} against an exhaustive scan of the same corpus: {{ benchmark.recall.vectors.toLocaleString('en-US') }} vectors, {{ benchmark.recall.metric }}, {{ benchmark.recall.queries }} queries per point, dimensions 128 and 768. Two corpus shapes are measured. A uniform corpus draws independent random directions, which are near-orthogonal in high dimensions and leave neighbours separated by almost nothing — the pathological case for any graph or partition index. A clustered corpus draws points around 200 latent centroids, which is the shape real embeddings have.
+Recall at `top_k` {{ benchmark.recall.topK }} against an exhaustive scan of the same corpus: {{ benchmark.recall.vectors.toLocaleString('en-US') }} vectors, {{ benchmark.recall.metric }}, {{ benchmark.recall.queries }} queries per point, dimensions 128 and 768. Two corpus shapes are measured. A uniform corpus draws independent random directions, which are near-orthogonal in high dimensions and leave neighbours separated by almost nothing — the pathological case for any graph or partition index. A clustered corpus is synthetic: it draws points around 200 random latent centroids. It models embeddings that fall into groups of related items, where approximate search works well. It is not a real model's distribution, and no figure on this page is measured on real embeddings.
 
 The two corpora give very different answers, and both are shown.
 
@@ -116,11 +123,11 @@ The `ITEMDEL` row is the work behind `ITEMDEL`: removing one item from an event 
 
 ## Streaming ingest at scale
 
-The workload models a production event stream at one tenth of its size (`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`):
+The workload is a synthetic event stream with heavy-tailed item popularity, at one tenth of full scale (`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`):
 
 - {{ benchmark.stream.contexts.toLocaleString('en-US') }} contexts over {{ benchmark.stream.items.toLocaleString('en-US') }} items
 - each context's event count drawn from a geometric distribution with mean 18, clipped to 1–100
-- item ids drawn from a Zipf distribution
+- item ids drawn from a Zipf distribution with exponent 1
 - each context sending its latest 50 events as `SET 100`
 - `max_contexts` {{ benchmark.stream.maxContexts.toLocaleString('en-US') }} and `max_neighbors_per_item` 100, so contexts are evicted throughout the run
 
@@ -145,7 +152,6 @@ What each column group measures:
 Things readers ask for that no benchmark here produces, and which therefore appear nowhere on this page:
 
 - Per-operation SIMD timings: the scalar, NEON and AVX2 distance kernels are covered by correctness tests, not by a timing harness. The only SIMD figures available are the whole-scan costs above, on NEON.
-- x86_64 and AVX2: every figure here is from one Apple Silicon machine.
 - Recall of the sampling path: `sample_size` trades accuracy for speed, and the recall benchmark measures the ANN indexes rather than the sample. To find the value for your corpus, run the same queries with `sample_size: 0` and with the value you are considering, and compare the result sets.
 - Vector corpora beyond {{ benchmark.recExplore.vectors.toLocaleString('en-US') }} vectors, and snapshot save times and file sizes for vectors: the snapshot figures above hold events only. [Performance](/docs/performance#running-on-more-than-one-machine) gives a method for measuring a snapshot on your own data.
 - Throughput through the server: no benchmark drives the TCP or HTTP listeners, so connection handling, request parsing and response formatting are not in any figure.

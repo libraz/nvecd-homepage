@@ -31,6 +31,13 @@ NVECD_BENCH_SCALE=0.1 NVECD_BENCH_CTX_BUFFER_SIZE=20 NVECD_BENCH_RETRACT_ON_EVIC
 
 ## 計測環境
 
+数値には次の 4 つの制約があります。
+
+- すべて 1 台の Apple Silicon マシンで、{{ benchmark.run.simd }} カーネルを使って測っています。
+- 再現率は {{ benchmark.recall.vectors.toLocaleString('ja-JP') }} ベクトル、検索は最大 {{ benchmark.recExplore.vectors.toLocaleString('ja-JP') }} ベクトルで測っています。
+- ベンチマークはライブラリのデータ構造をプロセス内で直接呼び出し、経路にサーバーは含まれません。
+- 配布パッケージは Linux の x86_64 と aarch64 向けで、これらの数値は公開していません。
+
 <BenchmarkResults section="environment" />
 
 計測したマシンは専用のベンチマーク機ではなく、ほかの作業も動く共用のワークステーションです。ほかの負荷が数値に入らないよう、次のように実行します。
@@ -67,11 +74,11 @@ NVECD_BENCH_SCALE=0.1 NVECD_BENCH_CTX_BUFFER_SIZE=20 NVECD_BENCH_RETRACT_ON_EVIC
 - 50 個のシードについて共起の相手を合算する処理（人気による正規化なし）
 - 同じ合算（人気による正規化あり）
 
-`stream_scale_benchmark` は、本番に近い構成のイベントストリームをイベントストアと共起インデックスに流し込みます。そのうえで、スナップショットのサイズと所要時間、減衰とコンテキスト削除の最中に実行するレコメンドの読み取り、1 つのコンテキストを削除するコストを測ります。
+`stream_scale_benchmark` は、アイテムの人気が裾の重い分布に従う合成のイベントストリームをイベントストアと共起インデックスに流し込みます。そのうえで、スナップショットのサイズと所要時間、減衰とコンテキスト削除の最中に実行するレコメンドの読み取り、1 つのコンテキストを削除するコストを測ります。
 
 ## 近似インデックスの再現率
 
-同じコーパスの全走査を正解とした `top_k` {{ benchmark.recall.topK }} での再現率です。{{ benchmark.recall.vectors.toLocaleString('ja-JP') }} ベクトル、{{ benchmark.recall.metric }}、1 点あたり {{ benchmark.recall.queries }} クエリ、次元は 128 と 768 です。コーパスは 2 種類を測ります。一様なコーパスは方向を独立にランダムに選んだもので、高次元ではほぼ直交するため近傍がほとんど区別できず、グラフ型でも分割型でも近似インデックスにとって最悪の条件です。クラスタ化したコーパスは 200 個の潜在的な重心の周りに点を置いたもので、実際の埋め込みに近い分布です。
+同じコーパスの全走査を正解とした `top_k` {{ benchmark.recall.topK }} での再現率です。{{ benchmark.recall.vectors.toLocaleString('ja-JP') }} ベクトル、{{ benchmark.recall.metric }}、1 点あたり {{ benchmark.recall.queries }} クエリ、次元は 128 と 768 です。コーパスは 2 種類を測ります。一様なコーパスは方向を独立にランダムに選んだもので、高次元ではほぼ直交するため近傍がほとんど区別できず、グラフ型でも分割型でも近似インデックスにとって最悪の条件です。クラスタ化したコーパスは合成データで、ランダムに選んだ 200 個の潜在的な重心の周りに点を置きます。関連するアイテムごとにまとまる埋め込みを模したもので、近似検索がよく働く条件です。実際のモデルの分布ではなく、このページの数値は実際の埋め込みでは測っていません。
 
 2 つのコーパスでは結果が大きく異なるため、両方を載せています。
 
@@ -116,11 +123,11 @@ HNSW は `hnsw_m` 16、`hnsw_ef_construction` 200 で、`hnsw_ef_search` を 10 
 
 ## 大規模なストリーム取り込み
 
-ワークロードは本番のイベントストリームを 10 分の 1 の規模で模したものです（`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`）。
+ワークロードは、アイテムの人気が裾の重い分布に従う合成のイベントストリームを、フルスケールの 10 分の 1 にしたものです（`NVECD_BENCH_SCALE={{ benchmark.stream.scale }}`）。
 
 - {{ benchmark.stream.items.toLocaleString('ja-JP') }} アイテムに対して {{ benchmark.stream.contexts.toLocaleString('ja-JP') }} 個のコンテキスト
 - コンテキストごとのイベント数は平均 18 の幾何分布に従い、1〜100 に収める
-- アイテム ID は Zipf 分布に従う
+- アイテム ID は指数 1 の Zipf 分布に従う
 - 各コンテキストは最新の 50 イベントを `SET 100` として送る
 - `max_contexts` は {{ benchmark.stream.maxContexts.toLocaleString('ja-JP') }}、`max_neighbors_per_item` は 100 で、実行中は常にコンテキストが追い出される
 
@@ -145,7 +152,6 @@ HNSW は `hnsw_m` 16、`hnsw_ef_construction` 200 で、`hnsw_ef_search` を 10 
 読者が求めがちで、ここのどのベンチマークも出さないため、このページのどこにも書いていないものです。
 
 - 操作単位の SIMD の実行時間：スカラー、NEON、AVX2 の距離カーネルには正しさのテストはありますが、時間を測る仕組みはありません。得られている SIMD の数値は上のスキャン全体のコストだけで、しかも NEON でのものです。
-- x86_64 と AVX2：このページの数値はすべて 1 台の Apple Silicon マシンで得たものです。
 - サンプリング経路の再現率：`sample_size` は精度と引き換えに速度を上げる設定ですが、再現率のベンチマークが測るのはサンプルではなく近似インデックスです。自分のコーパスでの値を知るには、同じクエリを `sample_size: 0` と検討中の値の両方で実行し、結果集合を比べてください。
 - {{ benchmark.recExplore.vectors.toLocaleString('ja-JP') }} ベクトルを超えるコーパスと、ベクトルを含むスナップショットの保存時間およびファイルサイズ：上のスナップショットの数値はイベントだけを含みます。自分のデータでスナップショットを測る方法は [パフォーマンス](/ja/docs/performance#複数台での運用) にあります。
 - サーバーを通したスループット：TCP と HTTP のリスナーを駆動するベンチマークはないため、接続の処理、リクエストの解析、応答の整形はどの数値にも入っていません。
