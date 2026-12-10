@@ -5,7 +5,47 @@ description: "Build an item recommender in nvecd from interaction events alone: 
 
 # Recommendations
 
-This guide builds an item recommender from a stream of interactions alone, with no vectors, no embedding model and no training step. It answers the question "what else did the people who acted on this item act on". `EVENT` records the interactions, `SIM` and `REC` query the co-occurrence index, `TOP` covers contexts with no history, and global decay and pruning age old associations out. It is the smallest complete nvecd system, and the other use-case guides assume its vocabulary.
+"Customers who bought this also bought", "people who watched this also watched", "readers of this article also read". If the application records what its users view, buy or click, this is the guide. It needs no embedding model, no item text and no training step. User and item IDs are enough.
+
+## The short version
+
+Send one event per user action:
+
+- `EVENT <user> ADD <item> <score>`, with a higher score for a stronger action, such as 100 for a purchase and 60 for a view.
+
+Then ask:
+
+- `SIM <item> <k> mode=events` for the items chosen together with an item.
+- `REC <user> <k> mode=events` for the items to show one user, from what that user already chose.
+- `TOP <k>` for the most popular items, for a user with no history yet.
+
+```bash
+nvecd-cli -p 11017 EVENT user_alice ADD lamp 100
+nvecd-cli -p 11017 EVENT user_alice ADD bulb 100
+nvecd-cli -p 11017 EVENT user_bob ADD lamp 60
+nvecd-cli -p 11017 EVENT user_bob ADD shade 60
+nvecd-cli -p 11017 EVENT user_carol ADD shade 100
+nvecd-cli -p 11017 SIM lamp 5 mode=events
+```
+
+```text
+(2 results)
+1) bulb (score: 10000.0000)
+2) shade (score: 3600.0000)
+```
+
+Alice bought the lamp and the bulb together, so the bulb ranks first for the lamp. Bob only viewed the lamp and the shade, so that pair scores lower. Carol bought the shade, and the shade goes with the lamp, so the lamp is recommended to her:
+
+```bash
+nvecd-cli -p 11017 REC user_carol 5 mode=events
+```
+
+```text
+(1 results)
+1) lamp (score: 3600.0000)
+```
+
+The rest of this guide covers the model behind these scores, how to choose the grouping key and the scores, how to read `SIM` and `REC` results, `TOP` for users with no history, and the decay and pruning that age old associations out. It is the smallest complete nvecd system, and the other use-case guides assume its vocabulary.
 
 ## The model
 
