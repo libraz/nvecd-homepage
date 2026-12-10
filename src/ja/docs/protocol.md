@@ -56,7 +56,7 @@ END
 $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 ```
 
-同梱の[クライアントライブラリ](/ja/docs/client-library)と `nvecd-cli` はこのプロトコルを話します。`nvecd-cli` については後述します。
+同梱の[クライアントライブラリ](/ja/docs/client-library)と `nvecd-cli` はこのプロトコルで通信します。`nvecd-cli` については後述します。
 
 ## フレーミング
 
@@ -115,7 +115,7 @@ $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 
 したがってクライアントは、送ったコマンドも接続の `DEBUG` 状態も知らずに応答の終わりを見つけられます。
 
-スコアは小数点以下ちょうど 4 桁で描画されます（`0.9940`）。HTTP 面も同じ精度に丸めるため、同一のクエリに対して両者は同じ数値を報告します。
+スコアは小数点以下ちょうど 4 桁で出力されます（`0.9940`）。HTTP API も同じ精度に丸めるため、同一のクエリに対して両者は同じ数値を報告します。
 
 ## 認証と権限
 
@@ -146,7 +146,7 @@ $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 AUTH <password>
 ```
 
-パスワードは、`AUTH` キーワードを終える 1 個の空白またはタブより後のすべてのバイトです。キーワードの前の空白は無視します。パスワードは不透明なバイト列として扱い、トリムも分割も大文字化もしません。空白を含むパスワードも、設定どおりに認証できます。比較は定数時間で行います。
+パスワードは、`AUTH` の直後にある空白またはタブ 1 個より後ろのすべてのバイトです。キーワードの前の空白は無視します。パスワードは不透明なバイト列として扱い、トリムも分割も大文字化もしません。空白を含むパスワードも、設定どおりに認証できます。比較は定数時間で行います。
 
 ```nvecd
 > AUTH s3cret
@@ -182,8 +182,8 @@ OK AUTH no_password_required
 
 次にどうするかは動詞によります。
 
-- `SET` と `DEL`：同じ `timestamp=` を付けて送り直します。状態が変わらない再送は、何も変えません。
-- `ADD`：最初の 1 件が `events.dedup_window_sec` の時間窓の中にあれば、再送は重複として捨てられます。窓の外では二重に数えられます。窓が 0 の場合や窓を過ぎた場合は、望むスコアで `SET` を送るか、先に `CTXGET` でコンテキストを読みます。
+- `SET` と `DEL`：同じ `timestamp=` を付けて送り直します。状態を変えない再送なので、何度送っても結果は同じです。
+- `ADD`：最初の 1 件が `events.dedup_window_sec` の重複除去ウィンドウの中にあれば、再送は重複として捨てられます。ウィンドウの外では二重に数えられます。ウィンドウが 0 の場合やウィンドウを過ぎた場合は、望むスコアで `SET` を送るか、先に `CTXGET` でコンテキストを読みます。
 
 :::
 
@@ -200,10 +200,10 @@ EVENT <ctx> DEL <id> [timestamp=<epoch_sec>]
 | 引数 | 規則 |
 |---|---|
 | スコア | 0〜100 の整数（両端を含む） |
-| `timestamp=` | 10 進数字だけで書いた符号なしの epoch 秒。符号、小数部、2^64−1 を超える値は拒否される。HTTP 面が受け付ける範囲と同じ |
-| `timestamp=` を省略、または `0` | サーバー自身の時計で刻印する。`SET` と `DEL` は、状態のタイムスタンプのほうが新しければそちらで刻印する |
+| `timestamp=` | 10 進数字だけで書いた符号なしの epoch 秒。符号、小数部、2^64−1 を超える値は拒否される。HTTP API が受け付ける範囲と同じ |
+| `timestamp=` を省略、または `0` | サーバーの時計でタイムスタンプを付ける。`SET` と `DEL` は、状態のタイムスタンプのほうが新しければそれを使う |
 
-3 つの形はすべて `OK EVENT` を返します。何も変えない重複排除済みの再送でも同じです。
+`ADD`、`SET`、`DEL` のどれも `OK EVENT` を返します。何も変えない重複排除済みの再送でも同じです。
 
 ```nvecd
 > EVENT user_alice ADD item1 100
@@ -216,7 +216,7 @@ OK EVENT
 OK EVENT
 ```
 
-コンテキストはアイテムごとに 1 つの状態を持ち、各動詞はその遷移です。
+コンテキストはアイテムごとに 1 つの状態を持ち、動詞ごとに次のように変わります。
 
 | 動詞 | コンテキスト内のアイテムの新しいスコア |
 |---|---|
@@ -234,17 +234,17 @@ OK EVENT
 | スコア 0 の状態を持たない満杯のコンテキストに、新しいアイテムのスコア 0 の状態が届いた | 変化なし |
 | アイテムの状態のタイムスタンプより古い `SET` や `DEL` | 変化なし |
 | 0 以外の `events.max_contexts` に達しているときの、まだ無いコンテキストへの `DEL`・`SET 0`・`ADD 0` | 変化なし。`total_events` に数えられず状態も作らないので、そのアイテムは `CTXGET` にも `exclude_seen` にも現れない。再生でも同じように判定する |
-| スコアが同じでタイムスタンプが新しい。`timestamp=` を省略して、状態がサーバーの時計より先にない場合も含む | 状態の新しさだけを更新する |
+| スコアが同じでタイムスタンプが新しい。`timestamp=` を省略して、状態のタイムスタンプがサーバーの時計より未来でない場合も含む | 状態の新しさだけを更新する |
 
 したがって、同じ `timestamp=` を付けた `SET` や `DEL` の再送は冪等です。それぞれの遷移が共起グラフと人気に何をするかは [イベントと共起](/ja/docs/events-and-co-occurrence) で説明します。
 
 2 つの識別子は、どちらも検証されます。
 
 - どちらも空であってはなりません。
-- どちらも、`0x20` 以下のバイトや `0x7F` の削除バイトを含んではなりません。ID にそうしたバイトが入ると、ある取り込み面が別の面のフレーミングを壊せてしまうためです。
+- どちらも、`0x20` 以下のバイトや `0x7F` の削除バイトを含んではなりません。ID にそうしたバイトが入ると、TCP と HTTP の一方から送った ID が、もう一方のフレーミングを壊せてしまうためです。
 - `0x80` 以上のバイトはそのまま通すので、マルチバイトの UTF-8 識別子は使えます。
 
-空白区切りのコマンドではどちらの違反も送れないため、これらの拒否に届くのは、ここではなく JSON 面からです。
+空白区切りのコマンドではどちらの違反も送れないため、この拒否が起きるのは JSON で送った場合だけです。
 
 `ITEMDEL` で削除したアイテムへのイベントには `OK EVENT` を返したうえで、そのイベントを捨てます。何も保存せず、WAL にも書かず、`INFO` では `total_events` ではなく `deleted_item_events_dropped` に数えます。削除済みアイテムへの閲覧通知が遅れて届いても、送ったクライアントにとってはエラーになりません。
 
@@ -256,7 +256,7 @@ VECSET <id> <f1> <f2> ... <fN>
 
 `<id>` のベクトルを登録または置換します。次元は浮動小数点トークンの個数です。ストアがすでに使っている次元と一致しなければならず、その次元は最初に保存されたベクトルが確定させます。`vectors.index_presize_dimension` は、近似インデックス（ANN）の事前サイズを決めるだけです。4096 を超える次元は `Vector dimension exceeds maximum of 4096` で拒否されます。
 
-`<id>` は `EVENT` のアイテム ID と同じ識別子の規則に従います。空白区切りのコマンドでは違反を送れないため、拒否に届くのは JSON 面からで、そこでは 400 になり、何も保存もログ記録もされません。
+`<id>` は `EVENT` のアイテム ID と同じ識別子の規則に従います。空白区切りのコマンドでは違反を送れないため、拒否が起きるのは JSON で送った場合だけで、そこでは 400 になり、何も保存もログ記録もされません。
 
 ```nvecd
 > VECSET item1 0.1 0.2 0.3 0.4
@@ -273,7 +273,7 @@ ERROR ARG Vector dimension mismatch: expected 4, got 3
 ERROR GONE Item is deleted: removed
 ```
 
-TCP の形はメタデータを運びません。メタデータには `METASET` を使います。
+TCP の `VECSET` ではメタデータを渡せません。メタデータには `METASET` を使います。
 
 ### `VECDEL`
 
@@ -281,7 +281,7 @@ TCP の形はメタデータを運びません。メタデータには `METASET`
 VECDEL <id>
 ```
 
-ベクトルとその ANN エントリを削除します。アイテムのメタデータは残ります。メタデータはベクトルではなくアイテムに属するためです。同じ ID を後で `VECSET` し直すと、メタデータはそのまま残っています。すべてを消すコマンドは `ITEMDEL` です。
+ベクトルとその近似インデックスのエントリを削除します。アイテムのメタデータは残ります。メタデータはベクトルではなくアイテムに属するためです。同じ ID を後で `VECSET` し直すと、メタデータはそのまま残っています。すべてを消すコマンドは `ITEMDEL` です。
 
 `VECDEL` は冪等です。ベクトルを持たない ID にも `OK VECDEL` を返し、WAL には何も書きません。
 
@@ -306,7 +306,7 @@ METASET <id> [<key:value[,key:value...]>]
 | 組のトークン | 結果 |
 |---|---|
 | なし。`METASET <id>` だけ | そのアイテムのメタデータを消去する。マップが空集合に置き換わる |
-| 比較演算子を使ったエントリ、または `in(...)`、`nin(...)` の値 | 保存値に縮めず、拒否する |
+| 比較演算子を使ったエントリ、または `in(...)`、`nin(...)` の値 | 保存できる値として扱わず、拒否する |
 | `k:1,,j:2` のような空のエントリ | `metadata contains an empty pair` |
 | 同じキーを 1 コマンドに 2 回書いた | `Duplicate metadata key: <key>` |
 
@@ -315,7 +315,7 @@ METASET <id> [<key:value[,key:value...]>]
 | 値の綴り | 保存される型 |
 |---|---|
 | 小文字の `true` または `false` | 真偽値 |
-| 裸の整数 | 整数 |
+| 引用符も小数点もない整数 | 整数 |
 | 有限の 10 進リテラル（符号、数字、省略可能な小数部と指数部）。64 ビットに収まらない整数も含む | 倍精度浮動小数点 |
 | それ以外。`nan`、`inf`、16 進表記も含む | 文字列 |
 | 引用符で囲んだ値 | 常に文字列 |
@@ -347,7 +347,7 @@ ITEMDEL <id>
 - すべてのコンテキストにあるそのアイテムの状態
 - 共起グラフの行と、そのアイテムを指すすべての辺
 - 人気スコア
-- ベクトルと ANN エントリ
+- ベクトルと、その近似インデックスのエントリ
 - メタデータ
 
 ほかのアイテムを持たなかったコンテキストは一緒に消えます。削除後の ID は削除済みリストに残り、元に戻す手段はありません。
@@ -363,15 +363,15 @@ OK ITEMDEL
 
 | コマンド | 削除済み ID に対する結果 |
 |---|---|
-| `EVENT` | `OK EVENT`。イベントは捨てられ、`deleted_item_events_dropped` に数えられます |
+| `EVENT` | `OK EVENT`。イベントは捨てられ、`deleted_item_events_dropped` に数える |
 | `VECSET`、`METASET` | `ERROR GONE Item is deleted: <id>` |
 | `VECDEL` | `OK VECDEL`、変化なし |
 | `SIM <id>`、その ID を起点にする `REC` | どのモードでも空の結果 |
 | `ITEMDEL` | `OK ITEMDEL`。変化なし |
 
-登録系の書き込みをはっきり失敗させるのは、削除済みアイテムを送り直す定期同期ジョブはそのジョブの不具合だからです。書き込みを拒否すれば、アイテムが気付かれずに復活することはありません。イベントを黙って捨てるのは、削除を知りようのないクライアントから遅れて届くものだからです。
+登録系の書き込みをはっきり失敗させるのは、削除済みアイテムを送り直す定期同期ジョブがあれば、それはジョブ側の不具合だからです。書き込みを拒否すれば、アイテムが気付かれずに復活することはありません。イベントを黙って捨てるのは、削除を知りようのないクライアントから遅れて届くものだからです。
 
-ストアは順に消去されるため、同時に走っている検索がアイテムを途中まで削除された状態で見ることがあります。たとえば状態は消えているのにベクトルはまだ残っている状態です。その間に書き込みでアイテムが復活することはありません。どのストアに触れるよりも前に、ID が削除済みリストに入るためです。
+ストアは順に消去されるため、同時に実行されている検索がアイテムを途中まで削除された状態で見ることがあります。たとえば状態は消えているのにベクトルはまだ残っている状態です。その間に書き込みでアイテムが復活することはありません。どのストアに触れるよりも前に、ID が削除済みリストに入るためです。
 
 削除済みリストはスナップショットに含まれます。`ITEMDEL` より前に取ったスナップショットを読み込むとアイテムが戻ります。その対処は [永続化](/ja/docs/persistence#itemdel-後の復元) で説明します。
 
@@ -393,12 +393,12 @@ OK CTXDEL
 - 未知のコンテキストは WAL に書かないので、`CTXDEL` を繰り返しても何も起きません。
 - 既知のコンテキストは、適用の前に WAL に記録します。そのコンテキストが持っていたアイテムのキャッシュ済みの結果は、無効になります。
 
-`CTXDEL` は書き込みコマンドです。書き込み権限が必要で、`lock` モードの保存がストアを掴んでいる間は拒否されます。
+`CTXDEL` は書き込みコマンドです。書き込み権限が必要で、`lock` モードの保存がストアを占有している間は拒否されます。
 
 引かれるのは、コンテキストの状態表がまだ保持している分です。次のものは、正確には取り消せません。
 
 - `events.context_buffer_size` や `events.max_contexts` で、すでに捨てられた状態
-- `events.max_neighbors_per_item` や `events.min_support` で刈られたペア
+- `events.max_neighbors_per_item` や `events.min_support` で刈り込まれたペア
 - 負のシグナル
 - 古い形式のスナップショットから読み込んだ値
 
@@ -406,7 +406,7 @@ OK CTXDEL
 
 コストはコンテキストの状態数の 2 乗で増えます。状態が 100 件なら約 5,000 ペア、上限の 10,000 件なら約 5,000 万ペアです。実行中は、ほかの書き込みが待たされます。
 
-HTTP の形は `POST /ctxdel` です。
+HTTP では `POST /ctxdel` を使います。
 
 ## 読み取りコマンド
 
@@ -432,7 +432,7 @@ END
 
 読み取りは何も変えません。並び順は動かず、WAL には書かれず、クエリキャッシュを通らず、イベントとしても数えられません。
 
-コマンドグループは `ctxget` で、`INFO` と `/metrics` が報告します。スナップショットの読み込みの反映中は、検索コマンドと同じく `ERROR LOADING Snapshot load in progress` で拒否されます。HTTP の形は `GET /ctxget` です。
+コマンドグループは `ctxget` で、`INFO` と `/metrics` が報告します。スナップショットの読み込みの反映中は、検索コマンドと同じく `ERROR LOADING Snapshot load in progress` で拒否されます。HTTP では `GET /ctxget` を使います。
 
 件数を見れば、コンテキストが満杯か、つまり `events.context_buffer_size` 件の状態を持っているかが分かります。満杯のコンテキストは、新しいアイテムの状態を保存するイベントごとに、状態を 1 件押し出します。どの状態が押し出されるか、そして新しいアイテムのスコア 0 の状態を保存するかどうかは、コンテキストがスコア 0 の状態を持っているかで変わります。
 
@@ -505,9 +505,9 @@ END
 
 同じオプションを複数回書くと `Duplicate SIM option: <name>` になります。名前は小文字で、たとえば `Duplicate SIM option: exclude` です。`SIMV`、`REC`、`TOP` も、それぞれ自分のコマンド名で同じように報告します。
 
-`min_score=` は検索の後に適用されるので、結果集合を広げず、削ります。指定しなければどの行も削らないため、スコアが負の行も返ります。`min_score=0` なら、スコアが 0 以上の行を残します。
+`min_score=` は検索の後に適用されるので、結果を減らすだけで増やすことはありません。指定しなければどの行も除かないため、スコアが負の行も返ります。`min_score=0` なら、スコアが 0 以上の行を残します。
 
-`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気で割ります。何とでも共起するアイテムが、量だけで特定の近傍より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
+`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気で割ります。何とでも共起するアイテムが、量だけで特定の隣接より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
 
 `fusion_method=rrf` は、[統合検索](/ja/docs/fusion) で説明するとおり、2 つのリストを正規化スコアではなく順位で混ぜます。変わるのは `mode=fusion` だけです。
 
@@ -521,7 +521,7 @@ END
 
 `mode=events events_norm=popularity` と `mode=fusion fusion_method=rrf` は有効です。`mode=events fusion_method=rrf` と `mode=vectors adaptive=on` は有効ではありません。`SIMV` と `TOP` は、どちらのオプションも `Invalid SIMV option: <t>`、`Invalid TOP option: <t>` として拒否します。`SIM` は `explore=` を `Invalid SIM option: <t>` として拒否します。
 
-`candidate_limit=` は認識したうえで明示的に拒否されます。これを使うクライアントは、絞り込まれていない答えを受け取るのではなく、はっきり失敗します。
+`candidate_limit=` は認識したうえで明示的に拒否されます。これを使うクライアントは、件数に上限のない答えを受け取らず、はっきり失敗します。
 
 ```nvecd
 > SIM item1 5 candidate_limit=100
@@ -604,7 +604,7 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
                   [events_norm=none|popularity] [fusion_method=linear|rrf] [explore=<ratio>:<max_popularity>]
 ```
 
-コンテキストが保持するアイテムの状態をクエリとして、そのコンテキスト向けのおすすめを返します。よく使う呼び出しは `REC <ctx> <top_k>` で、コンテキストがすでに保持しているアイテムに関連するアイテムを返し、コンテキスト自身が保持するアイテムは除きます。応答の形は `SIM` と同じです。リクエストに `explore=` があれば、`# EXPLORE` ブロックが加わります。
+コンテキストが保持するアイテムの状態をクエリとして、そのコンテキスト向けのレコメンドを返します。よく使う呼び出しは `REC <ctx> <top_k>` で、コンテキストがすでに保持しているアイテムに関連するアイテムを返し、コンテキスト自身が保持するアイテムは除きます。応答の書式は `SIM` と同じです。リクエストに `explore=` があれば、`# EXPLORE` ブロックが加わります。
 
 `mode=`、`adaptive=`、`filter=`、`min_score=`、`events_norm=`、`fusion_method=` は、実効モードが無視するオプションの拒否も含めて、`SIM` と同じように働きます。`REC` だけが取るオプションは次のとおりです。
 
@@ -621,9 +621,9 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 3. シードはタイムスタンプの新しい順に並べます。同じタイムスタンプなら、より最近変更された状態が先です。`max_seeds=<n>` は先頭の `n` 個を残します。順序はイベントの `timestamp=` で決まるので、過去の時刻を付けた一括取り込みが、最近の行動をシードから押し出すことはありません。
 4. 残した重みは、合計が 1 になるよう正規化します。
 
-すべてのイベントに同じタイムスタンプを付けた一括取り込みでは、取り込んだ状態がどれも同じ新しさを持ちます。その後に最初のイベントが届くと、経過した時間ぶんがまとめて割り引かれたうえで、重みが比べられます。取り込みのタイムスタンプがどれだけ過去かによって、取り込みが実際の行動に対してどれだけ数えられるかが決まります。
+すべてのイベントに同じタイムスタンプを付けた一括取り込みでは、取り込んだ状態がどれも同じ新しさを持ちます。その後に最初のイベントが届くと、経過した時間ぶんがまとめて割り引かれたうえで、重みが比べられます。取り込みのタイムスタンプがどれだけ過去かによって、取り込みが実際の行動と比べてどれだけの重みを持つかが決まります。
 
-下限は、この比を固定します。`seed_recency_floor: 0.25`、半減期 1 日のとき、コンテキストの最新の状態より 2 日以上前の時刻を付けた取り込みは、それがどれだけ古くても `score × 0.25` の重みになります。下限は取り込みに限らず、すべての状態に適用されます。この設定での例を示します。すべての状態のスコアは 100 です。
+下限を設けると、この重みの比が一定以下に下がらなくなります。`seed_recency_floor: 0.25`、半減期 1 日のとき、コンテキストの最新の状態より 2 日以上前の時刻を付けた取り込みは、それがどれだけ古くても `score × 0.25` の重みになります。下限は取り込みに限らず、すべての状態に適用されます。この設定での例を示します。すべての状態のスコアは 100 です。
 
 | コンテキスト | 重み | 合計に占める割合 |
 |---|---|---|
@@ -641,14 +641,14 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 
 | モード | 候補のスコア |
 |---|---|
-| `events` | すべてのシードについて、シードの重みと、そのシードと候補の共起スコアの積を足した値。各シードの近傍リスト全体を対象に足すので、候補のスコアは `top_k` に左右されない |
+| `events` | すべてのシードについて、シードの重みと、そのシードと候補の共起スコアの積を足した値。各シードの隣接の並び全体を対象に足すので、候補のスコアは `top_k` に左右されない |
 | `vectors` | ベクトルを持つシードが 1 つなら、`SIM` と同じくそのベクトルをそのまま使う。複数あれば、それらのベクトルの重み付き平均（距離尺度が cosine なら、各ベクトルを先に単位長にそろえる）をクエリにして、`SIMV` と同じように検索する |
-| `fusion` | 両方のリストを `SIM` と同じソースごとの深さで切り、同じ方法で混ぜる。`adaptive=on` の成熟度は、シードの正の近傍数を同じ重みで足して求める |
+| `fusion` | 両方のリストを `SIM` と同じソースごとの深さで切り、同じ方法で混ぜる。`adaptive=on` の成熟度は、シードの正の隣接数を同じ重みで足して求める |
 
 `exclude_seen=` は、コンテキスト自身のアイテムを返してよいかを決めます。
 
 - `exclude_seen=on` では、コンテキストが状態を持つすべてのアイテムを結果から除外します。スコア 0 のアイテムも含みます。
-- `off` では、それらのアイテムも返りえます。あるシードが、別のシードの近傍として戻ってくることもあります。
+- `off` では、それらのアイテムも返りえます。あるシードが、別のシードの隣接として戻ってくることもあります。
 
 ```nvecd
 > EVENT dave ADD camera 100 timestamp=1767225600
@@ -738,7 +738,7 @@ END
 
 `|`、空白、`"` を含む ID は、[引用符](#引用符) で囲んで書きます。`exclude="a|b"|c` は、`a|b` と `c` の 2 つの ID を除外します。
 
-HTTP 面は、この並びを JSON 配列で受け取り、同じ上限を同じメッセージで適用します。リクエスト全体は引き続き `performance.max_query_bytes` で制限されるので、ID がとても長ければ、個数より先にその上限に達します。
+HTTP API は、この並びを JSON 配列で受け取り、同じ上限を同じメッセージで適用します。リクエスト全体は引き続き `performance.max_query_bytes` で制限されるので、ID がとても長ければ、個数より先にその上限に達します。
 
 空でない `exclude=` を付けた `SIM` と `SIMV` は、クエリキャッシュを読みも書きもしません。
 
@@ -783,13 +783,13 @@ END
 - 重みは適応的な重み付けを反映した実効値です。
 - `REC` では `seeds=` がイベントスコアに寄与したシードを、寄与の大きい順（同点なら ID の昇順）に並べます。イベント側の寄与がない行には付きません。
 - シードはフィルタに合わなくても並びます。フィルタが適用されるのは候補で、シードではないためです。
-- `seeds=` はシード ID を `|` でつないだものです。`|`、`"`、`\`、`,` を含む ID や空の ID は、[引用符](#引用符) のエスケープを使って引用符付きで書かれるため、並びはいつでも元に分割できます。HTTP の形は配列を返します。
+- `seeds=` はシード ID を `|` でつないだものです。`|`、`"`、`\`、`,` を含む ID や空の ID は、[引用符](#引用符) のエスケープを使って引用符付きで書かれるため、並びはいつでも元に分割できます。HTTP では配列で返します。
 
 `min_score=` で落ちた行はブロックからも消えます。`explain=on` の要求はクエリキャッシュを読みも書きもしません。`SIMV` と `TOP` はこのオプションを拒否します。
 
 ### `explore=`
 
-`REC` の `explore=<ratio>:<max_popularity>` は、探索のための枠を確保します。答えのうち最大 `min(top_k, floor(top_k × ratio + 0.5))` 行を、ベクトルを持ち人気が `max_popularity` 以下のアイテムに割り当てます。どのアイテムを選ぶかは、コンテキストとの類似度で決まります。候補の集め方、枠の埋め方、人気度が何を表し何を表さないかは [リアルタイムフィード](/ja/docs/use-cases/real-time-feed#探索枠) で説明しています。
+`REC` の `explore=<ratio>:<max_popularity>` は、探索のための枠を確保します。答えのうち最大 `min(top_k, floor(top_k × ratio + 0.5))` 行を、ベクトルを持ち人気が `max_popularity` 以下のアイテムに割り当てます。どのアイテムを選ぶかは、コンテキストとの類似度で決まります。候補の集め方、枠の埋め方、人気が何を表し何を表さないかは [リアルタイムフィード](/ja/docs/use-cases/real-time-feed#探索枠) で説明しています。
 
 | 部分 | 範囲 |
 |---|---|
@@ -813,7 +813,7 @@ END
 - `OK RESULTS <n>` が数えるのは主結果の行だけです。`# EXPLORE <e>` は探索行の数で、各行は結果行と同じ `<id> <score>` の形です。
 - 探索行のスコアはコンテキストのクエリベクトルとの類似度で、`mode=vectors` の行と同じ尺度です。行はこのスコアの高い順に並び、同点は ID の昇順です。
 - このブロックは、`explore=` を付けた `REC` が成功したときに必ず付きます。埋まった枠がなければ `# EXPLORE 0` です。
-- 枠は、ベクトルを持つアイテムから、コンテキストのクエリベクトルとの類似度で埋めます。クエリベクトルはシードのベクトルから作ります。したがって、ベクトルを持たない配備や、ベクトルを持つシードがないコンテキストでは、常に `# EXPLORE 0` になります。
+- 枠は、ベクトルを持つアイテムから、コンテキストのクエリベクトルとの類似度で埋めます。クエリベクトルはシードのベクトルから作ります。したがって、ベクトルを持たない構成や、ベクトルを持つシードがないコンテキストでは、常に `# EXPLORE 0` になります。
 - 未知のコンテキストやシードのないコンテキストは、`OK RESULTS 0` の後に `# EXPLORE 0` と `END` を返します。
 - オプションのないリクエストにはブロックが付きません。`ERROR` にも付きません。
 - ブロックの順序は、結果行、`# EXPLAIN`（`explain=on` のとき）、`# EXPLORE`、`# DEBUG`（`DEBUG ON` の接続）で、最後に `END` が来ます。`# EXPLAIN` は主結果の行だけを対象とし、探索行には内訳が付きません。
@@ -845,9 +845,9 @@ END
 | `in(a\|b\|c)` | 列挙のいずれか | `filter=category=in(books\|music)` |
 | `nin(a\|b\|c)` | 列挙のどれでもない | `filter=category=nin(books\|music)` |
 
-`in(...)` と `nin(...)` は、`=` または `:` の後ろの値として書き、要素を `|` で区切ります。`in(a||b)` のような空の要素や、要素のない `in()` は、`in() contains an empty value` です。`in("")` は、空文字列そのものを 1 つの要素とします。`nin(...)` は、各要素に対する `!=` の連言です。
+`in(...)` と `nin(...)` は、`=` または `:` の後ろの値として書き、要素を `|` で区切ります。`in(a||b)` のような空の要素や、要素のない `in()` は、`in() contains an empty value` です。`in("")` は、空文字列そのものを 1 つの要素とします。`nin(...)` は、各要素に対する `!=` をすべて満たすことを意味します。
 
-条件は `,` で連言として結合します。条件どうしの選言もグループ化もないので、集合は `in(...)` で表します。
+条件は `,` で AND 結合します。OR 結合もグループ化もないので、集合は `in(...)` で表します。
 
 ```nvecd
 > SIM item1 5 mode=vectors filter=active:true,price>10
@@ -1072,7 +1072,7 @@ END
 | 行 | 意味 |
 |---|---|
 | `decay_runs` | 起動以降に適用した、係数が 1 未満の減衰の回数。停止後の追い付きは 1 回と数え、WAL から再生した減衰も数えます |
-| `decay_last_duration_ms` | 直近の減衰が索引を排他的に握っていた時間。読み手が待たされた最長の時間にあたります |
+| `decay_last_duration_ms` | 直近の減衰が共起索引を排他的にロックしていた時間。読み手が待たされた最長の時間にあたる |
 | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の tick は減衰せずにこの時刻だけを設定し、それより前は 0 |
 | `cooccurrence_pairs` | 保存されている有向の辺の数。掃除がまだ消していない閾値未満の辺も含むので、ペア 1 組は 2 と数えます |
 | `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
@@ -1129,7 +1129,7 @@ END
 
 `CONFIG VERIFY` は、設定ファイルを適用せずに読み込んで検証します。引数がなければ `CONFIG VERIFY requires 1 argument: <filepath>` です。
 
-パスは、稼働中の設定ファイルがあったディレクトリの内側で解決します。設定ファイルなしで起動したサーバーでは、スナップショットディレクトリの内側で解決します。そのルートの外に解決されるパス、存在しないパス、開けないパスは、すべて同じメッセージで拒否します。このコマンドは、周囲のファイルシステムについて何も答えません。
+パスは、稼働中の設定ファイルがあったディレクトリの内側で解決します。設定ファイルなしで起動したサーバーでは、スナップショットディレクトリの内側で解決します。そのルートの外に解決されるパス、存在しないパス、開けないパスは、すべて同じメッセージで拒否します。そのため応答からは、ルートの外にあるファイルの有無を知ることはできません。
 
 ```nvecd
 > CONFIG VERIFY /etc/passwd
@@ -1146,29 +1146,29 @@ DUMP INFO <filepath>
 DUMP STATUS
 ```
 
-スナップショットファイルを保存、読み込み、検証、参照します。よく使う呼び出しは、パスなしの `DUMP SAVE` で、`snapshot.default_filename` にスナップショットを書き込みます。5 つの形をひととおり試す例は、この後にあります。
+スナップショットファイルを保存、読み込み、検証、参照します。よく使う呼び出しは、パスなしの `DUMP SAVE` で、`snapshot.default_filename` にスナップショットを書き込みます。5 つのサブコマンドをひととおり試す例は、この後にあります。
 
 `<filepath>` は、すべて `snapshot.dir` の内側で解決します。そこから外へ出るパスは `ERROR ARG Invalid filepath: path traversal detected` で拒否します。
 
 パスを省略できるのは `DUMP SAVE` だけです。省略すると `snapshot.default_filename` に書き込み、このファイル名も同じ検証を通ります。パスのない `LOAD`、`VERIFY`、`INFO` は、`DUMP <S> requires 1 argument: <filepath>` で拒否します。
 
-`DUMP LOAD`、`DUMP VERIFY`、`DUMP INFO` は、下層で起きたことを、解決済みのパスを含む 1 つのメッセージにまとめます。ファイルが存在しない場合と壊れている場合は、メッセージの形ではなく理由で見分けます。
+`DUMP LOAD`、`DUMP VERIFY`、`DUMP INFO` は、下層で起きたことを、解決済みのパスを含む 1 つのメッセージにまとめます。ファイルが存在しない場合と壊れている場合は、メッセージの文面ではなく理由で見分けます。
 
-`DUMP SAVE` の応答は `snapshot.mode` によって異なります。この違いは言い回しではなく、永続性の保証の違いです。
+`DUMP SAVE` の応答は `snapshot.mode` によって異なります。応答の時点でファイルが完成しているかどうかが変わります。
 
 | `snapshot.mode` | 応答 | 応答が届いた時点のファイル |
 |---|---|---|
 | `fork` | `OK DUMP_SAVE_STARTED <filepath>` | まだ読めない |
 | `lock` | `OK DUMP_SAVED <filepath>` | 完成している |
 
-`fork` モードでは、ファイルはまだ読めません。
+`snapshot.mode: fork` の場合です。
 
 ```nvecd
 > DUMP SAVE
 OK DUMP_SAVE_STARTED /var/lib/nvecd/snapshots/nvecd.nvec
 ```
 
-`lock` モードでは応答が届いた時点でファイルは完成しています。
+`snapshot.mode: lock` の場合です。
 
 ```nvecd
 > DUMP SAVE
@@ -1177,7 +1177,7 @@ OK DUMP_SAVED /var/lib/nvecd/snapshots/nvecd.nvec
 
 `DUMP STATUS` は、バックグラウンドの書き込みプロセスを報告します。fork によるスナップショットは、すべてここを通ります。`fork` モードの `DUMP SAVE`、スナップショットスケジューラのスナップショット、減衰保守のスナップショットです。`snapshot.mode: lock` でも、自動スナップショットや保守スナップショットが表示されることがあります。`lock` モードの `DUMP SAVE` が表示されることはありません。
 
-まだ何も動いていないときのフィールドは `status: idle` だけです。他の 3 つの状態はパスと時刻を運び、失敗はさらにメッセージを運びます。
+まだ何も動いていないときのフィールドは `status: idle` だけです。ほかの 3 つの状態ではパスと時刻が付き、失敗時はさらにメッセージが付きます。
 
 ```nvecd
 > DUMP STATUS
@@ -1249,9 +1249,9 @@ OK DUMP_LOADED /var/lib/nvecd/snapshots/nvecd.nvec
 
 | サーバーの状態 | 拒否されるコマンド | 応答 |
 |---|---|---|
-| `lock` モードの保存がストアを掴んでいる | `EVENT`、`VECSET`、`VECDEL`、`METASET`、`ITEMDEL`、`CTXDEL` | `ERROR READONLY Snapshot in progress` |
+| `lock` モードの保存がストアを占有している | `EVENT`、`VECSET`、`VECDEL`、`METASET`、`ITEMDEL`、`CTXDEL` | `ERROR READONLY Snapshot in progress` |
 | 読み込みの結果を反映中 | 上の 6 つの書き込みと、`SIM`、`SIMV`、`REC`、`TOP`、`CTXGET` | `ERROR LOADING Snapshot load in progress` |
-| フェイルストップ。受け付けた書き込みの WAL 追記が失敗して確定する | 上と同じ 6 つの書き込み。再起動するまで続く | `ERROR PERSISTENCE Writes are refused until restart` |
+| フェイルストップ。受け付けた書き込みの WAL への追記に失敗し、書き込み停止状態になった | 上と同じ 6 つの書き込み。再起動するまで続く | `ERROR PERSISTENCE Writes are refused until restart` |
 
 診断コマンドと管理コマンドは動き続け、競合はそれぞれが報告します。仕組みは [永続化](/ja/docs/persistence) で扱います。
 
@@ -1362,14 +1362,14 @@ DEBUG OFF
 
 その接続の検索応答に、所要時間と候補数のブロックを追加します。
 
-デバッグモードは、有効にした接続の性質であって、サーバーの性質ではありません。接続が閉じると失われます。
+デバッグモードは、有効にした接続だけに効き、サーバー全体には効きません。接続を閉じると解除されます。
 
 ```nvecd
 > DEBUG ON
 OK DEBUG_ON
 ```
 
-有効な間は、`SIM`、`SIMV`、`REC`、`TOP` のすべての応答が、`END` 行の前に追加のブロックを運びます。
+有効な間は、`SIM`、`SIMV`、`REC`、`TOP` のすべての応答が、`END` 行の前に追加のブロックが付きます。
 
 ```nvecd
 > SIM item1 3 mode=vectors
@@ -1408,7 +1408,7 @@ GET <variable>
 SHOW VARIABLES [LIKE <pattern>]
 ```
 
-`SET` は実行時変数を変更し、`GET` は 1 つを読み、`SHOW VARIABLES` は一覧を返します。再起動なしで読める設定と、そのうち 8 つの変更を扱います。
+`SET` は実行時変数を変更し、`GET` は 1 つを読み、`SHOW VARIABLES` は一覧を返します。実行中のサーバーの設定値はすべて読み取れ、そのうち 8 つは再起動なしで変更できます。
 
 `SET` は `OK SET` を返します。`GET` は、その変数 1 行だけの `SHOW VARIABLES` 形式の応答を返します。未知の変数への `GET` と `SET` は、`ERROR NOTFOUND` を返します。
 
@@ -1481,7 +1481,7 @@ END
 
 ## エラー応答
 
-すべての失敗は、`ERROR <TOKEN> <text>` の 1 行です。トークンはエラーのクラスを表します。テキストは人が読むためのもので、変わることがあります。クライアントは、トークンで分岐します。
+すべての失敗は、`ERROR <TOKEN> <text>` の 1 行です。トークンはエラーの種類を表します。テキストは人が読むためのもので、変わることがあります。クライアントは、トークンで分岐します。
 
 拒否は、次のように数えます。
 
@@ -1489,12 +1489,12 @@ END
 - ハンドラに届く前に `Request too large`、`Request too large (no newline detected)`、`Worker pool is saturated` で拒否されたリクエストも、同じくその動詞のグループで数えます。
 - こうした拒否は、レート制限によるものも、パスワードがないか間違っていたための拒否も、理由ごとの `requests_refused_*` の行にも数えます（[性能](/ja/docs/performance#info) を参照してください）。
 
-トークンの集合は閉じており、すべてのエラーはそのうちちょうど 1 つを持ちます。
+トークンは次の表のものに限られ、すべてのエラーはそのうち 1 つだけを持ちます。
 
 | トークン | 意味 |
 |---|---|
 | `ARG` | 値が不正 |
-| `SYNTAX` | リクエストの形が不正。未知のコマンド・オプション・フィールド、引数の数の誤りや必須部分の欠落、重複、効果のないオプション、空のリスト要素、引用符の誤りなど |
+| `SYNTAX` | リクエストの構文が不正。未知のコマンド・オプション・フィールド、引数の数の誤りや必須部分の欠落、重複、効果のないオプション、空のリスト要素、引用符の誤りなど |
 | `NOTFOUND` | 指定したものが存在しない |
 | `GONE` | 恒久的に削除された ID への書き込み |
 | `NOAUTH` | 認証が必要 |
@@ -1515,10 +1515,10 @@ END
 
 各トークンの HTTP ステータスは [HTTP API](/ja/docs/http-api#%E3%82%A8%E3%83%A9%E3%83%BC%E3%82%B3%E3%83%BC%E3%83%88%E3%82%99) にあります。
 
-以下の表は、メッセージのテキストで引きます。
+以下の表は、メッセージの文言ごとに並べています。
 
 - 行が大文字のトークン（`NOAUTH`、`WRONGPASS`、`NOPERM`、`LOADING`、`READONLY`、`PERSISTENCE`、`NOMEMORY`、`SERVER_BUSY`、`SHUTDOWN`、`SNAPSHOT_BUSY`、`RATELIMIT`、`CONFLICT`）で始まる場合は、その語がトークンです。
-- それ以外の行は、原因に合う意味のトークンに続けて送られます。
+- それ以外の行は、前の表のうち原因に合うトークンに続けて送られます。引数の数やオプションの誤りは `SYNTAX`、値の誤りは `ARG`、サイズの上限は `TOOLARGE` のようになります。
 
 | メッセージ | 原因 |
 |---|---|
@@ -1537,10 +1537,10 @@ END
 | `SERVER_BUSY Too many connections (performance.max_connections)` | `performance.max_connections` を超える接続。TCP・Unix ソケット・HTTP の接続を合わせて数える。1 度だけ、可能な範囲で送り、サーバーは接続を閉じる |
 | `SERVER_BUSY Too many connections from this address (performance.max_connections_per_ip)` | 1 つのアドレスからの接続が `performance.max_connections_per_ip` を超えた場合。そのアドレスの TCP と HTTP の接続を合わせて数える。同じ方法で送って閉じる |
 | `LOADING Snapshot load in progress` | `DUMP LOAD` が反映中 |
-| `READONLY Snapshot in progress` | `lock` モードの `DUMP SAVE` がストアを掴んでいる間の `EVENT`、`VECSET`、`VECDEL`、`METASET`、`ITEMDEL`、`CTXDEL` |
+| `READONLY Snapshot in progress` | `lock` モードの `DUMP SAVE` がストアを占有している間の `EVENT`、`VECSET`、`VECDEL`、`METASET`、`ITEMDEL`、`CTXDEL` |
 | `PERSISTENCE Writes are refused until restart` | WAL 追記の失敗後の同じ書き込み。再起動でしか解除されない |
 | `READONLY Replica; writes go to the primary` | レプリカでの同じ 6 つの書き込み。サーバーは応答の後に接続を閉じる。書き込みはプライマリへ再送できる |
-| `READONLY Role change in progress` | `REPLICATION` コマンドかハンドオーバーが役割を握っている間の、同じ 6 つの書き込み、`DUMP SAVE`、`DUMP LOAD`。何も適用されていないので再送できる |
+| `READONLY Role change in progress` | `REPLICATION` コマンドかハンドオーバーが役割の変更を実行している間の、同じ 6 つの書き込み、`DUMP SAVE`、`DUMP LOAD`。何も適用されていないので再送できる |
 | `CONFLICT DUMP LOAD is not allowed on a replica` | レプリカでの `DUMP LOAD` |
 | `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` | 常駐メモリ量が `memory.limit_mb` 以上の間の `EVENT ADD`、`EVENT SET`、`VECSET`、`METASET`。削除と読み取りは処理される |
 | `AUTH requires 1 argument: <password>` | 区切りの後に何もない `AUTH` |
@@ -1591,8 +1591,8 @@ END
 | `adaptive= applies only to mode=fusion` | 実効モードが `events` または `vectors` の検索での `adaptive=` |
 | `events_norm= applies only to mode=events or mode=fusion` | 実効モードが `vectors` の検索での `events_norm=` |
 | `fusion_method= applies only to mode=fusion` | 実効モードが `events` または `vectors` の検索での `fusion_method=` |
-| `exclude contains an empty ID` | `a\|\|b` のように空の要素を含む `exclude=` のリスト、または `exclude=""` |
-| `exclude accepts at most 10000 IDs, got <n>` | 10000 件を超える `exclude=` のリスト（重複を畳む前の件数で数える） |
+| `exclude contains an empty ID` | `a\|\|b` のように空の要素を含む `exclude=` の並び、または `exclude=""` |
+| `exclude accepts at most 10000 IDs, got <n>` | 10000 件を超える `exclude=` の並び（重複をまとめる前の件数で数える） |
 | `Invalid diversify value: <v> (expected <field>:<n>)` | `diversify=` に `:` がない、フィールドが空、フィールドに `,`・`:`・`=`・`<`・`>`・`!` を含む、または上限が整数でない |
 | `diversify limit <n> is out of range (1 to <m>)` | `diversify=` の上限が 1 未満、または `similarity.max_top_k` 超過 |
 | `Invalid max_seeds value: <v> (must be between 1 and 10000)` | `max_seeds=` が 1 から 10000 の整数でない |
@@ -1605,7 +1605,7 @@ END
 | `candidate_limit option is not supported` | `candidate_limit=` |
 | `explain option is not supported` | `SIMV` または `TOP` の `explain=` |
 | `Invalid filter condition: <pair>` | `filter=` の条件が不正 |
-| `filter contains an empty condition` | `a:1,,b:2` や末尾の `,` のように空の条件を含む `filter=` のリスト |
+| `filter contains an empty condition` | `a:1,,b:2` や末尾の `,` のように空の条件を含む `filter=` の並び |
 | `in() contains an empty value` | `in(a\|\|b)` のように空の要素を含む `in(...)` または `nin(...)` |
 | `Unexpected text after quoted value` | 閉じ引用符の後ろが、トークンの終わり、`,`、`\|`、`)` のいずれでもない |
 | `Unterminated quoted value` | 行の終わりで引用符が閉じていない |
@@ -1629,7 +1629,7 @@ END
 | `Invalid filepath: must not contain whitespace or control characters` | `0x20` 以下または `0x7F` のバイトを含むスナップショットパス |
 | `Invalid filepath: path traversal detected` | `..` の要素を含む、または解決すると `snapshot.dir` の外に出るスナップショットパス |
 | `Invalid filepath: names the dump directory itself, not a file` | 解決すると `snapshot.dir` そのものになるスナップショットパス |
-| `Invalid filepath: snapshot name must end in .nvec or .dmp` | `DUMP SAVE`、または WAL を設定した状態の `DUMP LOAD` で、起動時の復旧が走査しない名前 |
+| `Invalid filepath: snapshot name must end in .nvec or .dmp` | `DUMP SAVE`、または WAL を設定した状態の `DUMP LOAD` で、起動時の復旧が対象にしない名前 |
 | `Invalid filepath: <reason>` | ファイルシステムが解決できないスナップショットパス |
 | `Invalid dump directory: <reason>` | `snapshot.dir` を解決できない |
 | `Failed to load snapshot from <path>: <reason>` | `DUMP LOAD` のすべての失敗。整合性の詳細がある場合は括弧で追記される |
@@ -1637,13 +1637,13 @@ END
 | `Snapshot verification failed for <path>: <reason>` | `DUMP VERIFY` のすべての失敗。同じ詳細が付くことがある |
 | `Failed to read snapshot info from <path>: <reason>` | `DUMP INFO` がヘッダを読めなかった |
 | `SNAPSHOT_BUSY Another snapshot is already in progress` | スナップショット操作の実行中に来た 2 つ目の操作。実行中の保存や読み込みの間に来た、どちらのモードの `DUMP LOAD` と `DUMP SAVE` も対象。どのセッションが枠を持っていたかは `snapshot_refused` のログ行にだけ出る |
-| `Role change in progress` | `REPLICATION` コマンドかハンドオーバーが役割を握っている間に、プライマリで出した `DUMP LOAD`。何も読み込まないので、`REPLICATION STATUS` で役割の切り替えが終わったのを確かめてから再送する |
+| `Role change in progress` | `REPLICATION` コマンドかハンドオーバーが役割の変更を実行している間に、プライマリで出した `DUMP LOAD`。何も読み込まないので、`REPLICATION STATUS` で役割の切り替えが終わったのを確かめてから再送する |
 | `Failed to save snapshot to <path>: <reason>` | ファイルを書き込めなかった、または公開できなかった `lock` モードの `DUMP SAVE` |
 | `SHUTDOWN Server is shutting down` | シャットダウン開始後に来た `DUMP SAVE`、`DUMP LOAD`、`REPLICATION` コマンドと、シャットダウンに中断された役割の変更 |
-| `REPLICATION requires subcommand: STATUS\|FOLLOW\|PROMOTE\|HANDOVER` | `REPLICATION` の引数の数 |
+| `REPLICATION requires subcommand: STATUS\|FOLLOW\|PROMOTE\|HANDOVER` | `REPLICATION` の引数個数 |
 | `Unknown REPLICATION subcommand: <S>` | 未知の `REPLICATION` サブコマンド |
-| `REPLICATION FOLLOW requires 2-3 arguments: <host> <port> [DISCARD]` | `REPLICATION FOLLOW` の引数の数 |
-| `REPLICATION HANDOVER requires 3 arguments: <host> <port> <timeout_ms>` | `REPLICATION HANDOVER` の引数の数 |
+| `REPLICATION FOLLOW requires 2-3 arguments: <host> <port> [DISCARD]` | `REPLICATION FOLLOW` の引数個数 |
+| `REPLICATION HANDOVER requires 3 arguments: <host> <port> <timeout_ms>` | `REPLICATION HANDOVER` の引数個数 |
 | `REPLICATION STATUS takes no arguments` | 後ろにトークンのある `REPLICATION STATUS` |
 | `REPLICATION FOLLOW takes at most 3 arguments: <host> <port> [DISCARD]` | 引数が 3 個を超える `REPLICATION FOLLOW` |
 | `REPLICATION PROMOTE takes at most 1 argument: [FORCE]` | 引数が 1 個を超える `REPLICATION PROMOTE` |
@@ -1655,7 +1655,7 @@ END
 | `Invalid timeout_ms: <v> (must be 1 to 600000)` | 1 から 600000 の 10 進数でない `REPLICATION HANDOVER` のタイムアウト |
 | `replication is not enabled` | `wal.enabled` と `wal.include_vectors` が有効でないサーバーでの `REPLICATION FOLLOW`、`PROMOTE`、`HANDOVER` |
 | `Role change in progress` | 別の `REPLICATION` コマンドの実行中に送った `REPLICATION` コマンド |
-| `cannot change role: <reason>` | 耐久性の失敗を確定している（`durability failed`）、`lock` モードで保存している（`snapshot in progress`）、プライマリとしてスナップショットを読み込んでいる（`loading`）ために拒否された `FOLLOW`・`PROMOTE`・`HANDOVER`、または状態ファイルを書けなかった `FOLLOW` |
+| `cannot change role: <reason>` | WAL への書き込みに失敗して書き込み停止状態になっている（`durability failed`）、`lock` モードで保存している（`snapshot in progress`）、プライマリとしてスナップショットを読み込んでいる（`loading`）ために拒否された `FOLLOW`・`PROMOTE`・`HANDOVER`、または状態ファイルを書けなかった `FOLLOW` |
 | `cannot connect: <detail>` | `FOLLOW` がプライマリのレプリケーション用リスナーに届かなかった |
 | `follow refused: <code>` | プライマリが `FOLLOW` を拒否した。`<code>` は [レプリケーション](/ja/docs/replication#%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%8B%E3%82%99%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E3%81%A8%E3%81%8D) の拒否コードのいずれか |
 | `cannot follow self` | このサーバー自身のリスナーを指定した `FOLLOW` |
@@ -1701,11 +1701,11 @@ END
 | 7000–7999 | クライアント |
 | 8000–8999 | キャッシュ |
 
-TCP 面が報告するのはメッセージだけです。[HTTP 面](/ja/docs/http-api) は、コードをステータスに対応付けます。
+TCP プロトコルが報告するのはメッセージだけです。[HTTP API](/ja/docs/http-api) は、コードをステータスに対応付けます。
 
 ### サーバーの状態ごとの拒否
 
-サーバーの各状態は、そこに至るどの経路でも、1 つのトークンと 1 つのテキストで拒否されます。HTTP 面も同じ状態に同じトークンで応答します。ステータスは [HTTP API](/ja/docs/http-api#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6) にあります。
+サーバーの各状態は、そこに至るどの経路でも、1 つのトークンと 1 つのテキストで拒否されます。HTTP API も同じ状態に同じトークンで応答します。ステータスは [HTTP API](/ja/docs/http-api#%E3%82%B5%E3%83%BC%E3%83%8F%E3%82%99%E3%83%BC%E3%81%AE%E7%8A%B6%E6%85%8B%E3%81%93%E3%82%99%E3%81%A8%E3%81%AE%E6%8B%92%E5%90%A6) にあります。
 
 | 状態 | 行 |
 |---|---|
@@ -1725,7 +1725,7 @@ TCP 面が報告するのはメッセージだけです。[HTTP 面](/ja/docs/ht
 | レート制限 | `ERROR RATELIMIT Rate limit exceeded` |
 | スナップショット操作の実行中 | `ERROR SNAPSHOT_BUSY Another snapshot is already in progress` |
 
-受け付け時に拒否した接続には、行を待たずに 1 度だけ書いてから閉じます。相手が読んでいなければ、行は失われることがあります。
+受け付け時に拒否した接続には、応答の行を 1 度だけ、送信完了を待たずに書いてから閉じます。相手が読んでいなければ、行は失われることがあります。
 
 拒否の後にクライアントが取れる行動は、トークンで決まります。
 
@@ -1737,7 +1737,7 @@ TCP 面が報告するのはメッセージだけです。[HTTP 面](/ja/docs/ht
 
 ## nvecd-cli
 
-`nvecd-cli` は、同じプロトコルを話す REPL であり、単発コマンドの実行ツールでもあります。接続は TCP のほか、`-s` で Unix ドメインソケットでも行えます。TCP リスナーを無効にした配備では、`-s` が入口になります。
+`nvecd-cli` は、同じプロトコルで通信する REPL であり、単発コマンドの実行ツールでもあります。接続は TCP のほか、`-s` で Unix ドメインソケットでも行えます。TCP リスナーを無効にした構成では、`-s` が入口になります。
 
 ```text
 Usage: nvecd-cli [OPTIONS] [--] [COMMAND]
@@ -1807,7 +1807,7 @@ nvecd-cli: --password-file and --password-env are mutually exclusive
 | `OK <WORD>` のステータス応答 | `OK ` を除いた語 |
 | `OK DEBUG_ON`、`OK DEBUG_OFF` | `Debug mode enabled`、`Debug mode disabled` |
 
-`--raw` は整形せず、応答を受信したとおりに表示します。`--raw` でも、エラーは stderr にワイヤの形のまま出ます。
+`--raw` は整形せず、応答を受信したとおりに表示します。`--raw` でも、エラーは stderr にワイヤ上の表記のまま出ます。
 
 ```bash
 $ nvecd-cli --raw SIM item1 2
@@ -1830,7 +1830,7 @@ $ nvecd-cli -p 11017 BOGUS; echo "exit=$?"
 exit=1
 ```
 
-エラー応答は非ゼロで終了するので、単発の形はスクリプトで使えます。
+エラー応答は非ゼロで終了するので、単発実行はスクリプトで使えます。
 
 再試行が効くのは、接続を拒否された場合だけです。名前解決に失敗した場合や、その他の接続エラーは、すぐに失敗します。Unix ソケットでは、ソケットファイルがまだ存在しない場合も再試行します。サーバーは起動した後でファイルを作るためです。
 
@@ -1838,12 +1838,12 @@ exit=1
 $ nvecd-cli -s /var/run/nvecd.sock INFO
 ```
 
-`--password-file` と `--password-env` は排他で、どちらか一方だけを指定できます。
+`--password-file` と `--password-env` は同時に指定できません。
 
 パスワードファイルは、次の条件を満たす必要があります。
 
 - 実行ユーザーが所有する通常ファイルである
-- モードが `0600` 以下である
+- モードが `0600` か、それより厳しい（所有者以外に権限がない）
 - 4096 バイトを超えない
 - CR、LF、NUL を含まない
 
@@ -1858,7 +1858,7 @@ VECSET
 
 readline が利用できる環境でビルドした場合、対話モードには履歴と、コマンド名・サブコマンド・`mode=` の値・`events_norm=popularity`・`fusion_method=rrf` に対する文脈依存のタブ補完が付きます。
 
-検索の応答は件数と番号付きの行で表示されます。`# EXPLAIN` と `# DEBUG` のブロックは 1 行ずつそのまま表示され、`# EXPLORE` の行は結果と同じように番号付きで表示されます。
+`# EXPLAIN` と `# DEBUG` のブロックは 1 行ずつそのまま、`# EXPLORE` の行は結果と同じく番号付きで表示されます。
 
 ```bash
 $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0

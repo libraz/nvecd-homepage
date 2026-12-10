@@ -244,7 +244,7 @@ Both identifiers are validated:
 - Neither may carry a byte at or below `0x20` or the `0x7F` delete byte. Such a byte in an ID lets one ingestion surface corrupt another's framing.
 - Bytes at or above `0x80` are left alone, so multi-byte UTF-8 identifiers work.
 
-A space-delimited command cannot carry either violation, so these rejections are reached through the JSON surface rather than from here.
+A space-delimited command cannot carry either violation, so these rejections can only come from the JSON surface.
 
 An event for an item that `ITEMDEL` deleted is answered `OK EVENT` and then dropped: nothing is stored, nothing is written to the WAL, and `INFO` counts it in `deleted_item_events_dropped` rather than in `total_events`. A late view beacon for a removed item is therefore not an error for the client that sent it.
 
@@ -273,7 +273,7 @@ An ID that `ITEMDEL` deleted cannot be registered again:
 ERROR GONE Item is deleted: removed
 ```
 
-The TCP form carries no metadata; use `METASET` for that.
+`VECSET` over TCP takes no metadata; use `METASET` for that.
 
 ### `VECDEL`
 
@@ -623,7 +623,7 @@ A seed is an item of the context that `REC` searches from. The seeds are chosen 
 
 A bulk import that stamps every event with one timestamp gives all its states the same recency. The first later event is then weighted against them with the whole elapsed time discounted at once. The age of that import timestamp therefore sets how much the import counts against live activity.
 
-The floor keeps that ratio fixed. With `seed_recency_floor: 0.25` and a half-life of one day, an imported state stamped two or more days before the newest state of the context weighs `score × 0.25`, however much older it is. The floor applies to every state, not to imports alone. Examples at that setting, all states at score 100:
+The floor caps how far an import's weight can fall relative to live activity. With `seed_recency_floor: 0.25` and a half-life of one day, an imported state stamped two or more days before the newest state of the context weighs `score × 0.25`, however much older it is. The floor applies to every state, not to imports alone. Examples at that setting, all states at score 100:
 
 | Context | Weights | Share of the total |
 |---|---|---|
@@ -1148,21 +1148,21 @@ Only `DUMP SAVE` may omit its filepath. It then writes `snapshot.default_filenam
 
 `DUMP LOAD`, `DUMP VERIFY` and `DUMP INFO` wrap whatever went wrong underneath into one message naming the resolved path. A missing file and a corrupt file are therefore told apart by the reason, not by the message shape.
 
-The reply to `DUMP SAVE` differs by `snapshot.mode`. The difference is a durability guarantee, not wording:
+The two replies to `DUMP SAVE` give different durability guarantees, selected by `snapshot.mode`:
 
 | `snapshot.mode` | Reply | State of the file when the reply arrives |
 |---|---|---|
 | `fork` | `OK DUMP_SAVE_STARTED <filepath>` | not readable yet |
 | `lock` | `OK DUMP_SAVED <filepath>` | complete |
 
-In `fork` mode the file is not readable yet:
+With `snapshot.mode: fork`:
 
 ```nvecd
 > DUMP SAVE
 OK DUMP_SAVE_STARTED /var/lib/nvecd/snapshots/nvecd.nvec
 ```
 
-In `lock` mode the file is complete when the reply arrives:
+With `snapshot.mode: lock`:
 
 ```nvecd
 > DUMP SAVE
@@ -1512,7 +1512,7 @@ The HTTP status of each token is in the [HTTP API](/docs/http-api#error-codes).
 The rows below are keyed by the message text:
 
 - Where a row begins with an upper-case token (`NOAUTH`, `WRONGPASS`, `NOPERM`, `LOADING`, `READONLY`, `PERSISTENCE`, `NOMEMORY`, `SERVER_BUSY`, `SHUTDOWN`, `SNAPSHOT_BUSY`, `RATELIMIT` or `CONFLICT`), that word is the token.
-- Every other row is sent behind the token whose meaning fits the cause.
+- Every other row is sent behind the token from the table above that matches its cause: `SYNTAX` for an argument-count or option error, `ARG` for an invalid value, `TOOLARGE` for a size limit, and so on.
 
 | Text | Cause |
 |---|---|
@@ -1699,7 +1699,7 @@ The TCP surface reports the message only. The [HTTP surface](/docs/http-api) map
 
 ### Refusals by server state
 
-Each server state is refused with one token and one text, on every path that can reach it. The HTTP surface answers the same state with the same token and the status in the [HTTP API](/docs/http-api#refusals-by-server-state).
+A request refused because of a server state gets one token and one text, on every path that can reach it. The HTTP surface answers the same state with the same token and the status in the [HTTP API](/docs/http-api#refusals-by-server-state).
 
 | State | Line |
 |---|---|
@@ -1832,7 +1832,7 @@ Retries apply only to a refused connection. A name that does not resolve, or any
 $ nvecd-cli -s /var/run/nvecd.sock INFO
 ```
 
-`--password-file` and `--password-env` are mutually exclusive, and only one may be given.
+`--password-file` and `--password-env` are mutually exclusive.
 
 The password file must:
 
@@ -1852,7 +1852,7 @@ When standard input is not a terminal, `nvecd-cli` reads it line by line without
 
 When built with readline available, interactive mode has history and context-aware tab completion for command names, subcommands, `mode=` values, `events_norm=popularity` and `fusion_method=rrf`.
 
-Search replies are printed as a count and numbered rows. A `# EXPLAIN` or `# DEBUG` block is printed line by line, and the `# EXPLORE` rows are numbered the same way as the results:
+`# EXPLAIN` and `# DEBUG` blocks are printed line by line; `# EXPLORE` rows are numbered like results:
 
 ```bash
 $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
