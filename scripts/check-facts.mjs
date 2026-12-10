@@ -2,11 +2,15 @@
 // one fails the build instead of shipping.
 //
 //   1. The advertised version. `latestVersion` in .vitepress/config.ts drives
-//      the nav, the hero and the JSON-LD. It is compared with
-//      NVECDCLIENT_VERSION_STRING in src/client/export.h, and that with the
-//      CMakeLists.txt fallback version, when the core repo is checked out
-//      beside this one. When it is not (the site builds alone on Cloudflare)
-//      the comparison is skipped with a note rather than guessed at.
+//      the nav, the hero and the JSON-LD. The site documents the released
+//      version, so it is compared with the latest release tag reachable in the
+//      core repo, and every core file below is read at that tag: its
+//      NVECDCLIENT_VERSION_STRING in src/client/export.h and CMakeLists.txt
+//      fallback must name the tag's version. A working tree already preparing
+//      the next release does not move the expectation. Without a tag the
+//      working tree is read instead; without the core repo beside this one
+//      (the site builds alone on Cloudflare) the comparison is skipped with a
+//      note rather than guessed at.
 //   2. Pinned versions in examples: image tags, release download URLs and
 //      package file names that a reader copies as-is. With the core repo
 //      checked out, every package file name must also be an asset its release
@@ -19,18 +23,39 @@
 //   4. Benchmark figures written as prose. A measured value with a unit on a
 //      benchmark page must exist in the active snapshot, within the rounding
 //      its decimals allow.
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const srcDir = path.join(root, 'src')
-const CORE = path.resolve(root, '../nvecd')
+// NVECD_CORE points the check at another checkout; scripts/check-facts-control.mjs uses it.
+const CORE = path.resolve(root, process.env.NVECD_CORE ?? '../nvecd')
 const coreHere = fs.existsSync(path.join(CORE, 'src/client/export.h'))
 const problems = []
 const notes = []
 
 const read = (file) => fs.readFileSync(file, 'utf-8')
+
+const git = (...args) => {
+  try {
+    return execFileSync('git', ['-C', CORE, ...args], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] })
+  } catch {
+    return null
+  }
+}
+
+// The latest release tag reachable from the core repo's HEAD; core files are read as of it.
+const releaseTag = coreHere ? git('describe', '--tags', '--abbrev=0')?.trim() || null : null
+
+/** A core repo file as of the release tag, or from the working tree when there is no tag; null if absent. */
+const coreFile = (rel) => {
+  if (releaseTag) return git('show', `${releaseTag}:${rel}`)
+  const abs = path.join(CORE, rel)
+  return fs.existsSync(abs) ? read(abs) : null
+}
+const coreAt = releaseTag ? `../nvecd at ${releaseTag}` : '../nvecd (working tree)'
 
 function markdownFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -49,23 +74,31 @@ const pages = markdownFiles(srcDir).map((file) => ({ rel: path.relative(root, fi
 const siteVersion = read(path.join(root, '.vitepress/config.ts')).match(/^const latestVersion = '([^']+)'/m)?.[1]
 if (!siteVersion) problems.push('Could not read `latestVersion` from .vitepress/config.ts.')
 
+const versionIn = (header) => header?.match(/#define NVECDCLIENT_VERSION_STRING "([^"]+)"/)?.[1]
+
 if (siteVersion && coreHere) {
-  const header = read(path.join(CORE, 'src/client/export.h'))
-  const coreVersion = header.match(/#define NVECDCLIENT_VERSION_STRING "([^"]+)"/)?.[1]
-  const cmakeVersion = read(path.join(CORE, 'CMakeLists.txt')).match(/set\(PROJECT_VERSION_FROM_GIT "([^"]+)"\)/)?.[1]
+  const coreVersion = versionIn(coreFile('src/client/export.h'))
+  const cmakeVersion = coreFile('CMakeLists.txt')?.match(/set\(PROJECT_VERSION_FROM_GIT "([^"]+)"\)/)?.[1]
+  const tagVersion = releaseTag?.replace(/^v/, '')
+  const expected = tagVersion ?? coreVersion
   if (!coreVersion) {
-    problems.push('NVECDCLIENT_VERSION_STRING not found in ../nvecd/src/client/export.h.')
-  } else if (coreVersion !== siteVersion) {
-    problems.push(
-      `.vitepress/config.ts advertises v${siteVersion} but ../nvecd/src/client/export.h carries ` +
-        `${coreVersion}. Update latestVersion.`
-    )
+    problems.push(`NVECDCLIENT_VERSION_STRING not found in src/client/export.h of ${coreAt}.`)
+  } else if (tagVersion && coreVersion !== tagVersion) {
+    problems.push(`The release tag ${releaseTag} carries ${coreVersion} in src/client/export.h, not ${tagVersion}.`)
+  }
+  if (expected && expected !== siteVersion) {
+    problems.push(`.vitepress/config.ts advertises v${siteVersion} but the latest release is ${expected} (${coreAt}). Update latestVersion.`)
   }
   if (coreVersion && cmakeVersion && cmakeVersion !== coreVersion) {
     problems.push(
-      `The core repo disagrees with itself: export.h says ${coreVersion}, the CMakeLists.txt ` +
+      `The core repo disagrees with itself at ${coreAt}: export.h says ${coreVersion}, the CMakeLists.txt ` +
         `fallback says ${cmakeVersion}.`
     )
+  }
+  // Control: a working tree preparing the next release must not move the expectation off the tag.
+  const workingVersion = versionIn(read(path.join(CORE, 'src/client/export.h')))
+  if (releaseTag && workingVersion && workingVersion !== tagVersion) {
+    notes.push(`../nvecd working tree carries ${workingVersion}, ahead of ${releaseTag}; checked against ${releaseTag}.`)
   }
 } else if (siteVersion) {
   notes.push('Core repo not checked out beside this one: version and README comparisons skipped.')
@@ -97,9 +130,8 @@ if (siteVersion) {
 
 // Package file names must be assets the release workflow publishes: its build matrices and the
 // install lines of its release notes give every name.
-const releaseYml = path.join(CORE, '.github/workflows/release.yml')
-if (siteVersion && fs.existsSync(releaseYml)) {
-  const wf = read(releaseYml)
+const wf = coreHere ? coreFile('.github/workflows/release.yml') : null
+if (siteVersion && wf) {
   const listAfter = (anchor, key) => {
     const from = wf.indexOf(anchor)
     const m = from < 0 ? null : wf.slice(from).match(new RegExp(`^\\s+${key}: \\[([^\\]]+)\\]`, 'm'))
@@ -112,7 +144,7 @@ if (siteVersion && fs.existsSync(releaseYml)) {
   const RPM_LINE = 'nvecd-${VERSION}-1.el\\$(rpm -E %rhel).\\$(uname -m).rpm'
   const DEB_LINE = 'nvecd_${VERSION}-1.\\$(. /etc/os-release && echo "\\$VERSION_CODENAME")_\\$(dpkg --print-architecture).deb'
   if (![els, rpmArchs, codenames, debArchs].every((l) => l.length) || !wf.includes(RPM_LINE) || !wf.includes(DEB_LINE)) {
-    problems.push('../nvecd/.github/workflows/release.yml no longer names its packages the way this check reads them; update the asset-name check.')
+    problems.push(`.github/workflows/release.yml of ${coreAt} no longer names its packages the way this check reads them; update the asset-name check.`)
   } else {
     const assets = new Set(['SHA256SUMS'])
     for (const el of els) for (const arch of rpmArchs) assets.add(`nvecd-${siteVersion}-1.el${el}.${arch}.rpm`)
@@ -134,7 +166,7 @@ if (siteVersion && fs.existsSync(releaseYml)) {
 
 const session = JSON.parse(read(path.join(srcDir, 'data/quickstart-session.json')))
 if (coreHere) {
-  const readme = read(path.join(CORE, 'README.md'))
+  const readme = coreFile('README.md') ?? ''
   // The README aligns arguments with extra spaces (`EVENT bob   ADD widget 100`).
   const flat = readme.replace(/[ \t]+/g, ' ')
   const expected = [
@@ -146,7 +178,7 @@ if (coreHere) {
     ...session.fusionRanking.map((r, i) => `${i + 1}) ${r.item} (score: ${r.score})`)
   ]
   for (const text of expected) {
-    if (!flat.includes(text)) problems.push(`src/data/quickstart-session.json: "${text}" is not in ../nvecd/README.md.`)
+    if (!flat.includes(text)) problems.push(`src/data/quickstart-session.json: "${text}" is not in README.md of ${coreAt}.`)
   }
   // The README prints the events answer before the fusion one; a swapped pair would still match above.
   const eventsAt = flat.indexOf(`mode=events\n# (${session.eventsRanking.length} results)`)
