@@ -79,7 +79,9 @@ stove event_score=5003.3696 event_score_normalized=5003.3696 event_weight=1.0000
 sleeping_bag event_score=4987.9663 event_score_normalized=4987.9663 event_weight=1.0000 vector_weight=0.0000 seeds=tent
 ```
 
-The lantern is the newest seed. The tent was viewed 600 seconds earlier, so its weight is decayed slightly, and after normalization the two weigh about 0.501 and 0.499. The stove scores 0.499 × 3600 through the tent plus 0.501 × 6400 through the lantern. The sleeping bag goes with the tent only, so it scores 0.499 × 10000.
+<DocDiagram name="rec-seed-weighting" alt="How REC scores sess_200: tent and lantern become seeds, are weighted by recency and normalized to 0.4988 and 0.5012, and their pair rows sum to stove 5003.37 and sleeping_bag 4987.97. With max_seeds=1 only lantern is kept, at weight 1, and stove scores 6400." />
+
+The lantern is the newest seed. The tent was viewed 600 seconds earlier, so its weight is decayed slightly, and after normalization the two weigh 0.5012 and 0.4988. The stove scores 0.4988 × 3600 through the tent plus 0.5012 × 6400 through the lantern. The sleeping bag goes with the tent only, so it scores 0.4988 × 10000.
 
 ## Making the latest action count more
 

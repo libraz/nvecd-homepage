@@ -79,7 +79,9 @@ stove event_score=5003.3696 event_score_normalized=5003.3696 event_weight=1.0000
 sleeping_bag event_score=4987.9663 event_score_normalized=4987.9663 event_weight=1.0000 vector_weight=0.0000 seeds=tent
 ```
 
-最も新しいシードは lantern です。tent はその 600 秒前に見られたので重みが少しだけ減り、正規化すると 2 つの重みはおよそ 0.501 と 0.499 になります。stove のスコアは、tent 経由の 0.499 × 3600 と lantern 経由の 0.501 × 6400 の和です。sleeping_bag は tent としかつながっていないので、0.499 × 10000 になります。
+<DocDiagram name="rec-seed-weighting" alt="REC が sess_200 を採点する流れ。tent と lantern がシードになり、新しさで重みを付けて正規化すると 0.4988 と 0.5012 になります。ペアの行を足し合わせると stove が 5003.37、sleeping_bag が 4987.97 です。max_seeds=1 では lantern だけが重み 1 で残り、stove は 6400 になります。" />
+
+最も新しいシードは lantern です。tent はその 600 秒前に見られたので重みが少しだけ減り、正規化すると 2 つの重みは 0.5012 と 0.4988 になります。stove のスコアは、tent 経由の 0.4988 × 3600 と lantern 経由の 0.5012 × 6400 の和です。sleeping_bag は tent としかつながっていないので、0.4988 × 10000 になります。
 
 ## 最後の行動を重くする
 
