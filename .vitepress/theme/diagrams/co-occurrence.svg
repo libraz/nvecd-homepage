@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 396" role="img">
+  <title>How per-context item states become item-to-item scores</title>
+  <defs>
+    <marker id="co-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="co-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="co-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="grp" x="24" y="24" width="224" height="308" rx="8"/>
+  <rect class="alt" x="40" y="56" width="192" height="80" rx="5"/>
+  <rect class="alt" x="40" y="144" width="192" height="64" rx="5"/>
+  <rect class="alt" x="40" y="216" width="192" height="64" rx="5"/>
+
+  <rect class="chip" x="296" y="24" width="368" height="212" rx="8"/>
+  <path class="rule" d="M 312 120 H 648"/>
+  <rect class="chip" x="296" y="252" width="368" height="80" rx="8"/>
+
+  <rect class="chip" x="712" y="24" width="224" height="156" rx="8"/>
+  <rect class="chip" x="712" y="196" width="224" height="136" rx="8"/>
+
+  <!-- edges -->
+  <path class="ln2" d="M 248 130 H 294" marker-end="url(#co-b)"/>
+  <path class="ln2" d="M 480 236 V 250" marker-end="url(#co-b)"/>
+  <path class="ln3 dash" d="M 712 100 H 666" marker-end="url(#co-c)"/>
+  <path class="ln3 dash" d="M 712 222 H 666" marker-end="url(#co-c)"/>
+
+  <path class="rule" d="M 24 356 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="54" y="74">user:1</text>
+  <text class="mono" x="54" y="92">itemA</text>
+  <text class="mono" x="176" y="92" text-anchor="end">2</text>
+  <text class="mono" x="218" y="92" text-anchor="end">0s</text>
+  <text class="mono" x="54" y="108">itemB</text>
+  <text class="mono" x="176" y="108" text-anchor="end">3</text>
+  <text class="mono" x="218" y="108" text-anchor="end">0s</text>
+  <text class="mono" x="54" y="124">itemC</text>
+  <text class="mono" x="176" y="124" text-anchor="end">1</text>
+  <text class="mono" x="218" y="124" text-anchor="end">0s</text>
+
+  <text class="mono" x="54" y="162">user:2</text>
+  <text class="mono" x="54" y="180">itemA</text>
+  <text class="mono" x="176" y="180" text-anchor="end">2</text>
+  <text class="mono" x="218" y="180" text-anchor="end">0s</text>
+  <text class="mono" x="54" y="196">itemB</text>
+  <text class="mono" x="176" y="196" text-anchor="end">2</text>
+  <text class="mono" x="218" y="196" text-anchor="end">+1d</text>
+
+  <text class="mono" x="54" y="234">user:3</text>
+  <text class="mono" x="54" y="252">itemB</text>
+  <text class="mono" x="176" y="252" text-anchor="end">1</text>
+  <text class="mono" x="218" y="252" text-anchor="end">0s</text>
+  <text class="mono" x="54" y="268">itemC</text>
+  <text class="mono" x="176" y="268" text-anchor="end">2</text>
+  <text class="mono" x="218" y="268" text-anchor="end">0s</text>
+
+  <text class="mono" x="312" y="68">score(i, j) = Σ s_i × s_j</text>
+  <text class="mono" x="312" y="142">itemA – itemB</text>
+  <text class="mono" x="408" y="142">user:1, user:2</text>
+  <text class="mono" x="512" y="142">2×3 + 2×2</text>
+  <text class="mono" x="648" y="142" text-anchor="end">10</text>
+  <text class="mono" x="312" y="162">itemB – itemC</text>
+  <text class="mono" x="408" y="162">user:1, user:3</text>
+  <text class="mono" x="512" y="162">3×1 + 1×2</text>
+  <text class="mono" x="648" y="162" text-anchor="end">5</text>
+  <text class="mono" x="312" y="182">itemA – itemC</text>
+  <text class="mono" x="408" y="182">user:1</text>
+  <text class="mono" x="512" y="182">2×1</text>
+  <text class="mono" x="648" y="182" text-anchor="end">2</text>
+
+  <text class="mono" x="312" y="296">SIM &lt;id&gt; &lt;k&gt; mode=events</text>
+
+  <text class="mono" x="728" y="67">temporal_cooccurrence</text>
+  <text class="mono" x="728" y="88">× 2^(−Δt / H)</text>
+  <text class="s" x="728" y="124">H = <tspan class="mono">temporal_half_life_sec</tspan></text>
+  <text class="mono" x="728" y="240">max_neighbors_per_item</text>
+  <text class="mono" x="728" y="278">min_support</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">CONTEXTS</text>
+    <text class="s" x="176" y="74" text-anchor="end">score</text>
+    <text class="s" x="218" y="74" text-anchor="end">time</text>
+    <text class="s" x="176" y="162" text-anchor="end">score</text>
+    <text class="s" x="218" y="162" text-anchor="end">time</text>
+    <text class="s" x="176" y="234" text-anchor="end">score</text>
+    <text class="s" x="218" y="234" text-anchor="end">time</text>
+    <text class="s" x="40" y="302">one state per item: its score and</text>
+    <text class="s" x="40" y="317">the time of its newest event</text>
+
+    <text class="lbl" x="312" y="46">ITEM-TO-ITEM SCORE</text>
+    <text class="s" x="312" y="88">summed over every context that holds both items</text>
+    <text class="s" x="312" y="112">pair</text>
+    <text class="s" x="408" y="112">contexts</text>
+    <text class="s" x="512" y="112">contributions</text>
+    <text class="s" x="648" y="112" text-anchor="end">score</text>
+    <text class="s" x="312" y="206">a pair seen in more contexts accumulates a higher score;</text>
+    <text class="s" x="312" y="221">it is stored in both directions, so the matrix is symmetric</text>
+
+    <text class="lbl" x="312" y="274">QUERY</text>
+    <text class="s" x="312" y="316">the item's neighbours by this score, positive scores only</text>
+
+    <text class="lbl" x="728" y="46">TIME DECAY</text>
+    <text class="s" x="728" y="109">Δt = gap between the two states</text>
+    <text class="s" x="728" y="148">in user:2 the pair is a day apart:</text>
+    <text class="s" x="728" y="163">4 → 2, and itemA–itemB totals 8</text>
+
+    <text class="lbl" x="728" y="218">BOUNDS</text>
+    <text class="s" x="728" y="255">keeps the strongest per item</text>
+    <text class="s" x="728" y="293">erases edges below the floor</text>
+    <text class="s" x="728" y="316">by absolute score, inside the write</text>
+
+    <text class="s" x="480" y="380" text-anchor="middle">The index follows what each context holds now: an event changes a pair by the difference between the new state and the one it replaces.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">コンテキスト</text>
+    <text class="s" x="176" y="74" text-anchor="end">スコア</text>
+    <text class="s" x="218" y="74" text-anchor="end">時刻</text>
+    <text class="s" x="176" y="162" text-anchor="end">スコア</text>
+    <text class="s" x="218" y="162" text-anchor="end">時刻</text>
+    <text class="s" x="176" y="234" text-anchor="end">スコア</text>
+    <text class="s" x="218" y="234" text-anchor="end">時刻</text>
+    <text class="s" x="40" y="302">項目ごとに状態は 1 つ。</text>
+    <text class="s" x="40" y="317">スコアと最新イベントの時刻</text>
+
+    <text class="lbl" x="312" y="46">項目間スコア</text>
+    <text class="s" x="312" y="88">両方の項目を保持するコンテキストすべてで合算</text>
+    <text class="s" x="312" y="112">ペア</text>
+    <text class="s" x="408" y="112">コンテキスト</text>
+    <text class="s" x="512" y="112">寄与</text>
+    <text class="s" x="648" y="112" text-anchor="end">スコア</text>
+    <text class="s" x="312" y="206">多くのコンテキストに現れるペアほどスコアが高くなる。</text>
+    <text class="s" x="312" y="221">両方向に書き込むため、行列は対称になる</text>
+
+    <text class="lbl" x="312" y="274">問い合わせ</text>
+    <text class="s" x="312" y="316">この項目の近傍をスコア順に返す。正のスコアのみ</text>
+
+    <text class="lbl" x="728" y="46">時間減衰</text>
+    <text class="s" x="728" y="109">Δt = 2 つの状態の時刻差</text>
+    <text class="s" x="728" y="148">user:2 のペアは 1 日差のため</text>
+    <text class="s" x="728" y="163">4 → 2、itemA–itemB は合計 8</text>
+
+    <text class="lbl" x="728" y="218">上限</text>
+    <text class="s" x="728" y="255">項目ごとに強い近傍だけを残す</text>
+    <text class="s" x="728" y="293">下限未満のエッジを消す</text>
+    <text class="s" x="728" y="316">絶対値で判定し、書き込み内で適用</text>
+
+    <text class="s" x="480" y="380" text-anchor="middle">インデックスは各コンテキストが現在保持する状態に従います。イベントは、新しい状態と置き換えた状態の差分だけペアを変化させます。</text>
+  </g>
+</svg>

@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 364" role="img">
+  <title>The write path of one EVENT command</title>
+  <defs>
+    <marker id="ep-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ep-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="ep-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="grp" x="24" y="56" width="168" height="180" rx="8"/>
+  <rect class="grp" x="210" y="56" width="168" height="180" rx="8"/>
+  <rect class="grp" x="396" y="56" width="168" height="180" rx="8"/>
+  <rect class="grp" x="582" y="56" width="168" height="180" rx="8"/>
+  <rect class="grp" x="768" y="56" width="168" height="180" rx="8"/>
+  <rect class="alt" x="782" y="140" width="140" height="28" rx="5"/>
+
+  <rect class="chip" x="210" y="268" width="354" height="32" rx="5"/>
+  <rect class="chip" x="582" y="268" width="354" height="32" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln2" d="M 192 146 H 208" marker-end="url(#ep-b)"/>
+  <path class="ln2" d="M 378 146 H 394" marker-end="url(#ep-b)"/>
+  <path class="ln2" d="M 564 146 H 580" marker-end="url(#ep-b)"/>
+  <path class="ln2" d="M 750 146 H 766" marker-end="url(#ep-b)"/>
+  <path class="ln3" d="M 294 236 V 266" marker-end="url(#ep-c)"/>
+  <path class="ln3 dash" d="M 666 268 V 238" marker-end="url(#ep-c)"/>
+
+  <path class="rule" d="M 24 324 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="24" y="38">EVENT &lt;ctx&gt; ADD|SET|DEL &lt;id&gt; [&lt;score&gt;]</text>
+  <text class="lbl" x="38" y="80">1</text>
+  <text class="lbl" x="224" y="80">2</text>
+  <text class="lbl" x="410" y="80">3</text>
+  <text class="lbl" x="596" y="80">4</text>
+  <text class="lbl" x="782" y="80">5</text>
+  <text class="mono" x="852" y="158" text-anchor="middle">OK EVENT</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="h" x="54" y="80">Admit</text>
+    <text x="38" y="104">parse the command</text>
+    <text class="s" x="38" y="119">TCP line or HTTP body</text>
+    <text x="38" y="147">admit the write</text>
+    <text class="s" x="38" y="162">AUTH and admission</text>
+    <text x="38" y="190">serialize it</text>
+    <text class="s" x="38" y="205">one write applies at a time</text>
+
+    <text class="h" x="240" y="80">Prepare</text>
+    <text x="224" y="104">resolve the timestamp</text>
+    <text class="s" x="224" y="119"><tspan class="mono">timestamp=</tspan> or server clock</text>
+    <text x="224" y="147">compute the new score</text>
+    <text class="s" x="224" y="162">add, overwrite, or zero</text>
+    <text x="224" y="190">does it change anything?</text>
+    <text class="s" x="224" y="205">no for an ADD repeat in the</text>
+    <text class="s" x="224" y="220">window or an equal state</text>
+
+    <text class="h" x="426" y="80">Log</text>
+    <text x="410" y="104">append to the WAL</text>
+    <text class="s" x="410" y="119">when <tspan class="mono">wal.enabled</tspan> is on</text>
+    <text x="410" y="147">before memory changes</text>
+    <text class="s" x="410" y="162">a failed append leaves</text>
+    <text class="s" x="410" y="177">every store untouched</text>
+    <text x="410" y="205">log the resolved values</text>
+    <text class="s" x="410" y="220">score, verb and timestamp</text>
+
+    <text class="h" x="612" y="80">Apply</text>
+    <text x="596" y="104">update the context</text>
+    <text class="s" x="596" y="119">one state per item</text>
+    <text x="596" y="147">re-score the item's pairs</text>
+    <text class="s" x="596" y="162">old contribution out,</text>
+    <text class="s" x="596" y="177">new contribution in</text>
+    <text x="596" y="205">trim the touched items</text>
+    <text class="s" x="596" y="220">neighbour cap and floor</text>
+
+    <text class="h" x="798" y="80">Reply</text>
+    <text x="782" y="104">invalidate the cache</text>
+    <text class="s" x="782" y="119">entries naming the item</text>
+
+    <text class="s" x="302" y="256">no change</text>
+    <text class="s" x="224" y="288">answered OK EVENT and counted; nothing is logged or applied</text>
+    <text class="s" x="596" y="288">WAL replay enters at step 4 and does not log the record again</text>
+
+    <text class="s" x="480" y="348" text-anchor="middle">The log record is accepted before memory changes, and an event that would change nothing never reaches the log.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="h" x="54" y="80">受け付け</text>
+    <text x="38" y="104">コマンドを解析</text>
+    <text class="s" x="38" y="119">TCP の行または HTTP 本文</text>
+    <text x="38" y="147">書き込みを許可</text>
+    <text class="s" x="38" y="162">AUTH と受け入れ判定</text>
+    <text x="38" y="190">直列化</text>
+    <text class="s" x="38" y="205">書き込みは 1 件ずつ適用</text>
+
+    <text class="h" x="240" y="80">前処理</text>
+    <text x="224" y="104">時刻を確定</text>
+    <text class="s" x="224" y="119"><tspan class="mono">timestamp=</tspan> かサーバー時計</text>
+    <text x="224" y="147">新しいスコアを計算</text>
+    <text class="s" x="224" y="162">加算・上書き・0 のいずれか</text>
+    <text x="224" y="190">変化があるかを判定</text>
+    <text class="s" x="224" y="205">窓内の ADD の繰り返しや</text>
+    <text class="s" x="224" y="220">同じ状態は変化なし</text>
+
+    <text class="h" x="426" y="80">記録</text>
+    <text x="410" y="104">WAL へ追記</text>
+    <text class="s" x="410" y="119"><tspan class="mono">wal.enabled</tspan> が有効な場合</text>
+    <text x="410" y="147">メモリより先に記録</text>
+    <text class="s" x="410" y="162">追記に失敗した場合、</text>
+    <text class="s" x="410" y="177">どのストアも変更しない</text>
+    <text x="410" y="205">確定した値を記録</text>
+    <text class="s" x="410" y="220">スコア・動詞・時刻</text>
+
+    <text class="h" x="612" y="80">反映</text>
+    <text x="596" y="104">コンテキストを更新</text>
+    <text class="s" x="596" y="119">項目ごとに状態は 1 つ</text>
+    <text x="596" y="147">項目のペアを再計算</text>
+    <text class="s" x="596" y="162">旧状態の寄与を取り消し、</text>
+    <text class="s" x="596" y="177">新状態の寄与を加える</text>
+    <text x="596" y="205">触れた項目を刈り込む</text>
+    <text class="s" x="596" y="220">近傍数の上限と下限値</text>
+
+    <text class="h" x="798" y="80">応答</text>
+    <text x="782" y="104">キャッシュを無効化</text>
+    <text class="s" x="782" y="119">その項目を含む結果</text>
+
+    <text class="s" x="302" y="256">変化なし</text>
+    <text class="s" x="224" y="288">OK EVENT を返して計数のみ。記録も反映も行わない</text>
+    <text class="s" x="596" y="288">WAL の再生は手順 4 から入り、再度の記録は行わない</text>
+
+    <text class="s" x="480" y="348" text-anchor="middle">ログのレコードが受理されてからメモリを変更します。何も変えないイベントはログに到達しません。</text>
+  </g>
+</svg>

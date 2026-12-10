@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 404" role="img">
+  <title>How a vector is written and how a vector query reads it</title>
+  <defs>
+    <marker id="vp-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="vp-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="vp-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="44" width="152" height="92" rx="8"/>
+  <rect class="chip" x="200" y="44" width="166" height="92" rx="5"/>
+  <rect class="chip" x="390" y="44" width="166" height="92" rx="5"/>
+  <rect class="chip" x="580" y="44" width="166" height="92" rx="5"/>
+  <rect class="chip" x="770" y="44" width="166" height="92" rx="5"/>
+
+  <rect class="card" x="200" y="164" width="546" height="52" rx="8"/>
+  <rect class="card" x="770" y="164" width="166" height="52" rx="8"/>
+
+  <rect class="chip" x="24" y="248" width="152" height="92" rx="8"/>
+  <rect class="chip" x="200" y="248" width="166" height="92" rx="5"/>
+  <rect class="chip" x="390" y="248" width="166" height="92" rx="5"/>
+  <rect class="chip" x="580" y="248" width="166" height="92" rx="5"/>
+  <rect class="chip" x="770" y="248" width="166" height="92" rx="5"/>
+
+  <!-- edges: write row -->
+  <path class="ln" d="M 176 90 H 198" marker-end="url(#vp-a)"/>
+  <path class="ln" d="M 366 90 H 388" marker-end="url(#vp-a)"/>
+  <path class="ln" d="M 556 90 H 578" marker-end="url(#vp-a)"/>
+  <path class="ln" d="M 746 90 H 768" marker-end="url(#vp-a)"/>
+  <path class="ln" d="M 663 136 V 162" marker-end="url(#vp-a)"/>
+  <path class="ln" d="M 853 136 V 162" marker-end="url(#vp-a)"/>
+
+  <!-- edges: read row -->
+  <path class="ln3" d="M 176 294 H 198" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 366 294 H 388" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 556 294 H 578" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 746 294 H 768" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 283 216 V 246" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 450 216 V 246" marker-end="url(#vp-c)"/>
+  <path class="ln3" d="M 853 216 V 232 H 496 V 246" marker-end="url(#vp-c)"/>
+
+  <path class="rule" d="M 24 364 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="38" y="92">VECSET &lt;id&gt;</text>
+  <text class="mono" x="38" y="108">&lt;f1&gt; … &lt;fN&gt;</text>
+  <text class="mono" x="38" y="292">SIM &lt;id&gt; &lt;k&gt;</text>
+  <text class="mono" x="38" y="307">  mode=vectors</text>
+  <text class="mono" x="38" y="325">SIMV &lt;k&gt; &lt;f1&gt; …</text>
+  <text class="lbl" x="214" y="68">1</text>
+  <text class="lbl" x="404" y="68">2</text>
+  <text class="lbl" x="594" y="68">3</text>
+  <text class="lbl" x="784" y="68">4</text>
+  <text class="lbl" x="214" y="272">1</text>
+  <text class="lbl" x="404" y="272">2</text>
+  <text class="lbl" x="594" y="272">3</text>
+  <text class="lbl" x="784" y="272">4</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="38" y="68">WRITE</text>
+    <text class="h" x="230" y="68">Validate</text>
+    <text class="s" x="214" y="88">non-empty, components</text>
+    <text class="s" x="214" y="103">finite, dimension equal</text>
+    <text class="s" x="214" y="118">to the store's</text>
+    <text class="h" x="420" y="68">Log</text>
+    <text class="s" x="404" y="88">append to the WAL first,</text>
+    <text class="s" x="404" y="103">before memory changes</text>
+    <text class="h" x="610" y="68">Store the row</text>
+    <text class="s" x="594" y="88">overwrite, reuse a freed</text>
+    <text class="s" x="594" y="103">slot, or append; the L2</text>
+    <text class="s" x="594" y="118">norm is kept beside it</text>
+    <text class="h" x="800" y="68">Publish</text>
+    <text class="s" x="784" y="88">update the index, advance</text>
+    <text class="s" x="784" y="103">the vector generation,</text>
+    <text class="s" x="784" y="118">drop the item's cache</text>
+
+    <text class="h" x="216" y="186">Vector store</text>
+    <text class="s" x="216" y="204">one contiguous n × dimension float matrix, a norm per row, and maps between IDs and rows</text>
+    <text class="h" x="784" y="186">ANN index</text>
+    <text class="s" x="784" y="204">none, HNSW or IVF</text>
+
+    <text class="lbl" x="38" y="272">QUERY</text>
+    <text class="h" x="230" y="272">Resolve the query</text>
+    <text class="s" x="214" y="292">SIM: the stored row of the</text>
+    <text class="s" x="214" y="307">item; SIMV: the vector</text>
+    <text class="s" x="214" y="322">that was sent</text>
+    <text class="h" x="420" y="272">Search</text>
+    <text class="s" x="404" y="292">the index when it mirrors</text>
+    <text class="s" x="404" y="307">the store, otherwise an</text>
+    <text class="s" x="404" y="322">exact scan of the matrix</text>
+    <text class="h" x="610" y="272">Filter candidates</text>
+    <text class="s" x="594" y="292"><tspan class="mono">filter=</tspan> and exclusions</text>
+    <text class="s" x="594" y="307">apply before the top-k</text>
+    <text class="s" x="594" y="322">heap, not afterwards</text>
+    <text class="h" x="800" y="272">Cut and reply</text>
+    <text class="s" x="784" y="292">keep the best <tspan class="mono">top_k</tspan>,</text>
+    <text class="s" x="784" y="307">then <tspan class="mono">min_score</tspan> trims</text>
+    <text class="s" x="784" y="322">the returned rows</text>
+
+    <text class="s" x="480" y="388" text-anchor="middle">The index is read only while it mirrors the store's generation; otherwise the query scans the matrix, so a stale index costs time, never correctness.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="38" y="68">書き込み</text>
+    <text class="h" x="230" y="68">検証</text>
+    <text class="s" x="214" y="88">空でなく、全成分が有限で、</text>
+    <text class="s" x="214" y="103">次元がストアと一致する</text>
+    <text class="s" x="214" y="118">ことを確認</text>
+    <text class="h" x="420" y="68">記録</text>
+    <text class="s" x="404" y="88">先に WAL へ追記し、</text>
+    <text class="s" x="404" y="103">その後でメモリを変更</text>
+    <text class="h" x="610" y="68">行を格納</text>
+    <text class="s" x="594" y="88">上書き、空きスロットの</text>
+    <text class="s" x="594" y="103">再利用、または追加。</text>
+    <text class="s" x="594" y="118">L2 ノルムも併せて保持</text>
+    <text class="h" x="800" y="68">公開</text>
+    <text class="s" x="784" y="88">インデックスを更新し、</text>
+    <text class="s" x="784" y="103">ベクトル世代を進め、</text>
+    <text class="s" x="784" y="118">項目のキャッシュを破棄</text>
+
+    <text class="h" x="216" y="186">ベクトルストア</text>
+    <text class="s" x="216" y="204">連続した n × 次元の float 行列、行ごとのノルム、ID と行の対応表</text>
+    <text class="h" x="784" y="186">ANN インデックス</text>
+    <text class="s" x="784" y="204">なし・HNSW・IVF</text>
+
+    <text class="lbl" x="38" y="272">問い合わせ</text>
+    <text class="h" x="230" y="272">クエリを確定</text>
+    <text class="s" x="214" y="292">SIM は項目の格納済みの</text>
+    <text class="s" x="214" y="307">行、SIMV は送られた</text>
+    <text class="s" x="214" y="322">ベクトルを使う</text>
+    <text class="h" x="420" y="272">検索</text>
+    <text class="s" x="404" y="292">ストアと一致していれば</text>
+    <text class="s" x="404" y="307">インデックス、それ以外は</text>
+    <text class="s" x="404" y="322">行列の全件走査</text>
+    <text class="h" x="610" y="272">候補を絞り込む</text>
+    <text class="s" x="594" y="292"><tspan class="mono">filter=</tspan> と除外指定は</text>
+    <text class="s" x="594" y="307">top-k ヒープへ入れる</text>
+    <text class="s" x="594" y="322">前に適用</text>
+    <text class="h" x="800" y="272">切り出して応答</text>
+    <text class="s" x="784" y="292">上位 <tspan class="mono">top_k</tspan> 件を残し、</text>
+    <text class="s" x="784" y="307"><tspan class="mono">min_score</tspan> で</text>
+    <text class="s" x="784" y="322">返す行を切る</text>
+
+    <text class="s" x="480" y="388" text-anchor="middle">インデックスが読まれるのはストアの世代と一致している間だけです。それ以外は行列を走査するため、古いインデックスは時間を要しても結果を誤らせません。</text>
+  </g>
+</svg>
