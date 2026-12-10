@@ -159,7 +159,7 @@ With the WAL on, also set `snapshot.interval_sec`. Only a completed snapshot tru
 
 ### How long does a restart take?
 
-Not measured. On start, the server loads the newest valid snapshot, replays the WAL recorded after it, and rebuilds any ANN index from the restored vectors. The listeners open only after that, so a port that answers already serves the recovered data. Neither restart time nor snapshot save time nor snapshot size is measured in the repository. Time `DUMP SAVE` and a restart on your own data. See [Restart recovery](/docs/persistence#restart-recovery).
+Not measured through the server. On start, the server loads the newest valid snapshot, replays the WAL recorded after it, and rebuilds any ANN index from the restored vectors. The listeners open only after that, so a port that answers already serves the recovered data. The nearest measurement is [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale): it times writing the event store and co-occurrence index to one snapshot file and reading it back, and reports the file size. That run calls the library directly and covers the event side only. It has no server, no WAL replay, no vectors in the snapshot and no index rebuild, so a restart with a vector corpus is still unmeasured. Time `DUMP SAVE` and a restart on your own data. See [Restart recovery](/docs/persistence#restart-recovery).
 
 ### How do I back up nvecd?
 
@@ -203,7 +203,7 @@ For reads, yes; for data size and writes, no. One primary streams its WAL to rea
 
 ### What is the write ceiling?
 
-Not measured through the server. All writes go to one node, and each one is logged and applied in order under a single write lock. The ingest figures that exist come from library calls with no network in the path. [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale) has them, and [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
+Not measured through the server. All writes go to one node, and each one is logged and applied in order under a single write lock. The ingest figures that exist come from library calls with no network in the path, on the event side only: a stream with more contexts than `events.max_contexts` keeps, so contexts are evicted throughout. [Streaming ingest at scale](/benchmarks#streaming-ingest-at-scale) has them, with the longest single write, and [What is not measured](/benchmarks#what-is-not-measured) lists the gaps.
 
 ## Security
 
