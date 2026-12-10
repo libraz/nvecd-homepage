@@ -33,11 +33,13 @@ pageClass: nv-landing-page
 ```bash [パッケージ]
 sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # または: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
-sudo systemctl enable --now nvecd
+sudo systemctl enable --now nvecd                  # 以下の手順で使う nvecd-cli も PATH に入る
 ```
 
 ```bash [Docker]
-docker run -d -p 11017:11017 -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" -v nvecd-data:/var/lib/nvecd ghcr.io/libraz/nvecd:0.9.0
+docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
+# イメージはコンテナ内からの接続だけを受け付けるので、以下の手順はコンテナ内で実行する:
+# docker exec nvecd nvecd-cli -p 11017 EVENT alice ADD camera 100
 ```
 
 ```bash [ソース]
@@ -45,13 +47,15 @@ git clone https://github.com/libraz/nvecd.git
 cd nvecd
 make                 # build/bin/nvecd、build/bin/nvecd-cli、build/lib/libnvecdclient ができる
 sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nvecd.yaml
-./build/bin/nvecd -c /tmp/nvecd.yaml         # 127.0.0.1:11017 で待ち受ける
+./build/bin/nvecd -c /tmp/nvecd.yaml         # 127.0.0.1:11017 で待ち受ける。動かしたままにする
+# 別のターミナルで同じディレクトリに移り、以下の手順で使う nvecd-cli を PATH に入れる:
+export PATH="$PWD/build/bin:$PATH"
 ```
 
 :::
 
-::: warning 接続を許可するネットワーク
-コンテナは `0.0.0.0` で待ち受けますが、`network.allow_cidrs` を設定した設定ファイルをマウントするまでは、ループバックからの接続しか受け付けません。[インストール](/ja/docs/installation)を参照してください。
+::: warning ホストからコンテナに接続するには
+イメージはループバックからの接続しか受け付けないため、公開したポートを通したホストからの接続は `NOPERM` で拒否されます。試すだけなら `docker exec` で足ります。コンテナの外のクライアントに使わせるには、`network.allow_cidrs` を設定した設定ファイルを、[Docker デプロイ](/ja/docs/docker-deployment#write-a-configuration)のとおりにマウントしてください。
 :::
 
 ### 行動を記録して、問い合わせる {.nv-step}
@@ -90,7 +94,7 @@ nvecd-cli -p 11017 SIM camera 10 mode=fusion
 
 <h2 id="talk-to-it" class="nv-h2">手元の言語や環境に合う方法でつなぐ</h2>
 
-<p class="nv-sec__intro">同じクエリを 5 通りの方法で送る例です。TCP のテキストプロトコルはポート 11017 で待ち受けます。HTTP の JSON API は、<code>api.http.enabled</code> を設定するとポート 8080 で待ち受けます。C++ と C のクライアントライブラリと <code>nvecd-cli</code> は、同じソースからビルドされます。</p>
+<p class="nv-sec__intro">同じクエリを 5 通りの方法で送る例です。TCP のテキストプロトコルはポート 11017 で待ち受けます。HTTP の JSON API は、<code>api.http.enabled</code> を設定するとポート 8080 で待ち受けます。既定では無効です。クライアントライブラリのない言語（Python、Go、Node、Java など）からは、HTTP API か、素のソケット上の TCP プロトコルを使います。C++ と C のクライアントライブラリと <code>nvecd-cli</code> は、同じソースからビルドされます。</p>
 
 ::: code-group
 
@@ -106,6 +110,7 @@ printf 'SIM camera 10 mode=fusion\n' | nc 127.0.0.1 11017
 curl -X POST http://127.0.0.1:8080/sim \
   -H 'Content-Type: application/json' \
   -d '{"id": "camera", "top_k": 10, "mode": "fusion"}'
+# {"count":2,"mode":"fusion","results":[{"id":"lens","score":0.5972},{"id":"tripod","score":0.4}],"status":"ok"}
 ```
 
 ```cpp [C++]

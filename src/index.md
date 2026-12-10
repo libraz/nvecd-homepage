@@ -22,7 +22,7 @@ pageClass: nv-landing-page
 
 <p class="nv-eyebrow">Try it</p>
 
-<h2 id="try-it" class="nv-h2">One binary or one container, then four commands</h2>
+<h2 id="try-it" class="nv-h2">One binary or one container, then three commands</h2>
 
 ### Install {.nv-step}
 
@@ -33,11 +33,13 @@ RPM packages (Enterprise Linux 9 and 10) and DEB packages (Ubuntu 22.04 and 24.0
 ```bash [Package]
 sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm     # or: sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
 sudo cp /etc/nvecd/config.yaml.example /etc/nvecd/config.yaml
-sudo systemctl enable --now nvecd
+sudo systemctl enable --now nvecd                  # nvecd-cli is now on PATH for the steps below
 ```
 
 ```bash [Docker]
-docker run -d -p 11017:11017 -v "$PWD/config.yaml:/etc/nvecd/config.yaml:ro" -v nvecd-data:/var/lib/nvecd ghcr.io/libraz/nvecd:0.9.0
+docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
+# The image admits only clients inside the container, so run the steps below there:
+# docker exec nvecd nvecd-cli -p 11017 EVENT alice ADD camera 100
 ```
 
 ```bash [Source]
@@ -45,13 +47,15 @@ git clone https://github.com/libraz/nvecd.git
 cd nvecd
 make                 # produces build/bin/nvecd, build/bin/nvecd-cli and build/lib/libnvecdclient
 sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nvecd.yaml
-./build/bin/nvecd -c /tmp/nvecd.yaml         # listening on 127.0.0.1:11017
+./build/bin/nvecd -c /tmp/nvecd.yaml         # listening on 127.0.0.1:11017; leave it running
+# In a second terminal, in the same directory, put nvecd-cli on PATH for the steps below:
+export PATH="$PWD/build/bin:$PATH"
 ```
 
 :::
 
-::: warning Network allowlist
-The container listens on `0.0.0.0` but admits only loopback clients until you mount a configuration that sets `network.allow_cidrs`. See [Installation](/docs/installation).
+::: warning Reaching the container from the host
+The image admits only loopback clients, so a connection from the host through the published port is refused with `NOPERM`. For a first try, `docker exec` is enough. To serve clients outside the container, mount a configuration that sets `network.allow_cidrs`, as [Docker deployment](/docs/docker-deployment#write-a-configuration) shows.
 :::
 
 ### Record what happened, then ask {.nv-step}
@@ -90,7 +94,7 @@ nvecd-cli -p 11017 SIM camera 10 mode=fusion
 
 <h2 id="talk-to-it" class="nv-h2">Talk to it from whatever your stack speaks</h2>
 
-<p class="nv-sec__intro">The same query five ways. The TCP text protocol listens on port 11017. The HTTP JSON API listens on 8080 once <code>api.http.enabled</code> is set. The C++ and C client library and <code>nvecd-cli</code> are built from the same source.</p>
+<p class="nv-sec__intro">The same query five ways. The TCP text protocol listens on port 11017. The HTTP JSON API listens on 8080 once <code>api.http.enabled</code> is set; it is off by default. Languages without a client library, such as Python, Go, Node or Java, use the HTTP API or the TCP protocol over a plain socket. The C++ and C client library and <code>nvecd-cli</code> are built from the same source.</p>
 
 ::: code-group
 
@@ -106,6 +110,7 @@ printf 'SIM camera 10 mode=fusion\n' | nc 127.0.0.1 11017
 curl -X POST http://127.0.0.1:8080/sim \
   -H 'Content-Type: application/json' \
   -d '{"id": "camera", "top_k": 10, "mode": "fusion"}'
+# {"count":2,"mode":"fusion","results":[{"id":"lens","score":0.5972},{"id":"tripod","score":0.4}],"status":"ok"}
 ```
 
 ```cpp [C++]
