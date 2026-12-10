@@ -47,17 +47,25 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 
 サーバーはこのまま起動しておき、以下は別の端末で実行してください。設定項目の説明は [設定](/ja/docs/configuration) にあります。
 
+以下のコマンドは `nvecd-cli` を名前だけで呼び出します。どう見つかるかは、nvecd の入れ方によって異なります。
+
+| 入れ方 | 以下のコマンドの前に |
+|---|---|
+| ソース（このページ） | 2 つ目の端末で、リポジトリのディレクトリから `export PATH="$PWD/build/bin:$PATH"` を実行します |
+| パッケージ | 何もしなくてかまいません。`nvecd-cli` は `/usr/bin` にあります |
+| Docker イメージ | 各コマンドの前に `docker exec nvecd` を付けます。`nvecd` は [Docker デプロイ](/ja/docs/docker-deployment) で付けたコンテナ名です |
+
 ## 3. イベントを記録する {#record-events}
 
 イベントは、あるコンテキストの中でユーザーがアイテムに対して取った行動（閲覧・購入・クリックなど）を表します。コンテキストはまとめ方を決めるキーで、ここでは買い物客 3 人のセッションを使います。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD camera 100
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD lens 80
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD camera 100
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD tripod 95
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD lens 70
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD tripod 60
+nvecd-cli -p 11017 EVENT alice ADD camera 100
+nvecd-cli -p 11017 EVENT alice ADD lens 80
+nvecd-cli -p 11017 EVENT bob   ADD camera 100
+nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+nvecd-cli -p 11017 EVENT carol ADD lens 70
+nvecd-cli -p 11017 EVENT carol ADD tripod 60
 ```
 
 いずれも `EVENT` と応答します。スコアは 0 から 100 の整数の重みで、評価点ではなく、その行動の相対的な強さを表します。
@@ -67,7 +75,7 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 ## 4. 共起で検索する {#search-on-co-occurrence}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=events
+nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
@@ -88,7 +96,7 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 一度もイベントに現れていないアイテムは、索引に項目自体がありません。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
+nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
 ```
 
 ```text
@@ -111,10 +119,10 @@ END\r\n
 ベクトルは外から与えます。nvecd は保存と比較を行いますが、生成はしません。ここでは 4 アイテムに、それぞれ 4 次元のベクトルを登録します。`camera_mk2` はまだ誰も買っていない新しい機種なので、イベントを 1 件も持ちません。`camera`・`lens`・`tripod` は、ここで両方のシグナルを持つことになります。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
-./build/bin/nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
-./build/bin/nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
-./build/bin/nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
+nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
+nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
+nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
+nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
 ```
 
 いずれも `VECSET` と応答します。最初に保存されたベクトルがストア全体の次元を決め、以降のベクトルは同じ長さでなければなりません。この例では読みやすさのために 4 次元にしていますが、同梱の設定の `vectors.index_presize_dimension` は 768 です。
@@ -122,7 +130,7 @@ END\r\n
 ## 6. ベクトルで検索する {#search-on-vectors}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors
+nvecd-cli -p 11017 SIM camera 10 mode=vectors
 ```
 
 ```text
@@ -137,7 +145,7 @@ END\r\n
 ## 7. 2 つを統合する {#blend-the-two}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion
+nvecd-cli -p 11017 SIM camera 10 mode=fusion
 ```
 
 ```text
@@ -158,7 +166,7 @@ END\r\n
 イベントをまったく持たないアイテムでは、もう一方の挙動が見えます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
+nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
 ```
 
 ```text
@@ -173,7 +181,7 @@ END\r\n
 `adaptive=on` を付けると、配分は固定の 0.6 / 0.4 ではなくクエリアイテム自身のデータ密度に従います。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
+nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
 ```
 
 ```text
@@ -190,7 +198,7 @@ END\r\n
 `SIMV` はアイテム ID ではなくベクトルを受け取るので、クエリが保存済みの何かに対応している必要はありません。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIMV 3 0.50 0.30 0.20 0.10
+nvecd-cli -p 11017 SIMV 3 0.50 0.30 0.20 0.10
 ```
 
 ```text
@@ -207,16 +215,16 @@ END\r\n
 メタデータはアイテムごとに付与します。ベクトルは要らないので、イベントだけで知られているアイテムにもメタデータを付けられます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 METASET camera     category:gear
-./build/bin/nvecd-cli -p 11017 METASET lens       category:optics
-./build/bin/nvecd-cli -p 11017 METASET tripod     category:gear
-./build/bin/nvecd-cli -p 11017 METASET camera_mk2 category:gear
+nvecd-cli -p 11017 METASET camera     category:gear
+nvecd-cli -p 11017 METASET lens       category:optics
+nvecd-cli -p 11017 METASET tripod     category:gear
+nvecd-cli -p 11017 METASET camera_mk2 category:gear
 ```
 
 `filter=` はメタデータが一致しない候補を落とします。使える演算子は `=`、`:`、`!=`、`>`、`<`、`>=`、`<=`、`in(a|b|c)`、`nin(a|b|c)` です。カンマで区切った複数の条件は AND で結ばれます。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
+nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
 ```
 
 ```text
@@ -228,7 +236,7 @@ END\r\n
 `min_score=` のほうは、スコアを付けたあとで下位を切り落とします。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
+nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
 ```
 
 ```text
@@ -248,7 +256,7 @@ END\r\n
 ## 10. サーバーの状態を見る {#look-at-the-server-state}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 INFO
+nvecd-cli -p 11017 INFO
 ```
 
 ```nvecd
@@ -397,7 +405,7 @@ END
 起動時の復旧が候補にするのは、名前が `.nvec` か `.dmp` で終わるファイルだけです。そのため `DUMP SAVE` はそれ以外の名前を拒否します。引数を省くと同梱の `snapshot.default_filename` である `nvecd.nvec` に書き出します。ここでは名前を明示します。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 DUMP SAVE nvecd.dmp
+nvecd-cli -p 11017 DUMP SAVE nvecd.dmp
 ```
 
 ```nvecd
@@ -407,7 +415,7 @@ DUMP_SAVE_STARTED /tmp/nvecd-data/nvecd.dmp
 スナップショットの既定モードは `fork` なので、応答は保存の完了ではなくバックグラウンド保存の開始を報告します。パスは `snapshot.dir` を絶対パスに解決したもので、macOS では `/tmp` が `/private/tmp` に解決されます。結果は `DUMP STATUS` で確認します。
 
 ```bash
-./build/bin/nvecd-cli -p 11017 DUMP STATUS
+nvecd-cli -p 11017 DUMP STATUS
 ```
 
 ```nvecd

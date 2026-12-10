@@ -47,17 +47,25 @@ The log shows the startup in this order:
 
 Leave the server running and use a second terminal for everything below. Every configuration key is described in [Configuration](/docs/configuration).
 
+The commands below call `nvecd-cli` by name. How it is found depends on how nvecd was installed:
+
+| Installed from | Before the commands below |
+|---|---|
+| Source (this page) | In the second terminal, from the repository directory: `export PATH="$PWD/build/bin:$PATH"` |
+| Package | Nothing: `nvecd-cli` is in `/usr/bin` |
+| Docker image | Prefix each command with `docker exec nvecd`, where `nvecd` is the container name from [Docker deployment](/docs/docker-deployment) |
+
 ## 3. Record events {#record-events}
 
 An event says that an item was acted on inside a context. The context is any grouping key, here the sessions of three shoppers:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD camera 100
-./build/bin/nvecd-cli -p 11017 EVENT alice ADD lens 80
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD camera 100
-./build/bin/nvecd-cli -p 11017 EVENT bob   ADD tripod 95
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD lens 70
-./build/bin/nvecd-cli -p 11017 EVENT carol ADD tripod 60
+nvecd-cli -p 11017 EVENT alice ADD camera 100
+nvecd-cli -p 11017 EVENT alice ADD lens 80
+nvecd-cli -p 11017 EVENT bob   ADD camera 100
+nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+nvecd-cli -p 11017 EVENT carol ADD lens 70
+nvecd-cli -p 11017 EVENT carol ADD tripod 60
 ```
 
 Each one answers `EVENT`. The score is an integer weight in the range 0 to 100; it is not a rating, only a relative strength for that interaction.
@@ -67,7 +75,7 @@ Each one answers `EVENT`. The score is an integer weight in the range 0 to 100; 
 ## 4. Search on co-occurrence {#search-on-co-occurrence}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=events
+nvecd-cli -p 11017 SIM camera 10 mode=events
 ```
 
 ```text
@@ -88,7 +96,7 @@ Co-occurrence scores are unbounded sums, not similarities in [0, 1]. Comparing t
 An item that has never appeared in an event has no entry in the index at all:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
+nvecd-cli -p 11017 SIM camera_mk2 10 mode=events
 ```
 
 ```text
@@ -111,10 +119,10 @@ Scores are always rendered with four decimal places on the wire, and the CLI pri
 Vectors come from outside; nvecd stores and compares them but does not produce them. This step stores four items, four dimensions each. `camera_mk2` is a new model that nobody has bought yet, so it has no events at all. `camera`, `lens` and `tripod` now carry both signals.
 
 ```bash
-./build/bin/nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
-./build/bin/nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
-./build/bin/nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
-./build/bin/nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
+nvecd-cli -p 11017 VECSET camera     0.10 0.20 0.30 0.40
+nvecd-cli -p 11017 VECSET lens       0.15 0.18 0.32 0.41
+nvecd-cli -p 11017 VECSET tripod     0.90 0.10 0.05 0.02
+nvecd-cli -p 11017 VECSET camera_mk2 0.11 0.21 0.29 0.39
 ```
 
 Each answers `VECSET`. The first vector stored fixes the dimension for the whole store, and every later vector must have the same length. Four dimensions keep this example readable; `vectors.index_presize_dimension` in the shipped configuration is 768.
@@ -122,7 +130,7 @@ Each answers `VECSET`. The first vector stored fixes the dimension for the whole
 ## 6. Search on vectors {#search-on-vectors}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors
+nvecd-cli -p 11017 SIM camera 10 mode=vectors
 ```
 
 ```text
@@ -137,7 +145,7 @@ The metric is `vectors.distance_metric`, cosine by default, so the score is a co
 ## 7. Blend the two {#blend-the-two}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion
+nvecd-cli -p 11017 SIM camera 10 mode=fusion
 ```
 
 ```text
@@ -158,7 +166,7 @@ The normalization is relative, so a short candidate list gives it an edge. With 
 An item with no events at all shows the other half of the behaviour:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
+nvecd-cli -p 11017 SIM camera_mk2 10 mode=fusion
 ```
 
 ```text
@@ -173,7 +181,7 @@ An item with no events at all shows the other half of the behaviour:
 Adding `adaptive=on` makes the weight follow the query item's own data density instead of the fixed 0.6 / 0.4:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
+nvecd-cli -p 11017 SIM camera 10 mode=fusion adaptive=on
 ```
 
 ```text
@@ -190,7 +198,7 @@ Adding `adaptive=on` makes the weight follow the query item's own data density i
 `SIMV` takes the vector instead of an item ID, so the query does not have to correspond to anything stored:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIMV 3 0.50 0.30 0.20 0.10
+nvecd-cli -p 11017 SIMV 3 0.50 0.30 0.20 0.10
 ```
 
 ```text
@@ -207,16 +215,16 @@ The query vector must have the store's dimension. Nothing is excluded from the c
 Metadata is attached per item. The item needs no vector, so an item known only from its events can carry metadata too:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 METASET camera     category:gear
-./build/bin/nvecd-cli -p 11017 METASET lens       category:optics
-./build/bin/nvecd-cli -p 11017 METASET tripod     category:gear
-./build/bin/nvecd-cli -p 11017 METASET camera_mk2 category:gear
+nvecd-cli -p 11017 METASET camera     category:gear
+nvecd-cli -p 11017 METASET lens       category:optics
+nvecd-cli -p 11017 METASET tripod     category:gear
+nvecd-cli -p 11017 METASET camera_mk2 category:gear
 ```
 
 `filter=` drops any candidate whose metadata does not match. It accepts `=`, `:`, `!=`, `>`, `<`, `>=`, `<=`, `in(a|b|c)` and `nin(a|b|c)`. Several conditions separated by commas are combined with AND.
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
+nvecd-cli -p 11017 SIM camera 10 mode=vectors filter=category:gear
 ```
 
 ```text
@@ -228,7 +236,7 @@ Metadata is attached per item. The item needs no vector, so an item known only f
 `min_score=` cuts the tail instead, after scoring:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
+nvecd-cli -p 11017 SIM camera 10 mode=vectors min_score=0.5
 ```
 
 ```text
@@ -248,7 +256,7 @@ A threshold means different things in different modes:
 ## 10. Look at the server state {#look-at-the-server-state}
 
 ```bash
-./build/bin/nvecd-cli -p 11017 INFO
+nvecd-cli -p 11017 INFO
 ```
 
 ```nvecd
@@ -397,7 +405,7 @@ Everything so far lives in memory. `DUMP SAVE` writes a snapshot of events, co-o
 Startup recovery only considers files whose name ends in `.nvec` or `.dmp`, so `DUMP SAVE` refuses any other name. Without an argument it writes the shipped `snapshot.default_filename`, `nvecd.nvec`. Here the name is given explicitly:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 DUMP SAVE nvecd.dmp
+nvecd-cli -p 11017 DUMP SAVE nvecd.dmp
 ```
 
 ```nvecd
@@ -407,7 +415,7 @@ DUMP_SAVE_STARTED /tmp/nvecd-data/nvecd.dmp
 The default snapshot mode is `fork`, so the response reports that a background save has started, not that it has finished. The path is the resolved absolute form of `snapshot.dir`; on macOS, `/tmp` resolves to `/private/tmp`. `DUMP STATUS` reports the outcome:
 
 ```bash
-./build/bin/nvecd-cli -p 11017 DUMP STATUS
+nvecd-cli -p 11017 DUMP STATUS
 ```
 
 ```nvecd
