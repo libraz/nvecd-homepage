@@ -98,6 +98,18 @@ What one process gives that two systems and glue code do not:
 
 What a vector database has and nvecd does not: sharding, disk-backed indexes for data larger than memory, and managed hosting. Every nvecd node holds the whole dataset in memory. nvecd also has one distance metric per server, float32 vectors of at most 4096 components, and metadata filters whose conditions combine with AND only.
 
+### I already run a vector database. Do I replace it or run both?
+
+`mode=fusion` reads only the vectors nvecd itself holds. It cannot query another system. That leaves three setups:
+
+| Setup | What nvecd holds | Fits when |
+|---|---|---|
+| Replace the vector database | Events and every vector | The corpus fits in one machine's memory, and nothing in the previous answer's list (sharding, disk-backed indexes, managed hosting) is needed |
+| Run both, with a copy of the vectors in nvecd | Events, and the vectors of the items nvecd ranks, sent with `VECSET` | Behaviour and similarity should be blended in one query, and the copy fits in memory: about N × D × 4 bytes ([memory](#how-much-ram-do-i-need-for-n-items-d-dimensions-and-e-events)) |
+| Run both, events only in nvecd | Events only; queries use `mode=events` | The vectors cannot be copied or do not fit. The application fetches a list from each system and merges them itself |
+
+With a copy, the application writes each vector to both systems and deletes it from both (`VECDEL` or `ITEMDEL` on the nvecd side). The copy needs only the items that appear in related-item lists, not everything the vector database serves for search. Loading it the first time is described in [Loading existing data](/docs/operations#loading-existing-data).
+
 ### Isn't co-occurrence just item-to-item collaborative filtering from twenty years ago? Why not a learned model?
 
 Yes, the event side is item-to-item co-occurrence, and nvecd runs no model. A pair's score is the product of the two items' scores in one context, summed over every context that holds both. See [How the pairwise score is computed](/docs/events-and-co-occurrence#how-the-pairwise-score-is-computed).

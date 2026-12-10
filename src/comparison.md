@@ -61,6 +61,8 @@ nvecd also works with one signal alone. A deployment with no vectors is an event
 
 Choose it when vector search is the whole job and the corpus is large. It scales past one machine, often keeps data on disk, and usually offers more index types and vector compression than nvecd's flat, HNSW and IVF. Co-occurrence and the merge of two ranked lists then stay in the application.
 
+Keeping one does not rule out nvecd beside it, either with a copy of the vectors or with events only. [Replace it or run both?](/faq#i-already-run-a-vector-database-do-i-replace-it-or-run-both) compares the setups.
+
 ### Search engine with a vector field
 
 Choose it when users type queries and keyword relevance matters. nvecd has no text index. Its `filter=` matches stored metadata fields with comparison and set operators only, and conditions combine with AND.
