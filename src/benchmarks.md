@@ -43,7 +43,7 @@ The machine is a shared workstation, not an isolated benchmark host, so the run 
 
 ## The four benchmark binaries
 
-<DocDiagram name="benchmark-method" alt="The four benchmark binaries, what each of them measures, and what no benchmark measures" />
+<DocDiagram name="benchmark-method" alt="The four benchmark binaries, what each of them measures, how a run is taken, and what no benchmark measures" />
 
 `ann_recall_benchmark` measures the trade-off between recall and latency for the approximate indexes. Any ANN structure can be made arbitrarily fast by returning worse answers, so a latency for `hnsw` or `ivf` on its own says nothing. It sweeps the knob that controls the trade-off and reports recall next to latency at every point. Ground truth is an exhaustive scan over the same vectors with the same distance function, so the result is reproducible anywhere the binary builds, with no dataset to fetch.
 
