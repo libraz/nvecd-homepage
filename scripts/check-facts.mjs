@@ -7,8 +7,10 @@
 //      CMakeLists.txt fallback version, when the core repo is checked out
 //      beside this one. When it is not (the site builds alone on Cloudflare)
 //      the comparison is skipped with a note rather than guessed at.
-//   2. Pinned versions in examples: image tags and package file names that a
-//      reader copies as-is.
+//   2. Pinned versions in examples: image tags, release download URLs and
+//      package file names that a reader copies as-is. With the core repo
+//      checked out, every package file name must also be an asset its release
+//      workflow publishes.
 //   3. The quick-start session the landing page, the hero panel and the
 //      behaviour animation replay. Every command and score in
 //      src/data/quickstart-session.json must appear in the core README, and
@@ -77,7 +79,8 @@ const VERSION_PATTERNS = [
   /\/nvecd:(\d+\.\d+\.\d+)/g,
   /\bnvecd-(\d+\.\d+\.\d+)-\d/g,
   /\bnvecd_(\d+\.\d+\.\d+)-\d/g,
-  /^version: (\d+\.\d+\.\d+)$/g
+  /^version: (\d+\.\d+\.\d+)$/g,
+  /\/nvecd\/releases\/download\/v(\d+\.\d+\.\d+)\//g
 ]
 
 if (siteVersion) {
@@ -89,6 +92,41 @@ if (siteVersion) {
         }
       }
     })
+  }
+}
+
+// Package file names must be assets the release workflow publishes: its build matrices and the
+// install lines of its release notes give every name.
+const releaseYml = path.join(CORE, '.github/workflows/release.yml')
+if (siteVersion && fs.existsSync(releaseYml)) {
+  const wf = read(releaseYml)
+  const listAfter = (anchor, key) => {
+    const from = wf.indexOf(anchor)
+    const m = from < 0 ? null : wf.slice(from).match(new RegExp(`^\\s+${key}: \\[([^\\]]+)\\]`, 'm'))
+    return m ? m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')) : []
+  }
+  const els = listAfter('matrix:\n        el:', 'el')
+  const rpmArchs = listAfter('matrix:\n        el:', 'arch')
+  const codenames = listAfter('matrix:\n        codename:', 'codename')
+  const debArchs = listAfter('matrix:\n        codename:', 'arch')
+  const RPM_LINE = 'nvecd-${VERSION}-1.el\\$(rpm -E %rhel).\\$(uname -m).rpm'
+  const DEB_LINE = 'nvecd_${VERSION}-1.\\$(. /etc/os-release && echo "\\$VERSION_CODENAME")_\\$(dpkg --print-architecture).deb'
+  if (![els, rpmArchs, codenames, debArchs].every((l) => l.length) || !wf.includes(RPM_LINE) || !wf.includes(DEB_LINE)) {
+    problems.push('../nvecd/.github/workflows/release.yml no longer names its packages the way this check reads them; update the asset-name check.')
+  } else {
+    const assets = new Set(['SHA256SUMS'])
+    for (const el of els) for (const arch of rpmArchs) assets.add(`nvecd-${siteVersion}-1.el${el}.${arch}.rpm`)
+    for (const cn of codenames) for (const arch of debArchs) assets.add(`nvecd_${siteVersion}-1.${cn}_${arch}.deb`)
+    const FILE = /\bnvecd[-_]\d+\.\d+\.\d+-[^\s/'"`)<]*?\.(?:rpm|deb)\b/g
+    const URL = /\/nvecd\/releases\/download\/v[^/\s]+\/([^\s'"`)<]+)/g
+    for (const { rel, lines } of pages) {
+      lines.forEach((line, i) => {
+        const names = [...line.matchAll(FILE)].map((m) => m[0]).concat([...line.matchAll(URL)].map((m) => m[1]))
+        for (const name of new Set(names)) {
+          if (!assets.has(name)) problems.push(`${rel}:${i + 1} names "${name}", which the v${siteVersion} release does not publish.`)
+        }
+      })
+    }
   }
 }
 
