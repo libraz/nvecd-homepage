@@ -122,7 +122,7 @@ nvecd-cli -p 11017 EVENT u_carol SET topic_food 100 timestamp=1788000000
 | `max_contexts` による追い出し | `events.retract_on_evict` が `true` でない限り残り、減衰で薄れます |
 | `context_buffer_size` による状態の押し出し | `events.retract_on_evict` が `true` でない限り残り、減衰で薄れます |
 
-`events.retract_on_evict` を `true` にすると、寄与はそれを捨てる書き込みの中で引かれます。そのコストは [パフォーマンス](/ja/docs/performance#the-cost-of-retract_on_evict) に記載しています。
+`events.retract_on_evict` を `true` にすると、寄与はそれを捨てる書き込みの中で引かれます。そのコストは [パフォーマンス](/ja/docs/performance#retract-on-evict-のコスト) に記載しています。
 
 `min_support` と全体減衰は組で働きます。減衰はタイマーで古い辺をゼロへ押しやり、そこまで来た辺を `min_support` が取り除きます。`min_support` を既定の `0` のままにしても、減衰の処理はスコアが `1e-6` を下回った辺を消します。ただし消えるのは、実質ゼロまで減衰した辺だけです。重みが残っているうちに古い辺を取り除くには、`min_support` を意味のある値に設定します。
 

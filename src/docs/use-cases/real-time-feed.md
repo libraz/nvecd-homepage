@@ -122,7 +122,7 @@ What happens to a viewer's contribution depends on how the viewer or the state l
 | Evicted by `max_contexts` | Stays and fades with decay, unless `events.retract_on_evict` is `true` |
 | A state pushed out by `context_buffer_size` | Stays and fades with decay, unless `events.retract_on_evict` is `true` |
 
-With `events.retract_on_evict` set to `true`, the contribution is subtracted in the write that drops it, at the cost described in [Performance](/docs/performance#the-cost-of-retract_on_evict).
+With `events.retract_on_evict` set to `true`, the contribution is subtracted in the write that drops it, at the cost described in [Performance](/docs/performance#the-cost-of-retract-on-evict).
 
 `min_support` and global decay work as a pair. Decay pushes stale edges towards zero on a timer, and `min_support` removes them once they get there. With `min_support` at its default of `0`, a decay pass still erases an edge once its score falls below `1e-6`, so only edges decayed to effectively nothing leave. A meaningful `min_support` removes stale edges while they still carry weight.
 
