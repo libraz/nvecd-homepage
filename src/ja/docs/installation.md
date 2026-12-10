@@ -28,23 +28,56 @@ nvecd は Linux と macOS の x86_64 および 64 ビット ARM でビルドし�
 | Enterprise Linux 9、10 | `nvecd-<version>-1.el<N>.<arch>.rpm` |
 | Ubuntu 22.04（`jammy`）、24.04（`noble`） | `nvecd_<version>-1.<codename>_<arch>.deb` |
 
-ホストに合うファイルをダウンロードし、`SHA256SUMS` と照合してからインストールします。
+ホストに合うパッケージを、リリースから直接インストールします。`dnf` は URL を受け取ってインストールし、依存関係も解決します。`apt` はローカルのファイルしかインストールできないので、DEB は先にダウンロードします。
 
 ::: code-group
 
-```bash [Enterprise Linux]
-sha256sum --check --ignore-missing SHA256SUMS
-sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm
+```bash [EL 9]
+# x86_64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+# aarch64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.aarch64.rpm
 ```
 
-```bash [Ubuntu]
-sha256sum --check --ignore-missing SHA256SUMS
+```bash [EL 10]
+# x86_64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.x86_64.rpm
+# aarch64
+sudo dnf install https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el10.aarch64.rpm
+```
+
+```bash [Ubuntu 22.04]
+# amd64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_amd64.deb
+sudo apt install ./nvecd_0.9.0-1.jammy_amd64.deb
+# arm64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.jammy_arm64.deb
+sudo apt install ./nvecd_0.9.0-1.jammy_arm64.deb
+```
+
+```bash [Ubuntu 24.04]
+# amd64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_amd64.deb
 sudo apt install ./nvecd_0.9.0-1.noble_amd64.deb
+# arm64
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd_0.9.0-1.noble_arm64.deb
+sudo apt install ./nvecd_0.9.0-1.noble_arm64.deb
 ```
 
 :::
 
-Enterprise Linux のタブは RPM を、Ubuntu のタブは DEB をインストールします。パッケージは次のファイルをインストールします。
+インストールする前にパッケージを `SHA256SUMS` と照合するには、同じリリースから両方をダウンロードし、ローカルのファイルをインストールします。
+
+```bash
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/SHA256SUMS
+curl -fLO https://github.com/libraz/nvecd/releases/download/v0.9.0/nvecd-0.9.0-1.el9.x86_64.rpm
+sha256sum --check --ignore-missing SHA256SUMS
+sudo dnf install ./nvecd-0.9.0-1.el9.x86_64.rpm
+```
+
+DEB の場合は、`curl` と `apt install` のあいだで同じ `sha256sum` の行を実行します。
+
+EL のタブは RPM を、Ubuntu のタブは DEB をインストールします。パッケージは次のファイルをインストールします。
 
 | パス | 内容 |
 |---|---|
