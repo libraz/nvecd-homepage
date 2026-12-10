@@ -280,4 +280,7 @@ nvecd は各ノードのメモリに 1 つのデータセットを持ちます�
 
 - [統合検索](/ja/docs/fusion): 重みづけの規則、正規化、片側だけになったときの動き。
 - [レプリケーション](/ja/docs/replication): 推薦の読み取りをレプリカに分散する方法。
+- [プロトコル](/ja/docs/protocol): `EVENT`、`VECSET`、`METASET`、`SIM` のオプション一覧。
+- [設定](/ja/docs/configuration): ここで使ったすべてのキーと、その既定値と範囲。
+- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
 - [ベンチマーク](/ja/benchmarks): 計測した内容と機材。
