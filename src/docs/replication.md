@@ -305,7 +305,7 @@ When the primary is gone, work through these steps:
 
 ### 1. Fence the old primary {#failover-fence}
 
-Make sure the old primary cannot come back as primary. Its state file still says primary, so a service manager that restarts it puts it back to taking writes on the old history. Disable the automatic restart, or change the unit to start with `--standby`.
+Make sure the old primary cannot come back as primary. Its state file still says primary, so a service manager that restarts it puts it back to taking writes on the old history. Disable the automatic restart, or change the unit to start with `--standby`. The packaged systemd unit sets `Restart=on-failure` with `RestartSec=5`, so a crashed primary is back as primary five seconds later, and until it is fenced two nodes take writes. Add the `Restart=no` drop-in from [Running under systemd](/docs/installation#running-under-systemd) to the primary before relying on manual failover.
 
 ### 2. Choose the replica to promote {#failover-choose}
 

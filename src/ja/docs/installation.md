@@ -480,6 +480,16 @@ WantedBy=multi-user.target
 
 パッケージ版のユニットは `ExecStart` に `/usr/bin/nvecd` を使います。
 
+`Restart=on-failure` は、クラッシュしたノードや OOM で強制終了されたノードを 5 秒後に起動し直します。そのときの役割は、レプリケーションの状態ファイルに記録されたものです。レプリカを持つプライマリでは、オペレーターがレプリカを昇格する前に元のプライマリを止めるより先に再起動が起き、2 つのノードが両方とも書き込みを受け付けます。そうしたプライマリでは、ドロップインで自動再起動を止め、`sudo systemctl daemon-reload` を実行してください。
+
+```text
+# /etc/systemd/system/nvecd.service.d/no-restart.conf
+[Service]
+Restart=no
+```
+
+残りの手順は[計画外のフェイルオーバー](/ja/docs/replication#計画外のフェイルオーバー)にあります。
+
 `ReadWritePaths` には `snapshot.dir` と、先行書き込みログを有効にしている場合は `wal.dir` を含める必要があります。サーバーは起動時にどちらも作成します。ただし `ProtectSystem=strict` のもとでこれらのパスが欠けていると作成できず、`Error: snapshot.dir <path>: Read-only file system`（`wal.dir` でも同様）を出力して終了します。
 
 パスワードを設定ファイルに置きたくない場合は、`NVECD_SECURITY_REQUIREPASS` と `NVECD_REPLICATION_PASSWORD` を `Environment=` の行で、または root だけが読める `EnvironmentFile=` のファイルで与えます。

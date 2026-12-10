@@ -480,6 +480,16 @@ WantedBy=multi-user.target
 
 The packaged unit uses `/usr/bin/nvecd` in `ExecStart`.
 
+`Restart=on-failure` brings a node that crashed or was OOM-killed back five seconds later, in the role its replication state file records. On the primary of a replica set, that is sooner than an operator can fence it before promoting a replica, and the two nodes then both take writes. On such a primary, turn the restart off with a drop-in and run `sudo systemctl daemon-reload`:
+
+```text
+# /etc/systemd/system/nvecd.service.d/no-restart.conf
+[Service]
+Restart=no
+```
+
+[Unplanned failover](/docs/replication#unplanned-failover) gives the rest of the procedure.
+
 `ReadWritePaths` has to cover `snapshot.dir` and, when the write-ahead log is enabled, `wal.dir`. The server creates both at startup. Under `ProtectSystem=strict` with those paths missing, it cannot, and it exits with `Error: snapshot.dir <path>: Read-only file system` or the same for `wal.dir`.
 
 To keep the passwords out of the configuration file, add `Environment=` lines, or point `EnvironmentFile=` at a file readable by root only, with `NVECD_SECURITY_REQUIREPASS` and `NVECD_REPLICATION_PASSWORD`.
