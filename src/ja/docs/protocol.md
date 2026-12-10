@@ -140,6 +140,8 @@ $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 
 ### `AUTH <password>`
 
+`security.requirepass` が設定されているとき、接続を認証して、書き込みコマンドと管理コマンドを受け付けさせます。接続したら 1 回送ります。
+
 ```nvecd
 AUTH <password>
 ```
@@ -471,7 +473,21 @@ SIM <id> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>] 
                  [events_norm=none|popularity] [fusion_method=linear|rrf]
 ```
 
-`<id>` に似たアイテムを検索します。`top_k` は正の整数で、`similarity.max_top_k` を超えてはなりません。オプションは `top_k` の後ろであれば任意の順に書けます。認識できないトークンは無視されるのではなく拒否されます。
+`<id>` に似たアイテムを検索します。`SIM <id> <top_k>` だけで呼ぶと `fusion` モードで動き、共起と内容の類似度を統合します。`mode=` を指定すると片方のソースだけを使います。応答は、`<id> <score>` の行が並ぶ `OK RESULTS <n>` ブロックです。
+
+```nvecd
+> SIM item1 5 mode=vectors
+OK RESULTS 1
+item2 0.9940
+END
+
+> SIM item1 5 mode=fusion adaptive=on min_score=0.5
+OK RESULTS 1
+item2 0.9947
+END
+```
+
+`top_k` は正の整数で、`similarity.max_top_k` を超えてはなりません。オプションは `top_k` の後ろであれば任意の順に書けます。認識できないトークンは無視されるのではなく拒否されます。
 
 | オプション | 値 | 既定値 |
 |---|---|---|
@@ -504,18 +520,6 @@ SIM <id> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>] 
 | `fusion_method=` | `events`、`vectors` | `fusion_method= applies only to mode=fusion` |
 
 `mode=events events_norm=popularity` と `mode=fusion fusion_method=rrf` は有効です。`mode=events fusion_method=rrf` と `mode=vectors adaptive=on` は有効ではありません。`SIMV` と `TOP` は、どちらのオプションも `Invalid SIMV option: <t>`、`Invalid TOP option: <t>` として拒否します。`SIM` は `explore=` を `Invalid SIM option: <t>` として拒否します。
-
-```nvecd
-> SIM item1 5 mode=vectors
-OK RESULTS 1
-item2 0.9940
-END
-
-> SIM item1 5 mode=fusion adaptive=on min_score=0.5
-OK RESULTS 1
-item2 0.9947
-END
-```
 
 `candidate_limit=` は認識したうえで明示的に拒否されます。これを使うクライアントは、絞り込まれていない答えを受け取るのではなく、はっきり失敗します。
 
@@ -600,7 +604,7 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
                   [events_norm=none|popularity] [fusion_method=linear|rrf] [explore=<ratio>:<max_popularity>]
 ```
 
-コンテキストが保持するアイテムの状態をクエリとして、そのコンテキスト向けのおすすめを返します。応答の形は `SIM` と同じです。リクエストに `explore=` があれば、`# EXPLORE` ブロックが加わります。
+コンテキストが保持するアイテムの状態をクエリとして、そのコンテキスト向けのおすすめを返します。よく使う呼び出しは `REC <ctx> <top_k>` で、コンテキストがすでに保持しているアイテムに関連するアイテムを返し、コンテキスト自身が保持するアイテムは除きます。応答の形は `SIM` と同じです。リクエストに `explore=` があれば、`# EXPLORE` ブロックが加わります。
 
 `mode=`、`adaptive=`、`filter=`、`min_score=`、`events_norm=`、`fusion_method=` は、実効モードが無視するオプションの拒否も含めて、`SIM` と同じように働きます。`REC` だけが取るオプションは次のとおりです。
 
@@ -1090,6 +1094,8 @@ CONFIG SHOW [path]
 CONFIG VERIFY <filepath>
 ```
 
+設定キーのヘルプを表示し、稼働中の設定を表示し、設定ファイルを適用せずに検証します。
+
 `CONFIG HELP` はパスなしで設定セクションの一覧を、パスありでそのキーの型、既定値、許容値、説明を表示します。
 
 ```nvecd
@@ -1139,6 +1145,8 @@ DUMP VERIFY <filepath>
 DUMP INFO <filepath>
 DUMP STATUS
 ```
+
+スナップショットファイルを保存、読み込み、検証、参照します。よく使う呼び出しは、パスなしの `DUMP SAVE` で、`snapshot.default_filename` にスナップショットを書き込みます。5 つの形をひととおり試す例は、この後にあります。
 
 `<filepath>` は、すべて `snapshot.dir` の内側で解決します。そこから外へ出るパスは `ERROR ARG Invalid filepath: path traversal detected` で拒否します。
 
@@ -1291,6 +1299,8 @@ CACHE ENABLE
 CACHE DISABLE
 ```
 
+クエリキャッシュのカウンターを表示し、キャッシュを空にし、有効と無効を切り替えます。
+
 `CACHE ENABLE` と `CACHE DISABLE` は、実行時変数 `cache.enabled` を設定する短縮形です。この 2 つは `CACHE CLEAR` と同じく、書き込み権限が必要です。
 
 4 つのいずれも、依存先が欠けているときに黙って縮退せず、失敗します。
@@ -1350,6 +1360,8 @@ DEBUG ON
 DEBUG OFF
 ```
 
+その接続の検索応答に、所要時間と候補数のブロックを追加します。
+
 デバッグモードは、有効にした接続の性質であって、サーバーの性質ではありません。接続が閉じると失われます。
 
 ```nvecd
@@ -1395,6 +1407,8 @@ SET <variable> <value>
 GET <variable>
 SHOW VARIABLES [LIKE <pattern>]
 ```
+
+`SET` は実行時変数を変更し、`GET` は 1 つを読み、`SHOW VARIABLES` は一覧を返します。再起動なしで読める設定と、そのうち 8 つの変更を扱います。
 
 `SET` は `OK SET` を返します。`GET` は、その変数 1 行だけの `SHOW VARIABLES` 形式の応答を返します。未知の変数への `GET` と `SET` は、`ERROR NOTFOUND` を返します。
 

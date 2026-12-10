@@ -140,6 +140,8 @@ Authentication is per connection. It is not carried across reconnects.
 
 ### `AUTH <password>`
 
+Authenticates the connection so that write and admin commands are accepted when `security.requirepass` is set. Send it once after connecting.
+
 ```nvecd
 AUTH <password>
 ```
@@ -471,7 +473,21 @@ SIM <id> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>] 
                  [events_norm=none|popularity] [fusion_method=linear|rrf]
 ```
 
-Searches for items similar to `<id>`. `top_k` is a positive integer and must not exceed `similarity.max_top_k`. Options may appear in any order after `top_k`. An unrecognised token is rejected rather than ignored.
+Searches for items similar to `<id>`. A plain `SIM <id> <top_k>` runs in `fusion` mode, which blends co-occurrence and vector similarity; `mode=` selects one source alone. The reply is an `OK RESULTS <n>` block of `<id> <score>` rows.
+
+```nvecd
+> SIM item1 5 mode=vectors
+OK RESULTS 1
+item2 0.9940
+END
+
+> SIM item1 5 mode=fusion adaptive=on min_score=0.5
+OK RESULTS 1
+item2 0.9947
+END
+```
+
+`top_k` is a positive integer and must not exceed `similarity.max_top_k`. Options may appear in any order after `top_k`. An unrecognised token is rejected rather than ignored.
 
 | Option | Values | Default |
 |---|---|---|
@@ -504,18 +520,6 @@ An option the request's effective mode ignores is a syntax error. The effective 
 | `fusion_method=` | `events` or `vectors` | `fusion_method= applies only to mode=fusion` |
 
 `mode=events events_norm=popularity` and `mode=fusion fusion_method=rrf` are valid. `mode=events fusion_method=rrf` and `mode=vectors adaptive=on` are not. `SIMV` and `TOP` refuse both options as `Invalid SIMV option: <t>` and `Invalid TOP option: <t>`. `SIM` refuses `explore=` as `Invalid SIM option: <t>`.
-
-```nvecd
-> SIM item1 5 mode=vectors
-OK RESULTS 1
-item2 0.9940
-END
-
-> SIM item1 5 mode=fusion adaptive=on min_score=0.5
-OK RESULTS 1
-item2 0.9947
-END
-```
 
 `candidate_limit=` is recognised and explicitly refused, so a client using it fails loudly instead of getting an unbounded answer:
 
@@ -600,7 +604,7 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
                   [events_norm=none|popularity] [fusion_method=linear|rrf] [explore=<ratio>:<max_popularity>]
 ```
 
-Recommends items for a context, using the items in that context's state table as the query. The reply has the same shape as `SIM`, plus the `# EXPLORE` block when the request carries `explore=`.
+Recommends items for a context, using the items in that context's state table as the query. The common call is `REC <ctx> <top_k>`: it returns items related to what the context already holds, leaving out the items the context holds itself. The reply has the same shape as `SIM`, plus the `# EXPLORE` block when the request carries `explore=`.
 
 `mode=`, `adaptive=`, `filter=`, `min_score=`, `events_norm=` and `fusion_method=` behave as they do on `SIM`, including the refusal of an option the effective mode ignores. The options only `REC` takes are:
 
@@ -1084,6 +1088,8 @@ CONFIG SHOW [path]
 CONFIG VERIFY <filepath>
 ```
 
+Reads the help for configuration keys, shows the running configuration, and checks a configuration file without applying it.
+
 `CONFIG HELP` with no path lists the configuration sections; with a path it prints the type, default, allowed values and description of that key.
 
 ```nvecd
@@ -1133,6 +1139,8 @@ DUMP VERIFY <filepath>
 DUMP INFO <filepath>
 DUMP STATUS
 ```
+
+Saves, loads, checks and inspects snapshot files. `DUMP SAVE` with no filepath is the common call: it writes a snapshot to `snapshot.default_filename`. A walk-through of all five forms follows below.
 
 Every filepath is resolved inside `snapshot.dir`. A path that escapes it is refused with `ERROR ARG Invalid filepath: path traversal detected`.
 
@@ -1285,6 +1293,8 @@ CACHE ENABLE
 CACHE DISABLE
 ```
 
+Shows the query cache's counters, empties it, and switches it on or off.
+
 `CACHE ENABLE` and `CACHE DISABLE` are shorthands for setting the `cache.enabled` runtime variable. Both are write-privileged, as is `CACHE CLEAR`.
 
 None of the four degrades quietly when its dependency is missing:
@@ -1344,6 +1354,8 @@ DEBUG ON
 DEBUG OFF
 ```
 
+Adds a block of timing and candidate counts to the search replies of the current connection.
+
 Debug mode is a property of the connection that issued it, not of the server, and it is dropped when the connection closes.
 
 ```nvecd
@@ -1389,6 +1401,8 @@ SET <variable> <value>
 GET <variable>
 SHOW VARIABLES [LIKE <pattern>]
 ```
+
+`SET` changes a runtime variable, `GET` reads one and `SHOW VARIABLES` lists them. They cover the settings that can be read, and for eight of them changed, without a restart.
 
 `SET` returns `OK SET`. `GET` returns the variable as a one-row `SHOW VARIABLES` reply. `GET` and `SET` of an unknown variable answer `ERROR NOTFOUND`.
 
