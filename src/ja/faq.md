@@ -405,6 +405,8 @@ TCP プロトコル、HTTP API、レプリケーションの通信はすべて�
 - `events.max_neighbors_per_item` や `events.min_support` で刈り込まれたペア
 - 負のシグナル
 
+サーバーがもう持っていないコンテキスト、たとえば `events.max_contexts` で追い出されたコンテキストに対しても、`CTXDEL` は同じ応答を返します。その場合は何も削除せず、WAL にも記録しません。`events.retract_on_evict` がオフなら、追い出されたコンテキストの寄与は減衰で薄れるまでランキングに残り、`events.decay_interval_sec: 0` では残り続けます。削除の要求を正確に反映する必要があるなら、`events.retract_on_evict` を有効にしてください。
+
 削除したコンテキストが残る場所は次のとおりです。
 
 | 場所 | コンテキストが残るか | いつまで |

@@ -405,6 +405,8 @@ From the rankings, immediately; from disk, only as newer files replace older one
 - a pair trimmed by `events.max_neighbors_per_item` or `events.min_support`;
 - a negative signal.
 
+`CTXDEL` gives the same reply for a context the server no longer holds, such as one `events.max_contexts` evicted. It then removes nothing and writes no WAL record, and with `events.retract_on_evict` off the evicted context's contributions stay in the rankings until decay wears them down, or for good with `events.decay_interval_sec: 0`. Turn on `events.retract_on_evict` where deletion requests must be exact.
+
 Where a deleted context remains:
 
 | Where | Holds the context | Until |
