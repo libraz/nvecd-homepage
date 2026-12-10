@@ -1,5 +1,5 @@
 ---
-title: nvecd events and co-occurrence scoring, decay and retention
+title: Co-occurrence scoring from user events and its decay
 description: Learn how nvecd turns EVENT commands into co-occurrence scores, and how popularity normalization, decay, retraction and retention bounds shape them.
 ---
 
