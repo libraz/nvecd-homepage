@@ -431,3 +431,5 @@ The same commands are available over HTTP when `api.http.enabled` is on ([HTTP A
 - [Vector search](/docs/vector-search) - metrics and the ANN index types.
 - [Fusion](/docs/fusion) - weights and normalization in full.
 - [Persistence](/docs/persistence) - automatic snapshots, the write-ahead log and what a restart replays.
+- [Use cases](/docs/use-cases/) - six guides, each built from one realistic application.
+- [Glossary](/docs/glossary) - every term these pages use, defined in one place.

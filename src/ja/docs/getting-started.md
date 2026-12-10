@@ -83,7 +83,7 @@ sed 's|/var/lib/nvecd/snapshots|/tmp/nvecd-data|' examples/config.yaml > /tmp/nv
 | `flange` | `bob` | 100 と 95 | 9500 |
 | `gasket` | `alice` | 100 と 80 | 8000 |
 
-共起スコアは上限のない累積和で、[0, 1] の類似度ではありません。異なるクエリアイテム同士でスコアを比べても意味はありません。スコアの計算規則、減衰、枝刈りは [イベントと共起](/ja/docs/events-and-co-occurrence) で扱います。
+共起スコアは上限のない累積和で、[0, 1] の類似度ではありません。異なるクエリアイテム同士でスコアを比べても意味はありません。スコアの計算規則、減衰、刈り込みは [イベントと共起](/ja/docs/events-and-co-occurrence) で扱います。
 
 一度もイベントに現れていないアイテムは、索引に項目自体がありません。
 
@@ -427,7 +427,9 @@ END
 ## 次のステップ
 
 - [TCP プロトコル](/ja/docs/protocol) - ここで使ったコマンドの網羅的な構文。
-- [イベントと共起](/ja/docs/events-and-co-occurrence) - スコアの計算規則、減衰、枝刈り。
+- [イベントと共起](/ja/docs/events-and-co-occurrence) - スコアの計算規則、減衰、刈り込み。
 - [ベクトル検索](/ja/docs/vector-search) - 距離尺度と ANN 索引の種類。
 - [統合検索](/ja/docs/fusion) - 配分と正規化の詳細。
 - [永続化](/ja/docs/persistence) - 自動スナップショット、先行書き込みログ、再起動時に再生されるもの。
+- [ユースケース](/ja/docs/use-cases/) - 実際のアプリケーションを 1 つずつ組み立てる 6 本のガイド。
+- [用語集](/ja/docs/glossary) - これらのページで使う用語の定義。
