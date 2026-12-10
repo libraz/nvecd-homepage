@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 512" role="img">
+  <title>What changing retract_on_evict does at a restart</title>
+  <defs>
+    <marker id="rs-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rs-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rs-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <rect class="grp" x="24" y="24" width="912" height="124" rx="8"/>
+  <rect class="grp" x="24" y="172" width="912" height="284" rx="8"/>
+  <rect class="alt" x="40" y="60" width="260" height="72" rx="5"/>
+  <rect class="chip" x="328" y="60" width="132" height="72" rx="5"/>
+  <rect class="alt" x="488" y="60" width="244" height="72" rx="5"/>
+  <rect class="card" x="760" y="60" width="160" height="72" rx="5"/>
+  <path class="ln3" d="M 300 96 H 326" marker-end="url(#rs-c)"/>
+  <path class="ln3" d="M 460 96 H 486" marker-end="url(#rs-c)"/>
+  <path class="ln3" d="M 732 96 H 758" marker-end="url(#rs-c)"/>
+  <rect class="chip" x="40" y="208" width="420" height="72" rx="5"/>
+  <rect class="card" x="488" y="208" width="432" height="72" rx="5"/>
+  <path class="ln3" d="M 394 132 V 206" marker-end="url(#rs-c)"/>
+  <path class="ln2" d="M 610 132 V 206" marker-end="url(#rs-b)"/>
+  <path class="ln" d="M 840 132 V 206" marker-end="url(#rs-a)"/>
+  <path class="ln3" d="M 460 244 H 486" marker-end="url(#rs-c)"/>
+  <path class="ln3 dash" d="M 160 280 V 322" marker-end="url(#rs-c)"/>
+  <rect class="chip" x="40" y="324" width="420" height="116" rx="5"/>
+  <rect class="seam" x="488" y="324" width="432" height="116" rx="5"/>
+  <path class="rule" d="M 24 472 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="232" y="46">retract_on_evict: false</text>
+  <text class="mono" x="232" y="194">retract_on_evict: true</text>
+
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="46">BEFORE THE RESTART</text>
+    <text class="lbl" x="40" y="194">AT THE RESTART</text>
+    <text class="h" x="56" y="86">Writes before the snapshot</text>
+    <text class="s" x="56" y="106">a drop subtracts nothing; the</text>
+    <text class="s" x="56" y="122">contribution stays and fades</text>
+    <text class="h" x="394" y="86" text-anchor="middle">Snapshot</text>
+    <text class="s" x="394" y="106" text-anchor="middle">the index as</text>
+    <text class="s" x="394" y="122" text-anchor="middle">it stood then</text>
+    <text class="h" x="504" y="86">WAL records after it</text>
+    <text class="s" x="504" y="106">events are logged; the states</text>
+    <text class="s" x="504" y="122">they drop are not</text>
+    <text class="h" x="776" y="86">Restart</text>
+    <text class="s" x="776" y="106">key flipped to true,</text>
+    <text class="s" x="776" y="122">read at startup</text>
+    <text class="h" x="56" y="234">Snapshot loaded as saved</text>
+    <text class="s" x="56" y="254">drops made while the key was false keep their</text>
+    <text class="s" x="56" y="270">contribution and are never retracted later</text>
+    <text class="h" x="504" y="234">WAL replayed under the new setting</text>
+    <text class="s" x="504" y="254">dropped states are not in the WAL, so replay derives</text>
+    <text class="s" x="504" y="270">each drop again and subtracts its contribution</text>
+    <text class="lbl" x="56" y="348">LOADED UNDER SMALLER LIMITS</text>
+    <text class="s" x="56" y="370">a smaller context_buffer_size or max_contexts keeps</text>
+    <text class="s" x="56" y="388">the newest states and contexts; with the key true the</text>
+    <text class="s" x="56" y="406">rest is subtracted, in time that grows with the contexts</text>
+    <text class="s" x="56" y="424">dropped; with false it is dropped without the subtraction</text>
+    <text class="lbl" x="504" y="348">BEFORE CHANGING THE KEY</text>
+    <text class="s" x="504" y="370">Take a snapshot first. The new setting applies only from</text>
+    <text class="s" x="504" y="388">the WAL records after the newest snapshot; everything</text>
+    <text class="s" x="504" y="406">before it keeps the old setting's effects.</text>
+    <text class="s" x="480" y="496" text-anchor="middle">Dropped states are never logged, so a restart re-derives drops only for the WAL records after the newest snapshot.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="46">再起動の前</text>
+    <text class="lbl" x="40" y="194">再起動のとき</text>
+    <text class="h" x="56" y="86">スナップショット前の書き込み</text>
+    <text class="s" x="56" y="106">状態を落としても何も差し引かず、</text>
+    <text class="s" x="56" y="122">寄与は残って減衰で薄れる</text>
+    <text class="h" x="394" y="86" text-anchor="middle">スナップショット</text>
+    <text class="s" x="394" y="106" text-anchor="middle">その時点の</text>
+    <text class="s" x="394" y="122" text-anchor="middle">インデックス</text>
+    <text class="h" x="504" y="86">その後の WAL レコード</text>
+    <text class="s" x="504" y="106">イベントは記録されるが、</text>
+    <text class="s" x="504" y="122">落とした状態は書かれない</text>
+    <text class="h" x="776" y="86">再起動</text>
+    <text class="s" x="776" y="106">キーを true に変更。</text>
+    <text class="s" x="776" y="122">起動時に読まれる</text>
+    <text class="h" x="56" y="234">スナップショットをそのまま読み込む</text>
+    <text class="s" x="56" y="254">キーが false の間に落とした状態の寄与は</text>
+    <text class="s" x="56" y="270">残り、後から差し引かれることはない</text>
+    <text class="h" x="504" y="234">新しい設定で WAL を再生</text>
+    <text class="s" x="504" y="254">落とした状態は WAL にないため、再生が</text>
+    <text class="s" x="504" y="270">落とす状態を導き直し、その寄与を差し引く</text>
+    <text class="lbl" x="56" y="348">小さい上限で読み込んだとき</text>
+    <text class="s" x="56" y="370">context_buffer_size か max_contexts が小さいと、</text>
+    <text class="s" x="56" y="388">新しい状態とコンテキストだけを残す。キーが true なら</text>
+    <text class="s" x="56" y="406">残りの寄与を差し引き、時間は落とすコンテキストの数に</text>
+    <text class="s" x="56" y="424">応じて増える。false なら差し引かずに落とす</text>
+    <text class="lbl" x="504" y="348">キーを変える前に</text>
+    <text class="s" x="504" y="370">スナップショットを取ります。新しい設定が効くのは</text>
+    <text class="s" x="504" y="388">最新のスナップショット以降の WAL レコードだけで、</text>
+    <text class="s" x="504" y="406">それ以前には古い設定の効果が残ります。</text>
+    <text class="s" x="480" y="496" text-anchor="middle">落とした状態は WAL に書かれません。そのため再起動で導き直されるのは、最新のスナップショット以降のレコードの分だけです。</text>
+  </g>
+</svg>
