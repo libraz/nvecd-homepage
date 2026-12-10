@@ -1,0 +1,91 @@
+{
+  "status": "pending",
+  "run": {
+    "version": "0.9.0",
+    "machine": "Mac17,7",
+    "cpu": "Apple M5 Max",
+    "arch": "arm64",
+    "memoryGiB": 128,
+    "simd": "NEON",
+    "build": "Release",
+    "compiler": "AppleClang 21",
+    "os": "macOS 27.2.1",
+    "passes": 3,
+    "loadGate": 7,
+    "commit": null,
+    "date": null
+  },
+  "recall": {
+    "vectors": 50000,
+    "queries": 200,
+    "topK": 10,
+    "metric": "cosine",
+    "floors": [
+      {
+        "index": "hnsw",
+        "knob": "ef_search",
+        "value": 10,
+        "recallFloor": 0.97
+      },
+      {
+        "index": "hnsw",
+        "knob": "ef_search",
+        "value": 32,
+        "recallFloor": 0.99
+      },
+      {
+        "index": "hnsw",
+        "knob": "ef_search",
+        "value": 64,
+        "recallFloor": 0.99
+      },
+      {
+        "index": "ivf",
+        "knob": "nprobe",
+        "value": 1,
+        "recallFloor": 0.9
+      },
+      {
+        "index": "ivf",
+        "knob": "nprobe",
+        "value": 4,
+        "recallFloor": 0.98
+      },
+      {
+        "index": "ivf",
+        "knob": "nprobe",
+        "value": 8,
+        "recallFloor": 0.98
+      }
+    ],
+    "series": []
+  },
+  "pipeline": {
+    "dimension": 128,
+    "topK": 10,
+    "iterations": 15,
+    "metric": "cosine",
+    "sampleSize": 5000,
+    "rows": []
+  },
+  "cache": {
+    "invalidateGroupSize": 5,
+    "lookup": [],
+    "mutation": []
+  },
+  "recExplore": {
+    "vectors": 200000,
+    "topK": 200,
+    "seeds": 10,
+    "timedRuns": 200
+  },
+  "feed": [],
+  "stream": {
+    "scale": 0.1,
+    "contexts": 203942,
+    "items": 177806,
+    "maxContexts": 100000,
+    "maxNeighborsPerItem": 100,
+    "runs": []
+  }
+}
