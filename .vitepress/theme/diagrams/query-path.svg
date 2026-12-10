@@ -105,8 +105,8 @@
     <text class="s" x="548" y="127">the item's neighbour count</text>
 
     <text class="h" x="548" y="174">Normalize and blend</text>
-    <text class="s" x="548" y="192">each list min–max normalized,</text>
-    <text class="s" x="548" y="207">then the weighted sum</text>
+    <text class="s" x="548" y="192">min–max per list, or rank-based</text>
+    <text class="s" x="548" y="207">under rrf; then the weighted sum</text>
     <text class="s" x="548" y="229">one source empty: the other</text>
     <text class="s" x="548" y="244">is used alone at weight one</text>
 
@@ -151,8 +151,8 @@
     <text class="s" x="548" y="127">項目の近傍数から算出</text>
 
     <text class="h" x="548" y="174">正規化して合算</text>
-    <text class="s" x="548" y="192">各リストを min–max 正規化し、</text>
-    <text class="s" x="548" y="207">重み付きで合算</text>
+    <text class="s" x="548" y="192">各リストを min–max か、rrf では</text>
+    <text class="s" x="548" y="207">逆順位に変換し、重み付きで合算</text>
     <text class="s" x="548" y="229">片方が空なら、もう一方を</text>
     <text class="s" x="548" y="244">重み 1 で単独使用</text>
 
