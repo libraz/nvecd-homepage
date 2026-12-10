@@ -16,7 +16,6 @@
     "check:facts": "node scripts/check-facts.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "check:anchors": "node scripts/check-anchors.mjs",
-    "check:pages": "node scripts/check-pages.mjs",
     "preview:diagrams": "node scripts/preview-diagrams.mjs",
     "preview": "vitepress preview"
   },
