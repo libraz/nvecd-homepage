@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 372" role="img">
+  <title>Primary and replicas</title>
+  <defs>
+    <marker id="rt-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rt-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rt-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="grp" x="24" y="24" width="912" height="44" rx="8"/>
+
+  <rect class="card" x="24" y="120" width="376" height="180" rx="8"/>
+  <rect class="chip" x="40" y="214" width="104" height="26" rx="5"/>
+  <rect class="chip" x="152" y="214" width="104" height="26" rx="5"/>
+  <rect class="chip" x="264" y="214" width="104" height="26" rx="5"/>
+
+  <rect class="alt" x="584" y="120" width="328" height="82" rx="8"/>
+  <rect class="alt" x="584" y="218" width="328" height="82" rx="8"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 212 68 V 118" marker-end="url(#rt-a)"/>
+  <path class="ln2" d="M 748 68 V 118" marker-end="url(#rt-b)"/>
+  <path class="ln2" d="M 924 68 V 259 H 914" marker-end="url(#rt-b)"/>
+
+  <path class="ln" d="M 400 148 H 582" marker-end="url(#rt-a)"/>
+  <path class="ln3" d="M 584 176 H 402" marker-end="url(#rt-c)"/>
+  <path class="ln" d="M 400 246 H 582" marker-end="url(#rt-a)"/>
+  <path class="ln3" d="M 584 274 H 402" marker-end="url(#rt-c)"/>
+
+  <path class="rule" d="M 24 332 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="92" y="231" text-anchor="middle">WAL</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="50">CLIENTS</text>
+    <text class="s" x="148" y="50">TCP, HTTP or a Unix socket, on each node's own client ports</text>
+
+    <text class="s" x="222" y="98">writes and reads</text>
+    <text class="s" x="758" y="98">reads</text>
+
+    <text class="lbl" x="40" y="142">PRIMARY</text>
+    <text class="h" x="40" y="162">Takes every write</text>
+    <text class="s" x="40" y="181">applies it, logs it to the WAL, answers the client</text>
+    <text class="s" x="40" y="196">streams each record once it is durable</text>
+    <text class="s" x="204" y="231" text-anchor="middle">snapshots</text>
+    <text class="s" x="316" y="231" text-anchor="middle">state file</text>
+    <text class="s" x="40" y="268">replication listener on its own port, <tspan class="mono">11019</tspan> by default</text>
+
+    <text class="s" x="492" y="140" text-anchor="middle">WAL records</text>
+    <text class="s" x="492" y="191" text-anchor="middle">applied position (ACK)</text>
+    <text class="s" x="492" y="238" text-anchor="middle">WAL records</text>
+    <text class="s" x="492" y="289" text-anchor="middle">applied position (ACK)</text>
+
+    <text class="lbl" x="600" y="141">REPLICA</text>
+    <text class="h" x="600" y="160">Replica A</text>
+    <text class="s" x="600" y="178">appends each record to its own WAL, applies it</text>
+    <text class="s" x="600" y="193">refuses writes; serves reads from its own copy</text>
+    <text class="lbl" x="600" y="239">REPLICA</text>
+    <text class="h" x="600" y="258">Replica B</text>
+    <text class="s" x="600" y="276">appends each record to its own WAL, applies it</text>
+    <text class="s" x="600" y="291">refuses writes; serves reads from its own copy</text>
+
+    <text class="s" x="480" y="356" text-anchor="middle">Replication is asynchronous: the primary answers a write before any replica holds it.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="50">クライアント</text>
+    <text class="s" x="148" y="50">各ノード自身のクライアント用ポートに TCP、HTTP、Unix ソケットで接続</text>
+
+    <text class="s" x="222" y="98">書き込みと読み取り</text>
+    <text class="s" x="758" y="98">読み取り</text>
+
+    <text class="lbl" x="40" y="142">プライマリ</text>
+    <text class="h" x="40" y="162">すべての書き込みを受ける</text>
+    <text class="s" x="40" y="181">適用して WAL に記録し、クライアントに応答</text>
+    <text class="s" x="40" y="196">各レコードを永続化してから送出</text>
+    <text class="s" x="204" y="231" text-anchor="middle">スナップショット</text>
+    <text class="s" x="316" y="231" text-anchor="middle">状態ファイル</text>
+    <text class="s" x="40" y="268">レプリケーション専用のリスナー（既定のポートは <tspan class="mono">11019</tspan>）</text>
+
+    <text class="s" x="492" y="140" text-anchor="middle">WAL レコード</text>
+    <text class="s" x="492" y="191" text-anchor="middle">適用済みの位置（ACK）</text>
+    <text class="s" x="492" y="238" text-anchor="middle">WAL レコード</text>
+    <text class="s" x="492" y="289" text-anchor="middle">適用済みの位置（ACK）</text>
+
+    <text class="lbl" x="600" y="141">レプリカ</text>
+    <text class="h" x="600" y="160">レプリカ A</text>
+    <text class="s" x="600" y="178">各レコードを自分の WAL に追記して適用</text>
+    <text class="s" x="600" y="193">書き込みは拒否し、自分の複製で読み取りに応答</text>
+    <text class="lbl" x="600" y="239">レプリカ</text>
+    <text class="h" x="600" y="258">レプリカ B</text>
+    <text class="s" x="600" y="276">各レコードを自分の WAL に追記して適用</text>
+    <text class="s" x="600" y="291">書き込みは拒否し、自分の複製で読み取りに応答</text>
+
+    <text class="s" x="480" y="356" text-anchor="middle">レプリケーションは非同期です。プライマリは、どのレプリカにも届く前に書き込みへ応答します。</text>
+  </g>
+</svg>

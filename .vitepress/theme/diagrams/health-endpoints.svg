@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 416" role="img">
+  <title>Health probes and their consumers</title>
+  <defs>
+    <marker id="he-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="he-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="he-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- node -->
+  <rect class="grp" x="312" y="24" width="624" height="328" rx="8"/>
+
+  <!-- consumers -->
+  <rect class="chip" x="24" y="56" width="224" height="56" rx="8"/>
+  <rect class="alt" x="24" y="124" width="224" height="56" rx="8"/>
+  <rect class="card" x="24" y="206" width="224" height="56" rx="8"/>
+
+  <!-- probes -->
+  <rect class="chip" x="328" y="56" width="184" height="56" rx="5"/>
+  <rect class="chip" x="328" y="120" width="184" height="64" rx="5"/>
+  <rect class="chip" x="328" y="192" width="184" height="84" rx="5"/>
+
+  <!-- 200 -->
+  <rect class="card" x="528" y="56" width="192" height="56" rx="5"/>
+  <rect class="card" x="528" y="120" width="192" height="64" rx="5"/>
+  <rect class="card" x="528" y="192" width="192" height="84" rx="5"/>
+
+  <!-- 503 -->
+  <rect class="chip" x="736" y="120" width="184" height="64" rx="5"/>
+  <rect class="warn" x="736" y="120" width="184" height="64" rx="5"/>
+  <rect class="chip" x="736" y="192" width="184" height="84" rx="5"/>
+  <rect class="warn" x="736" y="192" width="184" height="84" rx="5"/>
+
+  <!-- the two probes without a routing consumer -->
+  <rect class="chip" x="328" y="284" width="592" height="52" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln3" d="M 248 84 H 326" marker-end="url(#he-c)"/>
+  <path class="ln2" d="M 248 152 H 326" marker-end="url(#he-b)"/>
+  <path class="ln" d="M 248 234 H 326" marker-end="url(#he-a)"/>
+
+  <path class="rule" d="M 24 376 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="287" y="77" text-anchor="middle">GET</text>
+  <text class="mono" x="287" y="145" text-anchor="middle">GET</text>
+  <text class="mono" x="287" y="227" text-anchor="middle">GET</text>
+
+  <text class="lbl" x="528" y="46">200</text>
+  <text class="lbl warnt" x="736" y="46">503</text>
+
+  <text class="mono" x="342" y="79">/health/live</text>
+  <text class="mono" x="342" y="145">/health/ready</text>
+  <text class="mono" x="342" y="217">/health/primary</text>
+
+  <text class="mono" x="542" y="79">alive</text>
+  <text class="mono" x="542" y="145">ready</text>
+  <text class="mono" x="542" y="217">primary</text>
+
+  <text class="mono warnt" x="750" y="145">not_ready</text>
+  <text class="mono warnt" x="750" y="217">not_primary</text>
+  <text class="mono" x="750" y="251">role_change_in_progress</text>
+  <text class="mono" x="750" y="266">durability_failed</text>
+
+  <text class="mono" x="342" y="306">/health</text>
+  <text class="mono" x="342" y="324">/health/detail</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="24" y="46">CONSUMER</text>
+    <text class="lbl" x="328" y="46">PROBE ON THE NODE</text>
+
+    <text class="h" x="40" y="79">Process supervisor</text>
+    <text class="s" x="40" y="97">restarts a process that is gone</text>
+    <text class="h" x="40" y="147">Read load balancer</text>
+    <text class="s" x="40" y="165">sends searches to ready nodes</text>
+    <text class="h" x="40" y="229">Write VIP or load balancer</text>
+    <text class="s" x="40" y="247">sends writes to the primary</text>
+
+    <text class="s" x="342" y="97">liveness</text>
+    <text class="s" x="342" y="163">readiness</text>
+    <text class="s" x="342" y="235">write routing</text>
+
+    <text class="s" x="542" y="97">always, while the process runs</text>
+    <text class="s" x="542" y="163">no snapshot is loading</text>
+    <text class="s" x="542" y="235">the node that takes writes,</text>
+    <text class="s" x="542" y="250">also at its memory limit or</text>
+    <text class="s" x="542" y="265">during a lock-mode save</text>
+
+    <text class="s" x="750" y="163">reason <tspan class="mono">loading</tspan></text>
+    <text class="s" x="750" y="236">reason <tspan class="mono">replica</tspan>, or</text>
+
+    <text class="s" x="460" y="306">200 <tspan class="mono">ok</tspan> for every address the listener admits</text>
+    <text class="s" x="460" y="324">always 200; status <tspan class="mono">healthy</tspan>, or <tspan class="mono">degraded</tspan> while a snapshot is loading</text>
+
+    <text class="s" x="480" y="400" text-anchor="middle">The five probes and /metrics are the six routes network.monitoring_allow_cidrs admits, and none of them asks for credentials.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="24" y="46">利用側</text>
+    <text class="lbl" x="328" y="46">ノードのプローブ</text>
+
+    <text class="h" x="40" y="79">プロセス監視</text>
+    <text class="s" x="40" y="97">停止したプロセスを再起動</text>
+    <text class="h" x="40" y="147">読み取り用ロードバランサ</text>
+    <text class="s" x="40" y="165">準備済みのノードへ検索を送る</text>
+    <text class="h" x="40" y="229">書き込み用 VIP・ロードバランサ</text>
+    <text class="s" x="40" y="247">プライマリへ書き込みを送る</text>
+
+    <text class="s" x="342" y="97">生存確認</text>
+    <text class="s" x="342" y="163">準備完了の確認</text>
+    <text class="s" x="342" y="235">書き込み先の判定</text>
+
+    <text class="s" x="542" y="97">プロセスの稼働中は常に</text>
+    <text class="s" x="542" y="163">読み込み中のスナップショットなし</text>
+    <text class="s" x="542" y="235">書き込みを受けるノード。</text>
+    <text class="s" x="542" y="250">メモリ上限に達したときや</text>
+    <text class="s" x="542" y="265">lock モードの保存中も同じ</text>
+
+    <text class="s" x="750" y="163">理由 <tspan class="mono">loading</tspan></text>
+    <text class="s" x="750" y="236">理由 <tspan class="mono">replica</tspan>、または</text>
+
+    <text class="s" x="460" y="306">リスナーが受け入れるすべてのアドレスに 200 <tspan class="mono">ok</tspan></text>
+    <text class="s" x="460" y="324">常に 200。status は <tspan class="mono">healthy</tspan>、スナップショットの読み込み中は <tspan class="mono">degraded</tspan></text>
+
+    <text class="s" x="480" y="400" text-anchor="middle">5 つのプローブと /metrics が、network.monitoring_allow_cidrs の許可する 6 つのルートです。いずれも認証情報を必要としません。</text>
+  </g>
+</svg>

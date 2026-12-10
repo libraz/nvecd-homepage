@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 392" role="img">
+  <title>Unplanned failover</title>
+  <defs>
+    <marker id="rf-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rf-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rf-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- panels -->
+  <rect class="grp" x="24" y="24" width="288" height="288" rx="8"/>
+  <rect class="grp" x="336" y="24" width="288" height="288" rx="8"/>
+  <rect class="grp" x="648" y="24" width="288" height="288" rx="8"/>
+
+  <!-- 1: the two write positions -->
+  <rect class="fill1" x="40" y="80" width="176" height="14" rx="3"/>
+  <rect class="warn" x="216" y="80" width="80" height="14" rx="3"/>
+  <rect class="fill2" x="40" y="124" width="176" height="14" rx="3"/>
+  <path class="rule" d="M 216 74 V 144"/>
+  <rect class="chip" x="40" y="176" width="256" height="66" rx="5"/>
+
+  <!-- 2: promotion -->
+  <rect class="card" x="352" y="58" width="256" height="76" rx="5"/>
+  <rect class="chip" x="352" y="144" width="256" height="78" rx="5"/>
+  <rect class="chip" x="352" y="232" width="256" height="64" rx="5"/>
+  <rect class="warn" x="352" y="232" width="256" height="64" rx="5"/>
+
+  <!-- 3: the old primary returns -->
+  <rect class="chip" x="664" y="58" width="256" height="46" rx="5"/>
+  <rect class="card" x="664" y="128" width="122" height="80" rx="5"/>
+  <rect class="chip" x="798" y="128" width="122" height="80" rx="5"/>
+  <rect class="warn" x="798" y="128" width="122" height="80" rx="5"/>
+  <rect class="alt" x="664" y="232" width="256" height="64" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 312 168 H 334" marker-end="url(#rf-a)"/>
+  <path class="ln" d="M 624 168 H 646" marker-end="url(#rf-a)"/>
+  <path class="ln" d="M 725 104 V 126" marker-end="url(#rf-a)"/>
+  <path class="ln3" d="M 859 104 V 126" marker-end="url(#rf-c)"/>
+  <path class="ln2" d="M 859 208 V 230" marker-end="url(#rf-b)"/>
+
+  <path class="rule" d="M 24 336 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="216" y="160" text-anchor="middle">48211</text>
+  <text class="mono warnt" x="296" y="160" text-anchor="end">48230</text>
+  <text class="mono" x="366" y="78">REPLICATION PROMOTE</text>
+  <text class="mono" x="366" y="94">OK REPLICATION_PROMOTED</text>
+  <text class="mono" x="366" y="110">replication_history_id=…</text>
+  <text class="mono" x="366" y="126">first_sequence=48212</text>
+  <text class="mono" x="678" y="78">nvecd --standby …</text>
+  <text class="mono" x="678" y="94">REPLICATION FOLLOW …</text>
+  <text class="mono warnt" x="810" y="166">diverged</text>
+  <text class="mono" x="678" y="254">REPLICATION FOLLOW … DISCARD</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="47">1 · PRIMARY LOST</text>
+    <text class="s" x="40" y="70">old primary: acknowledged up to 48230</text>
+    <text class="s" x="40" y="114">replica: applied up to 48211</text>
+    <text class="s warnt" x="54" y="196">48212–48230 were answered to clients</text>
+    <text class="s warnt" x="54" y="211">but never reached the replica, so</text>
+    <text class="s warnt" x="54" y="226">they are not on the new primary</text>
+    <text class="s" x="40" y="268">Before promoting, make sure the old</text>
+    <text class="s" x="40" y="283">primary cannot reach clients again.</text>
+
+    <text class="lbl" x="352" y="47">2 · PROMOTE THE REPLICA</text>
+    <text class="h" x="366" y="165">New history</text>
+    <text class="s" x="366" y="183">starts after the last applied record;</text>
+    <text class="s" x="366" y="198">the node takes writes from here,</text>
+    <text class="s" x="366" y="213">and other replicas FOLLOW it</text>
+    <text class="s warnt" x="366" y="252">Nothing prevents two primaries: if the</text>
+    <text class="s warnt" x="366" y="267">old one still serves clients, both take</text>
+    <text class="s warnt" x="366" y="282">writes on histories that cannot merge</text>
+
+    <text class="lbl" x="664" y="47">3 · THE OLD PRIMARY RETURNS</text>
+    <text class="h" x="676" y="149">Accepted</text>
+    <text class="s" x="676" y="167">it took no writes</text>
+    <text class="s" x="676" y="182">past 48211; it</text>
+    <text class="s" x="676" y="197">catches up</text>
+    <text class="h" x="810" y="149">Refused</text>
+    <text class="s" x="810" y="182">it holds writes</text>
+    <text class="s" x="810" y="197">past 48211</text>
+    <text class="s" x="678" y="272">drops those writes and</text>
+    <text class="s" x="678" y="287">takes a full sync</text>
+
+    <text class="s" x="480" y="358" text-anchor="middle">--standby starts the node as a replica with no source: it takes writes only after PROMOTE or a handover to it.</text>
+    <text class="s" x="480" y="375" text-anchor="middle">Replication is asynchronous, so a failover can lose acknowledged writes. While the primary is still alive, use a planned handover.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="47">1 · プライマリの喪失</text>
+    <text class="s" x="40" y="70">元のプライマリ: 48230 まで応答済み</text>
+    <text class="s" x="40" y="114">レプリカ: 48211 まで適用済み</text>
+    <text class="s warnt" x="54" y="196">48212–48230 はクライアントに応答済み</text>
+    <text class="s warnt" x="54" y="211">ですが、レプリカには届いておらず、</text>
+    <text class="s warnt" x="54" y="226">新しいプライマリにはありません</text>
+    <text class="s" x="40" y="268">昇格の前に、元のプライマリが再び</text>
+    <text class="s" x="40" y="283">クライアントに届かないようにします。</text>
+
+    <text class="lbl" x="352" y="47">2 · レプリカを昇格</text>
+    <text class="h" x="366" y="165">新しい履歴</text>
+    <text class="s" x="366" y="183">最後に適用したレコードの次から開始。</text>
+    <text class="s" x="366" y="198">このノードがここから書き込みを受け、</text>
+    <text class="s" x="366" y="213">他のレプリカはこれを FOLLOW</text>
+    <text class="s warnt" x="366" y="252">プライマリが 2 台になることは防げません。</text>
+    <text class="s warnt" x="366" y="267">元のプライマリが応答を続けると、両方が</text>
+    <text class="s warnt" x="366" y="282">統合できない別々の履歴に書き込みます</text>
+
+    <text class="lbl" x="664" y="47">3 · 元のプライマリの復帰</text>
+    <text class="h" x="676" y="149">受け入れ</text>
+    <text class="s" x="676" y="167">48211 より後の</text>
+    <text class="s" x="676" y="182">書き込みがなく、</text>
+    <text class="s" x="676" y="197">そのまま追従</text>
+    <text class="h" x="810" y="149">拒否</text>
+    <text class="s" x="810" y="182">48211 より後の</text>
+    <text class="s" x="810" y="197">書き込みがある</text>
+    <text class="s" x="678" y="272">その書き込みを捨てて</text>
+    <text class="s" x="678" y="287">全体同期を受ける</text>
+
+    <text class="s" x="480" y="358" text-anchor="middle">--standby は接続先のないレプリカとしてノードを起動します。書き込みを受けるのは、PROMOTE またはハンドオーバーで昇格した後です。</text>
+    <text class="s" x="480" y="375" text-anchor="middle">レプリケーションは非同期のため、フェイルオーバーでは応答済みの書き込みを失うことがあります。プライマリが稼働中なら、計画的なハンドオーバーを使います。</text>
+  </g>
+</svg>

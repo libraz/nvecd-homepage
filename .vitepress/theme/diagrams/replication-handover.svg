@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 396" role="img">
+  <title>Planned handover</title>
+  <defs>
+    <marker id="rh-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rh-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rh-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- write-refusal window -->
+  <path class="warn" d="M 168 52 V 44 H 728 V 52"/>
+  <path class="rule" d="M 744 52 V 44 H 920 V 52"/>
+
+  <!-- lanes -->
+  <rect class="grp" x="24" y="60" width="912" height="96" rx="8"/>
+  <rect class="grp" x="24" y="220" width="912" height="96" rx="8"/>
+
+  <rect class="card" x="168" y="72" width="176" height="72" rx="5"/>
+  <rect class="card" x="360" y="72" width="176" height="72" rx="5"/>
+  <rect class="card" x="552" y="72" width="176" height="72" rx="5"/>
+  <rect class="alt" x="744" y="72" width="176" height="72" rx="5"/>
+
+  <rect class="alt" x="168" y="232" width="368" height="72" rx="5"/>
+  <rect class="card" x="552" y="232" width="176" height="72" rx="5"/>
+  <rect class="card" x="744" y="232" width="176" height="72" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 344 108 H 358" marker-end="url(#rh-a)"/>
+  <path class="ln" d="M 536 108 H 550" marker-end="url(#rh-a)"/>
+  <path class="ln" d="M 728 108 H 742" marker-end="url(#rh-a)"/>
+  <path class="ln" d="M 536 268 H 550" marker-end="url(#rh-a)"/>
+  <path class="ln" d="M 728 268 H 742" marker-end="url(#rh-a)"/>
+
+  <path class="ln2" d="M 448 232 V 146" marker-end="url(#rh-b)"/>
+  <path class="ln" d="M 640 144 V 230" marker-end="url(#rh-a)"/>
+  <path class="ln" d="M 832 232 V 146" marker-end="url(#rh-a)"/>
+
+  <path class="rule" d="M 24 340 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="458" y="192">ACK ≥ final_sequence</text>
+  <text class="mono" x="650" y="192">PROMOTE</text>
+  <text class="mono" x="566" y="292">final_sequence + 1</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="s warnt" x="168" y="36">writes refused: <tspan class="mono warnt">READONLY Role change in progress</tspan> — at most <tspan class="mono warnt">timeout_ms</tspan> + 1 s</text>
+    <text class="s" x="744" y="36">then: <tspan class="mono">READONLY Replica</tspan></text>
+
+    <text class="lbl" x="40" y="112">OLD PRIMARY</text>
+    <text class="h" x="182" y="95">Stop writes</text>
+    <text class="s" x="182" y="114">drain writes in flight,</text>
+    <text class="s" x="182" y="129">fsync, note <tspan class="mono">final_sequence</tspan></text>
+    <text class="h" x="374" y="95">Wait for the target</text>
+    <text class="s" x="374" y="114">until it acknowledges that</text>
+    <text class="s" x="374" y="129">sequence, up to <tspan class="mono">timeout_ms</tspan></text>
+    <text class="h" x="566" y="95">Hand over the role</text>
+    <text class="s" x="566" y="114">records itself as its replica,</text>
+    <text class="s" x="566" y="129">then asks it to take the role</text>
+    <text class="h" x="758" y="95">Follow the target</text>
+    <text class="s" x="758" y="114">waits for the answer for the</text>
+    <text class="s" x="758" y="129">rest of the window + 1 s</text>
+
+    <text class="lbl" x="40" y="272">TARGET REPLICA</text>
+    <text class="h" x="182" y="255">Streaming</text>
+    <text class="s" x="182" y="274">applies every record the old primary makes durable,</text>
+    <text class="s" x="182" y="289">acknowledges every <tspan class="mono">replication.timeout_ms</tspan> / 4</text>
+    <text class="h" x="566" y="255">Becomes primary</text>
+    <text class="s" x="566" y="274">new history starting at</text>
+    <text class="h" x="758" y="255">Takes writes</text>
+    <text class="s" x="758" y="274">streams to the old primary,</text>
+    <text class="s" x="758" y="289">now its replica</text>
+
+    <text class="s" x="842" y="192">WAL records</text>
+
+    <text class="s" x="480" y="362" text-anchor="middle">No acknowledged write is lost: the target holds final_sequence before the role moves.</text>
+    <text class="s" x="480" y="379" text-anchor="middle">Timed out or rejected: the old primary stays primary. No answer to PROMOTE: it stays a replica of the target, with the handover unresolved.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="s warnt" x="168" y="36">書き込みを拒否: <tspan class="mono warnt">READONLY Role change in progress</tspan>（最長 <tspan class="mono warnt">timeout_ms</tspan> + 1 秒）</text>
+    <text class="s" x="744" y="36">以降: <tspan class="mono">READONLY Replica</tspan></text>
+
+    <text class="lbl" x="40" y="112">元のプライマリ</text>
+    <text class="h" x="182" y="95">書き込みを止める</text>
+    <text class="s" x="182" y="114">処理中の分を終えて fsync、</text>
+    <text class="s" x="182" y="129"><tspan class="mono">final_sequence</tspan> を記録</text>
+    <text class="h" x="374" y="95">移行先を待つ</text>
+    <text class="s" x="374" y="114">そのシーケンスの ACK を</text>
+    <text class="s" x="374" y="129">最長 <tspan class="mono">timeout_ms</tspan> 待つ</text>
+    <text class="h" x="566" y="95">役割を渡す</text>
+    <text class="s" x="566" y="114">自分をレプリカとして記録し、</text>
+    <text class="s" x="566" y="129">移行先に昇格を依頼</text>
+    <text class="h" x="758" y="95">移行先をフォロー</text>
+    <text class="s" x="758" y="114">応答を待つのは</text>
+    <text class="s" x="758" y="129">残り時間 + 1 秒まで</text>
+
+    <text class="lbl" x="40" y="272">移行先のレプリカ</text>
+    <text class="h" x="182" y="255">ストリーミング中</text>
+    <text class="s" x="182" y="274">元のプライマリが永続化したレコードをすべて適用し、</text>
+    <text class="s" x="182" y="289"><tspan class="mono">replication.timeout_ms</tspan> / 4 ごとに ACK を返す</text>
+    <text class="h" x="566" y="255">プライマリになる</text>
+    <text class="s" x="566" y="274">新しい履歴の開始位置は</text>
+    <text class="h" x="758" y="255">書き込みを受ける</text>
+    <text class="s" x="758" y="274">レプリカになった元の</text>
+    <text class="s" x="758" y="289">プライマリへ送出</text>
+
+    <text class="s" x="842" y="192">WAL レコード</text>
+
+    <text class="s" x="480" y="362" text-anchor="middle">応答済みの書き込みは失われません。役割が移る前に、移行先が final_sequence まで保持しています。</text>
+    <text class="s" x="480" y="379" text-anchor="middle">タイムアウトまたは拒否の場合、元のプライマリはプライマリのままです。PROMOTE に応答がない場合は、移行先のレプリカのまま未解決（unresolved）になります。</text>
+  </g>
+</svg>
