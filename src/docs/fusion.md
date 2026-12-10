@@ -1,6 +1,6 @@
 ---
-title: nvecd fusion search with linear and RRF score merging
-description: Combine co-occurrence and vector similarity in one ranked list using query modes, min-max or rank-based normalization, blend weights and adaptive weighting.
+title: "Fusion: vector search blended with behavioural signals"
+description: "Blend co-occurrence from user behaviour with vector similarity in one ranked list: query modes, min-max or RRF normalization, weights and adaptive weighting."
 ---
 
 # Fusion search
