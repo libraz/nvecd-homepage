@@ -251,9 +251,9 @@ JSON 応答のスコアは、TCP 側が描画するのと同じ小数点以下 4
 
 ## 関連ページ
 
-- [ベクトル検索](/ja/docs/vector-search): 距離尺度、インデックスの実装、検索経路の詳細。
-- [レプリケーション](/ja/docs/replication): 検索のトラフィックをレプリカに分散する方法。
-- [プロトコル](/ja/docs/protocol#simv): `SIMV` のすべてのオプションとエラーメッセージ。
-- [設定](/ja/docs/configuration#vectors): `vectors.*` と `similarity.*` のキーと、その既定値と範囲。
-- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。
-- [ベンチマーク](/ja/benchmarks): インデックスごとの再現率の計測。
+- [ベクトル検索](/ja/docs/vector-search) - 距離尺度、インデックスの実装、検索経路の詳細
+- [レプリケーション](/ja/docs/replication) - 検索のトラフィックをレプリカに分散する方法
+- [プロトコル](/ja/docs/protocol#simv) - `SIMV` のすべてのオプションとエラーメッセージ
+- [設定](/ja/docs/configuration#vectors) - `vectors.*` と `similarity.*` のキーと、その既定値と範囲
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式
+- [ベンチマーク](/ja/benchmarks) - インデックスごとの再現率の計測
