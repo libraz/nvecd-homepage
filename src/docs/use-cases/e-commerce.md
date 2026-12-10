@@ -63,7 +63,7 @@ nvecd-cli -p 11017 EVENT alice ADD lamp 85    # added to cart
 nvecd-cli -p 11017 EVENT alice ADD bulb 100   # purchased
 ```
 
-Those three events leave alice's context holding all three, so the `lamp`–`bulb` edge receives `60 × 100` from the view and `85 × 100` from the cart addition. A purchase pair contributes `100 × 100`; a pair of views contributes `60 × 60`. Nothing in the configuration encodes the ladder: the scores themselves are the ladder.
+A context holds one state per item, and repeated `ADD`s add up to at most 100. After these three events alice's context holds `lamp` at 100 (60 + 85, capped) and `bulb` at 100, so the `lamp`–`bulb` pair contributes `100 × 100`. Had alice only viewed the lamp, it would contribute `60 × 100`; a pair of views contributes `60 × 60`. Nothing in the configuration encodes the ladder: the scores themselves are the ladder.
 
 Use `ADD` for stream events of this kind. For a state a shopper toggles, such as a wishlist entry, use `SET`. Replaying a `SET` with the same `timestamp=` is idempotent while the context holds fewer than `context_buffer_size` states and has been neither evicted by `max_contexts` nor removed by `CTXDEL`.
 
@@ -183,7 +183,7 @@ nvecd-cli -p 11017 SIM lamp 5 mode=events
 
 ```text
 (2 results)
-1) bulb (score: 14500.0000)
+1) bulb (score: 10000.0000)
 2) desk (score: 6000.0000)
 ```
 
