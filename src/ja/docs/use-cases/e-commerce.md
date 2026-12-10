@@ -114,7 +114,7 @@ nvecd-cli -p 11017 METASET lamp category:lighting,in_stock:true
 
 固定の配分は成熟したカタログには合いますが、新規出品には合いません。昨日登録された商品には購買履歴がほとんどありません。まったくなければベクトル側だけが使われます。ところが一緒に買われた記録が少しでもできると、固定の `event_weight` は、そのまばらなイベントのスコアに成熟した商品と同じ割合を配分します。
 
-`similarity.adaptive_fusion` を有効にすると、配分は検索対象のアイテムが実際に持つイベントの量に追随します。重みはアイテムの共起隣接数から補間されます。
+`similarity.adaptive_fusion` を有効にすると、配分は検索対象のアイテムが実際に持つイベントの量に追随します。重みは、アイテムが持つ正のスコアの共起の隣接の数から補間されます。
 
 ```text
 ratio = min(1, 隣接数 / adaptive_maturity_threshold)
