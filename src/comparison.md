@@ -87,7 +87,7 @@ Choose it when the interactions are already in a relational database, the counts
 | Traffic must be encrypted end to end | The TCP protocol, the HTTP API and the replication stream are plaintext, passwords included. A TLS-terminating proxy or a tunnel covers the network, but the last hop into nvecd is plaintext |
 | More than one node must accept writes | One primary takes every write. There is no multi-primary mode and no conflict resolution |
 | Failover must happen without an operator | nvecd does not detect a failed primary or elect a new one. Promotion is an operator's command. `GET /health/primary` then tells a load balancer which node takes writes |
-| Clients connect over IPv6 | The address lists take IPv4 ranges only, and an IPv6 client matches none of them |
+| Clients connect over IPv6 | nvecd listens on IPv4 only. A bind address must be an IPv4 literal, the address lists take IPv4 ranges only, and an IPv6 client matches none of them |
 | Reads must require a password | `security.requirepass` protects write and admin commands only. Reads are restricted by source address with `network.allow_cidrs` |
 | Ranking must come from a trained model | Fusion is a weighted sum; nvecd runs no inference |
 | Users search by keywords | There is no text index or text relevance scoring |

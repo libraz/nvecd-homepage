@@ -60,7 +60,7 @@ replication:
     port: 11019
 ```
 
-`replication.listen.bind` defaults to `127.0.0.1`, which no other node can reach. The listener admits only peers in `network.allow_cidrs`, and an empty list admits none, so the other nodes' addresses must be in it.
+`replication.listen.bind` defaults to `127.0.0.1`, which no other node can reach. It takes an IPv4 literal only, with `0.0.0.0` for every interface; a host name fails the configuration load. The listener admits only peers in `network.allow_cidrs`, and an empty list admits none, so the other nodes' addresses must be in it.
 
 `initial_role` is read only on the first start, while `<wal.dir>/replication.state` does not exist. From then on the state file decides the role, and a role changes only through the `REPLICATION` commands below.
 
@@ -586,7 +586,7 @@ An invalid argument echoes the JSON member as written, so a string port `"80"` i
 | No read-your-writes on replicas | A replica answers from the records it has applied, so a client that writes to the primary and reads from a replica can miss its own write |
 | No automatic failover | nvecd does not elect a primary or detect a failed one. Promotion is an operator's command; see [Unplanned failover](#unplanned-failover) |
 | No cascading | A replica follows a primary, never another replica |
-| IPv4 only | `HANDOVER` matches its target by IPv4 address, and the address lists admit IPv4 clients only |
+| IPv4 only | Every bind address must be an IPv4 literal, `HANDOVER` matches its target by IPv4 address, and the address lists admit IPv4 clients only |
 | No encryption | See [Security](#security) |
 | Memory limits per node | `memory.limit_mb` refuses growth writes on the node it is set on. A replica applies replicated records whatever its own limit, so give replicas at least the primary's memory. A primary refusing writes answers `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`; see [Performance](/docs/performance#memory-sizing) |
 

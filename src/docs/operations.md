@@ -152,7 +152,7 @@ Three settings decide who reaches the server. [Configuration](/docs/configuratio
 | `network.monitoring_allow_cidrs` | `[]` | Source addresses admitted to the five probes and `GET /metrics` only |
 | `security.requirepass` | `""` (no authentication) | Write and admin commands, on TCP through `AUTH` and on HTTP through `Authorization: Bearer <password>` or a `Basic` credential |
 
-The address check is fail-closed: an address the lists do not admit is refused. The lists take IPv4 ranges only, and a client connecting over IPv6 matches none of them. The check does not apply to the Unix socket. To admit a client outside the loopback default, do both:
+The address check is fail-closed: an address the lists do not admit is refused. The lists take IPv4 ranges only, and a client connecting over IPv6 matches none of them. The bind keys `api.tcp.bind`, `api.http.bind` and `replication.listen.bind` take an IPv4 literal only, and `0.0.0.0` listens on every interface. An empty value, a host name such as `localhost` or an IPv6 address fails the configuration load. The check does not apply to the Unix socket. To admit a client outside the loopback default, do both:
 
 - List its range in `allow_cidrs`.
 - Bind `api.tcp.bind` and `api.http.bind` to an address that client can reach.
