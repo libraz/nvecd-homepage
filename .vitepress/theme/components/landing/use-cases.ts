@@ -9,11 +9,20 @@ export type UseCase = {
   id: string
   /** The replay cast this case is told with. */
   scenario: Scenario
-  /** A session in the linked guide's cast that, run in order on an empty server, returns the result the card describes. */
+  /** A session in the linked guide's cast that, run in order on an empty server, returns the result the card describes. Written with the English guide's ids; commandIn gives another locale's. */
   commands: { text: string; lane: Lane }[]
   guide: Record<Locale, string>
   copy: Record<Locale, { chip: string; title: string; want: string; guideName: string }>
 }
+
+/** Context ids as the Japanese guides write them: their people are A さん, B さん, C さん. */
+const CONTEXTS: Partial<Record<Locale, Record<string, string>>> = {
+  ja: { alice: 'user_a', user_alice: 'user_a', u_bob: 'user_b', user_carol: 'user_c', u_carol: 'user_c' }
+}
+
+/** A card command as the locale's guide writes it; only EVENT and REC name a context. */
+export const commandIn = (text: string, locale: Locale): string =>
+  text.replace(/^(EVENT|REC) (\S+)/, (_, verb: string, ctx: string) => `${verb} ${CONTEXTS[locale]?.[ctx] ?? ctx}`)
 
 export const USE_CASES: UseCase[] = [
   {

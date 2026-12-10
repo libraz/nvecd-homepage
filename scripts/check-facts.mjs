@@ -12,8 +12,8 @@
 //   3. The quick-start session the landing page, the hero panel and the
 //      behaviour animation replay. Every command and score in
 //      src/data/quickstart-session.json must appear in the core README, and
-//      each replay scenario (the session with its ids swapped) in its recorded
-//      transcript under src/data/replay-transcripts/.
+//      each replay scenario (the session with its ids swapped) in each locale's
+//      recorded transcript under src/data/replay-transcripts/.
 //   4. Benchmark figures written as prose. A measured value with a unit on a
 //      benchmark page must exist in the active snapshot, within the rounding
 //      its decimals allow.
@@ -133,10 +133,12 @@ for (const row of session.eventsRanking) {
   }
 }
 
-// Each replay scenario is the README session with its ids swapped; its recorded transcript
-// must show every command and answer line of the swapped session, in the session's order.
-for (const [name, scenario] of Object.entries(session.scenarios ?? {})) {
-  const id = (x) => scenario.ids[x] ?? x
+// Each replay scenario is the README session with its ids swapped (and, per locale, its context
+// ids from localeContexts); each locale's recorded transcript must show every command and
+// answer line of the swapped session, in the session's order.
+for (const [name, scenario] of Object.entries(session.scenarios ?? {})) for (const [locale, transcript] of Object.entries(scenario.transcripts)) {
+  const contexts = session.localeContexts?.[locale] ?? {}
+  const id = (x) => contexts[x] ?? scenario.ids[x] ?? x
   const answer = (rows) => [`(${rows.length} results)`, ...rows.map((r, i) => `${i + 1}) ${id(r.item)} (score: ${r.score})`)]
   const expected = [
     ...session.events.map((e) => `$ nvecd-cli -p 11017 EVENT ${id(e.ctx)} ADD ${id(e.item)} ${e.score}`),
@@ -146,13 +148,13 @@ for (const [name, scenario] of Object.entries(session.scenarios ?? {})) {
     `$ nvecd-cli -p 11017 SIM ${id(session.queryItem)} ${session.topK} mode=fusion`,
     ...answer(session.fusionRanking)
   ]
-  const file = path.join(srcDir, 'data', scenario.transcript)
+  const file = path.join(srcDir, 'data', transcript)
   const lines = fs.existsSync(file) ? read(file).split('\n') : []
   let at = 0
   for (const text of expected) {
     const found = lines.indexOf(text, at)
     if (found < 0) {
-      problems.push(`src/data/quickstart-session.json: scenario "${name}" expects "${text}" in ${scenario.transcript}, in order.`)
+      problems.push(`src/data/quickstart-session.json: scenario "${name}" (${locale}) expects "${text}" in ${transcript}, in order.`)
       break
     }
     at = found + 1

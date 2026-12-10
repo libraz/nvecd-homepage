@@ -39,7 +39,7 @@ sudo systemctl enable --now nvecd                  # 以下の手順で使う nv
 ```bash [Docker]
 docker run -d --name nvecd -p 11017:11017 ghcr.io/libraz/nvecd:0.9.0
 # イメージはコンテナ内からの接続だけを受け付けるので、以下の手順はコンテナ内で実行する:
-# docker exec nvecd nvecd-cli -p 11017 EVENT alice ADD camera 100
+# docker exec nvecd nvecd-cli -p 11017 EVENT user_a ADD camera 100
 ```
 
 ```bash [ソース]
@@ -62,10 +62,10 @@ export PATH="$PWD/build/bin:$PATH"
 ### 行動を記録して、問い合わせる {.nv-step}
 
 ```bash
-nvecd-cli -p 11017 EVENT alice ADD camera 100
-nvecd-cli -p 11017 EVENT alice ADD lens 80
-nvecd-cli -p 11017 EVENT bob   ADD camera 100
-nvecd-cli -p 11017 EVENT bob   ADD tripod 95
+nvecd-cli -p 11017 EVENT user_a ADD camera 100
+nvecd-cli -p 11017 EVENT user_a ADD lens 80
+nvecd-cli -p 11017 EVENT user_b ADD camera 100
+nvecd-cli -p 11017 EVENT user_b ADD tripod 95
 
 nvecd-cli -p 11017 SIM camera 10 mode=events
 # (2 results)

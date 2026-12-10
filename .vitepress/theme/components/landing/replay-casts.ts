@@ -4,6 +4,7 @@ import type { Locale } from '../../locale'
  * Who the replay's contexts and items stand for in each scenario. The ids live
  * in quickstart-session.json (checked against the recorded transcripts); this
  * file holds only what a reader sees: names, pictograms and the four sentences.
+ * Japanese names the two people A さん and B さん, matching their user_a/user_b ids.
  *
  * Roles follow the README session: `query` is asked about, `similar` is chosen
  * with it and alike in content, `together` is only chosen with it.
@@ -53,13 +54,13 @@ export const CASTS: Record<Scenario, Cast> = {
         }
       },
       ja: {
-        people: ['アリス', 'ボブ'],
+        people: ['A さん', 'B さん'],
         items: { query: 'カメラ', similar: 'レンズ', together: '三脚' },
         together: '一緒に購入',
         byEvents: '購入の記録で',
         byBoth: '購入と似ている度合いで',
         steps: [
-          'アリスはカメラとレンズを、ボブはカメラと三脚を買いました。',
+          'A さんはカメラとレンズを、B さんはカメラと三脚を買いました。',
           'nvecd にカメラと一緒に選ばれるものを聞きます。購入の記録だけなら、三脚が 1 位です。',
           '次に、カメラとレンズの内容をベクトルで渡します。レンズはカメラに近い内容です。',
           '両方で聞くと、レンズが 1 位に上がります。購入の記録は三脚のほうが強くても、カメラと内容が似ていることが上回ります。'
@@ -96,13 +97,13 @@ export const CASTS: Record<Scenario, Cast> = {
         }
       },
       ja: {
-        people: ['アナ', 'ベン'],
+        people: ['A さん', 'B さん'],
         items: { query: 'サワードウの基本', similar: 'サワードウ種の起こし方', together: 'パン切りナイフの選び方' },
         together: '一緒に読まれた',
         byEvents: '閲覧の記録で',
         byBoth: '閲覧と似ている度合いで',
         steps: [
-          'アナは『サワードウの基本』と『サワードウ種の起こし方』を、ベンは『サワードウの基本』と『パン切りナイフの選び方』を読みました。',
+          'A さんは『サワードウの基本』と『サワードウ種の起こし方』を、B さんは『サワードウの基本』と『パン切りナイフの選び方』を読みました。',
           'nvecd に『サワードウの基本』の次に読まれる記事を聞きます。閲覧の記録だけなら、パン切りナイフの記事が 1 位です。',
           '次に、サワードウの 2 記事の内容をベクトルで渡します。種の起こし方の記事は、基本の記事に近い内容です。',
           '両方で聞くと、種の起こし方が 1 位に上がります。閲覧の記録はパン切りナイフの記事のほうが強くても、内容の近さが上回ります。'
@@ -139,13 +140,13 @@ export const CASTS: Record<Scenario, Cast> = {
         }
       },
       ja: {
-        people: ['カイ', 'ミオ'],
+        people: ['A さん', 'B さん'],
         items: { query: 'はじめての波乗り', similar: 'パドリングのコツ', together: '空から見た海辺' },
         together: '一緒に視聴',
         byEvents: '視聴の記録で',
         byBoth: '視聴と似ている度合いで',
         steps: [
-          'カイは「はじめての波乗り」と「パドリングのコツ」を、ミオは「はじめての波乗り」と「空から見た海辺」を見ました。',
+          'A さんは「はじめての波乗り」と「パドリングのコツ」を、B さんは「はじめての波乗り」と「空から見た海辺」を見ました。',
           'nvecd に「はじめての波乗り」の次に見られる動画を聞きます。視聴の記録だけなら、「空から見た海辺」が 1 位です。',
           '次に、波乗りの 2 本の内容をベクトルで渡します。「パドリングのコツ」は「はじめての波乗り」に近い内容です。',
           '両方で聞くと、「パドリングのコツ」が 1 位に上がります。視聴の記録は「空から見た海辺」のほうが強くても、どちらも波乗りの動画であることが上回ります。'

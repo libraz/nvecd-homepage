@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLocale, useLocaleCopy } from '../../locale'
-import { USE_CASES } from './use-cases'
+import { commandIn, USE_CASES } from './use-cases'
 
 /** One row per use case: what you want, the commands that do it, and the guide that walks through it. */
 
@@ -29,7 +29,12 @@ const COPY = {
 const t = useLocaleCopy(COPY)
 const locale = useLocale()
 const rows = computed(() =>
-  USE_CASES.map((u) => ({ ...u, text: u.copy[locale.value], href: u.guide[locale.value] }))
+  USE_CASES.map((u) => ({
+    ...u,
+    commands: u.commands.map((c) => ({ ...c, text: commandIn(c.text, locale.value) })),
+    text: u.copy[locale.value],
+    href: u.guide[locale.value]
+  }))
 )
 </script>
 

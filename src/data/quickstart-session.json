@@ -57,7 +57,10 @@
   ],
   "scenarios": {
     "store": {
-      "transcript": "replay-transcripts/store.txt",
+      "transcripts": {
+        "en": "replay-transcripts/store.txt",
+        "ja": "replay-transcripts/store-ja.txt"
+      },
       "ids": {
         "alice": "alice",
         "bob": "bob",
@@ -67,7 +70,10 @@
       }
     },
     "articles": {
-      "transcript": "replay-transcripts/articles.txt",
+      "transcripts": {
+        "en": "replay-transcripts/articles.txt",
+        "ja": "replay-transcripts/articles-ja.txt"
+      },
       "ids": {
         "alice": "reader_ana",
         "bob": "reader_ben",
@@ -77,7 +83,10 @@
       }
     },
     "video": {
-      "transcript": "replay-transcripts/video.txt",
+      "transcripts": {
+        "en": "replay-transcripts/video.txt",
+        "ja": "replay-transcripts/video-ja.txt"
+      },
       "ids": {
         "alice": "viewer_kai",
         "bob": "viewer_mio",
@@ -85,6 +94,12 @@
         "gasket": "surf_paddling",
         "flange": "beach_drone"
       }
+    }
+  },
+  "localeContexts": {
+    "ja": {
+      "alice": "user_a",
+      "bob": "user_b"
     }
   },
   "scenariosMeasuredWith": "nvecd 0.9.0 development tree at aa28069"

@@ -39,7 +39,7 @@ const COPY = {
       tag: '行動',
       label: '行動から: 一緒に選ばれるもの',
       body: 'ユーザーの行動を、起きたときに送ります。誰が（ユーザーやセッション）、どのアイテムに、どれだけ強く。同じユーザーが選んだアイテム同士が結ばれ、その結びつきの強さで順位が決まります。',
-      cmd: 'EVENT alice ADD camera 100'
+      cmd: 'EVENT user_a ADD camera 100'
     },
     vectors: {
       tag: '内容',

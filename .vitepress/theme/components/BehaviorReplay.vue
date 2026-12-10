@@ -14,7 +14,8 @@ import { useLocale, useLocaleCopy } from '../locale'
  * the literal commands and replies sit underneath as the proof.
  *
  * The case picker swaps the cast (store, articles, video). Each cast is the
- * README session with its ids swapped, measured and recorded under
+ * README session with its ids swapped (Japanese pages use user_a/user_b for
+ * A さん/B さん), measured and recorded per locale under
  * src/data/replay-transcripts/; check-facts holds the two together.
  *
  * The server-rendered markup is the final step, so readers without scripts and
@@ -100,8 +101,11 @@ const ROLE_ITEM: Record<Role, string> = {
 }
 const roleOf = (item: string) => (Object.keys(ROLE_ITEM) as Role[]).find((r) => ROLE_ITEM[r] === item)!
 
-/** Swaps README ids for the active scenario's, as the recorded transcripts do. */
-const ids = computed(() => session.scenarios[active.value.scenario as keyof typeof session.scenarios].ids as Record<string, string>)
+/** Swaps README ids for the active scenario's and locale's, as the recorded transcripts do. */
+const ids = computed<Record<string, string>>(() => ({
+  ...session.scenarios[active.value.scenario as keyof typeof session.scenarios].ids,
+  ...(session.localeContexts as Record<string, Record<string, string>>)[locale.value]
+}))
 const id = (x: string) => ids.value[x] ?? x
 
 type Line = { text: string; reply?: boolean }
