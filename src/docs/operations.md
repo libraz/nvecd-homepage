@@ -132,7 +132,7 @@ curl -fsS http://127.0.0.1:8080/health/ready
 curl -fsS http://127.0.0.1:8080/health/primary
 ```
 
-A snapshot is loading during `DUMP LOAD` and while a replica installs a full sync. Startup recovery is not in that window, because the listeners are not open yet.
+A snapshot is loading during `DUMP LOAD` and while a replica installs a full sync. Startup recovery is not in that window, because the listeners are not open yet. A probe during recovery finds no port at all, so give a liveness probe a start period longer than recovery takes on your data; the container image allows five minutes (see [Docker deployment](/docs/docker-deployment#health-check)).
 
 A node at its memory limit or in a lock-mode save stays `200` on `/health/primary`. It refuses growing writes, but it is still the only node that can take them.
 

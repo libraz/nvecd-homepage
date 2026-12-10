@@ -114,11 +114,13 @@ The server keeps its data in memory. Without a snapshot or the write-ahead log, 
 The image defines a health check:
 
 ```text
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5m --retries=3 \
     CMD curl -fsS http://127.0.0.1:8080/health/live || exit 1
 ```
 
-It holds for the image's configuration. The container reports unhealthy if a mounted configuration does any of the following:
+Startup recovery loads the snapshot, replays the WAL and rebuilds any ANN index before the HTTP listener opens, so no probe can pass until it ends. The five-minute start period covers that; the first passing probe ends it early. If recovery on your data takes longer, raise it with `--health-start-period`, and give an orchestrator's liveness probe the same allowance, or the container is restarted in the middle of recovery.
+
+The check holds for the image's configuration. The container reports unhealthy if a mounted configuration does any of the following:
 
 - disables HTTP;
 - moves HTTP off port `8080`;

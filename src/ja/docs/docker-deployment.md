@@ -114,9 +114,11 @@ sudo chmod 700 /srv/nvecd/snapshots /srv/nvecd/wal
 イメージにはヘルスチェックが定義されています。
 
 ```text
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5m --retries=3 \
     CMD curl -fsS http://127.0.0.1:8080/health/live || exit 1
 ```
+
+起動時の復旧では、HTTP のリスナーが開く前に、スナップショットの読み込み、WAL の再生、近似インデックス（ANN）の再構築を行います。そのため、復旧が終わるまでプローブは成功しません。5 分の猶予期間はこの時間のためのもので、最初にプローブが成功した時点で猶予期間は終わります。手元のデータで復旧にもっと時間がかかる場合は、`--health-start-period` で延ばしてください。オーケストレーターの liveness プローブにも同じ猶予を与えてください。そうしないと、復旧の途中でコンテナが再起動されます。
 
 このヘルスチェックはイメージの設定を前提にしています。マウントした設定が次のどれかに当てはまると、コンテナは unhealthy になります。
 
