@@ -242,7 +242,7 @@ METASET
 
 ## セッションに合わせて推薦する
 
-`SIM` が答えるのは「このアイテムと一緒に見られるもの」です。`REC` は「このユーザーの最近の行動と一緒に見られるもの」を答えます。クエリにはそのコンテキストが保持しているアイテムを使います。
+`SIM` が答えるのは「このアイテムと一緒に見られるもの」です。`REC` は「このユーザーの最近の行動と一緒に見られるもの」を答えます。クエリにはそのコンテキストが保持しているアイテムを使います。それらのアイテムの重みづけは[セッション内のレコメンド](/ja/docs/use-cases/sessions)で説明しています。
 
 ```bash
 nvecd-cli -p 11017 REC alice 5 mode=events
@@ -278,3 +278,6 @@ nvecd-cli -p 11017 TOP 5
 - [プロトコル](/ja/docs/protocol): `EVENT`、`SIM`、`REC` のオプション一覧。
 - [EC サイト](/ja/docs/use-cases/e-commerce): 商品ベクトルと統合検索の追加。
 - [リアルタイムフィード](/ja/docs/use-cases/real-time-feed): 書き込みの多いワークロードを抑える設定。
+- [セッション内のレコメンド](/ja/docs/use-cases/sessions): セッション ID をキーにした訪問者への `REC`。
+- [設定](/ja/docs/configuration#events): `events.*` のすべてのキーと、その既定値と範囲。
+- [HTTP API](/ja/docs/http-api): 同じコマンドを HTTP の JSON で送る形式。

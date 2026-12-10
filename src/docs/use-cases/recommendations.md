@@ -242,7 +242,7 @@ METASET
 
 ## Recommending for a session
 
-`SIM` answers "what goes with this item". `REC` answers "what goes with what this user has been doing", using the items the context holds as the query:
+`SIM` answers "what goes with this item". `REC` answers "what goes with what this user has been doing", using the items the context holds as the query. [Within a session](/docs/use-cases/sessions) explains how those items are weighted:
 
 ```bash
 nvecd-cli -p 11017 REC alice 5 mode=events
@@ -278,3 +278,6 @@ The scoring rules, decay and pruning are described in full in [Events and co-occ
 - [Protocol](/docs/protocol): the full option list for `EVENT`, `SIM` and `REC`.
 - [E-commerce](/docs/use-cases/e-commerce): adding product vectors and fusion.
 - [Real-time feed](/docs/use-cases/real-time-feed): settings that bound a high-write workload.
+- [Within a session](/docs/use-cases/sessions): `REC` for visitors keyed by a session ID.
+- [Configuration](/docs/configuration#events): every `events.*` key with its default and range.
+- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
