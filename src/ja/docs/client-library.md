@@ -232,7 +232,7 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 
 ### イベントとメタデータ
 
-これらのメソッドはサーバーに書き込みます。イベントの記録、ベクトルとメタデータの保存と削除、アイテムとコンテキストの削除ができ、コンテキストの状態も読み戻せます。
+これらのメソッドはサーバーに書き込みます。イベントの記録、ベクトルとメタデータの保存と削除、アイテムとコンテキストの削除ができ、コンテキストの状態（アイテムごとのスコアと時刻）も読み戻せます。
 
 | シグネチャ | 戻り値 |
 |---|---|
@@ -345,7 +345,7 @@ struct ContextState {
 | `exclude` | アイテム ID。引用符が必要な ID は、クライアントが囲む |
 | `diversify` | `Diversify{field, limit}`。`field` の値ごとに残す結果を制限する |
 | `min_score` | これを下回るスコアの行を落とす |
-| `explain` | 行ごとのスコアの内訳を要求する |
+| `explain` | 行ごとのスコアの内訳をリクエストする |
 | `events_norm` | `EventsNorm::kNone` か `kPopularity` |
 | `fusion_method` | `FusionMethod::kLinear` か `kRrf` |
 | `explore` | `Explore{ratio, max_popularity}` |
@@ -376,8 +376,8 @@ auto found = client.Sim("item1", 10, SearchMode::kFusion, options);
 | メンバー | 内容 |
 |---|---|
 | `results` | `SearchResultItem` の行（`id`、`score`）。スコアの高い順です。履歴のないコンテキストはエラーではなく、空の `results` になります |
-| `explain` | `explain` を要求したときは行ごとに `Explain` をひとつ、それ以外は空 |
-| `explored` | `explore` を要求し、サーバーが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主結果の行だけが入ります |
+| `explain` | `explain` をリクエストしたときは行ごとに `Explain` をひとつ、それ以外は空 |
+| `explored` | `explore` をリクエストし、サーバーが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主結果の行だけが入ります |
 | `debug` | `std::optional<DebugInfo>`。デバッグモードが有効な間だけ設定されます |
 
 `Explain` は次を持ちます。
@@ -630,7 +630,7 @@ for (const auto& item : result->results) {
 | `kShutdown` | 7117 | `SHUTDOWN` |
 | `kInternal` | 7118 | `INTERNAL` |
 
-7199 の `kUnknownServerError` は、このバージョンのクライアントが知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバーのクラスも見分けられます。各トークンの意味は[プロトコル](/ja/docs/protocol)にあります。
+7199 の `kUnknownServerError` は、このバージョンのクライアントが知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバーのクラスも見分けられます。各トークンの意味は[TCP プロトコル](/ja/docs/protocol)にあります。
 
 エラーの種類によって、その後の接続の扱いが変わります。
 
@@ -854,7 +854,7 @@ int nvecdclient_top(NvecdClient_C* client, uint32_t top_k,
 | フィールド | 内容 |
 |---|---|
 | `results`、`count` | `NvecdSearchResultItem_C` の行（`id`、`score`）。スコアの高い順で、`count` が 0 なら `NULL` |
-| `explain`、`explain_count` | `explain` を要求したときの `NvecdExplain_C` の行。それ以外は `NULL` |
+| `explain`、`explain_count` | `explain` をリクエストしたときの `NvecdExplain_C` の行。それ以外は `NULL` |
 | `explored`、`explored_count` | `# EXPLORE` の行。ないときは `NULL` |
 | `has_debug`、`debug_mode`、`debug_query_time_us`、`debug_candidates`、`debug_results` | `# DEBUG` ブロック。`debug_*` のフィールドが有効なのは `has_debug` が 0 でないときだけです |
 

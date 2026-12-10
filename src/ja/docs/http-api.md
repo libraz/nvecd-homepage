@@ -33,7 +33,7 @@ network:
 | `network.monitoring_allow_cidrs` にだけ入っている | 6 つの監視ルートを利用できる。それ以外のルートは `403`（ルートごとに検査） |
 | どちらにも入っていない | リクエストを読む前に `403` を返して切断する |
 
-`allow_cidrs` が空の場合は、`monitoring_allow_cidrs` に入っていないすべてのアドレスを拒否します。このとき、起動時に警告 `network_acl_empty` を 1 回ログに出力し、拒否を記録する行には理由 `allow_cidrs_empty` を付けます。拒否をログに出す頻度は [性能](/ja/docs/performance#info) を参照してください。
+`allow_cidrs` が空の場合は、`monitoring_allow_cidrs` に入っていないすべてのアドレスを拒否します。このとき、起動時に警告 `network_acl_empty` を 1 回ログに出力し、拒否を記録する行には理由 `allow_cidrs_empty` を付けます。拒否をログに出す頻度は [パフォーマンス](/ja/docs/performance#info) を参照してください。
 
 クライアントがサーバーにかけられる負荷は、次の 3 つの上限で抑えます。
 
@@ -127,7 +127,7 @@ TCP プロトコルでも同じです。詳しくは [TCP プロトコル](/ja/d
 | 読み取り | 開放 | 開放 |
 | なし（プローブ、`/metrics`） | 開放 | 開放 |
 
-`GET /ctxget` は読み取りルートなので、資格情報なしで利用できます。`POST /rec` も同じです。`explain` を付けると、同じコンテキストの状態から選んだシードのアイテムが応答に出ます。そのため、認証なしの読み取りルートでもシードのアイテムが見えます。
+`GET /ctxget` は読み取りルートなので、資格情報なしで利用できます。`POST /rec` も同じです。`explain` を付けると、同じコンテキストの状態（アイテムごとのスコアと時刻）から選んだシードのアイテムが応答に出ます。そのため、認証なしの読み取りルートでもシードのアイテムが見えます。
 
 資格情報が必要なルートは次のとおりです。
 
@@ -170,7 +170,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 どちらもステータスは `401` で、ヘッダ `WWW-Authenticate: Bearer realm="nvecd"` が付きます。この検査は、ハンドラが状態を読む前、応答本文を組み立てる前に行われます。
 
-この拒否は、そのトークンを `code` に入れた `request_rejected_auth` としてログに出します。拒否をログに出す頻度は [性能](/ja/docs/performance#info) を参照してください。
+この拒否は、そのトークンを `code` に入れた `request_rejected_auth` としてログに出します。拒否をログに出す頻度は [パフォーマンス](/ja/docs/performance#info) を参照してください。
 
 ## リクエストの規約
 
@@ -1014,8 +1014,8 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 | `commandstats` | TCP の `INFO` の `# Commandstats` セクションと同じ、コマンドグループ別の呼び出し数と失敗数 |
 | `memory` | メモリの値。各キーの意味は表の下の一覧にある |
 | `cache` | 行は常にそろっている。キャッシュが接続されていなければ、すべて 0 で、`cache_enabled` は `false` |
-| `data` | ストアの値。`total_events` は状態を変えたイベントの数、`tracked_ids` は共起索引が把握しているアイテムの数。`deleted_items` と `deleted_item_events_dropped` は、TCP の `INFO` の同名の行と同じ値 |
-| `maintenance` | `decay_last_duration_ms` は直近の減衰が共起索引を排他的にロックしていた時間、`cooccurrence_pairs` は有向の辺の数。`snapshot_last_size_bytes` と `snapshot_last_duration_ms` は直近に成功したスナップショットの値（初回の前は 0） |
+| `data` | ストアの値。`total_events` は状態を変えたイベントの数、`tracked_ids` は共起インデックスが把握しているアイテムの数。`deleted_items` と `deleted_item_events_dropped` は、TCP の `INFO` の同名の行と同じ値 |
+| `maintenance` | `decay_last_duration_ms` は直近の減衰が共起インデックスを排他的にロックしていた時間、`cooccurrence_pairs` は有向の共起のペアの数。`snapshot_last_size_bytes` と `snapshot_last_duration_ms` は直近に成功したスナップショットの値（初回の前は 0） |
 | `replication` | `GET /replication/status` の本体から `status` メンバーを除いたもの。`# Replication` セクションのキーを持ち、レプリカごとの行は配列 `replicas` になる。[レプリケーション](/ja/docs/replication#監視)を参照 |
 
 `memory` のキーは次のとおりです。
@@ -1667,7 +1667,7 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_queued_connections` | gauge | `queued_connections` | リクエストがワーカースレッドを待っている TCP と Unix ソケットの接続の数 |
 | `nvecd_http_busy_workers` | gauge | `http_busy_workers` | HTTP のリクエストを処理中のワーカースレッドの数。`/metrics` を読んでいるリクエスト自身も含みます。HTTP のリクエストは待ち行列で待たないので、HTTP の飽和はこの数で見ます |
 | `nvecd_wal_replay_records_skipped_total` | counter | `wal_replay_records_skipped` | 起動時のリプレイが想定された欠落として読み飛ばした WAL レコードの数 |
-| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起索引の合計で、`used_memory_bytes` と同じ値です。キャッシュ、近似インデックス（ANN）、メタデータストアは含みません |
+| `nvecd_memory_bytes` | gauge | `used_memory_bytes` | イベントストア、ベクトルストア、共起インデックスの合計で、`used_memory_bytes` と同じ値です。キャッシュ、近似インデックス（ANN）、メタデータストアは含みません |
 | `nvecd_ann_index_bytes` | gauge | `ann_index_bytes` | 近似インデックスのメモリ。インデックスが無ければ 0 |
 | `nvecd_ann_stash_bytes` | gauge | `ann_stash_bytes` | そのうち、置き換えられたベクトルの古い行を次の再構築まで持っている部分 |
 | `nvecd_memory_limit_bytes` | gauge | `memory_limit_bytes` | `memory.limit_mb` をバイトにした値。上限が無ければ 0 |
@@ -1684,11 +1684,11 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_deleted_items` | gauge | `deleted_items` | `ITEMDEL` で恒久的に削除したアイテム ID の数 |
 | `nvecd_deleted_item_events_dropped_total` | counter | `deleted_item_events_dropped` | アイテムが削除済みだったために捨てたイベントの数 |
 | `nvecd_decay_runs_total` | counter | `decay_runs` | 起動以降に `events.decay_factor` を 1 未満にして適用した減衰の回数。停止後の追いつきは 1 回と数え、WAL のリプレイ分を含みます |
-| `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | 直近の減衰が共起索引を排他的にロックしていた時間（秒）。読み取り側が待たされた最長の時間 |
+| `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | 直近の減衰が共起インデックスを排他的にロックしていた時間（秒）。読み取り側が待たされた最長の時間 |
 | `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の実行では減衰せずにこの時刻だけを設定し、それより前は 0 |
-| `nvecd_cooccurrence_pairs` | gauge | `cooccurrence_pairs` | 保存している有向の共起の辺の数。掃除がまだ消していない閾値未満の辺も含みます |
-| `nvecd_cooccurrence_sweep_passes_total` | counter | `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
-| `nvecd_cooccurrence_sweep_removed_total` | counter | `cooccurrence_sweep_removed` | バックグラウンドの掃除が消した辺の数 |
+| `nvecd_cooccurrence_pairs` | gauge | `cooccurrence_pairs` | 保存している有向の共起のペアの数。掃除がまだ消していない閾値未満のペアも含みます |
+| `nvecd_cooccurrence_sweep_passes_total` | counter | `cooccurrence_sweep_passes` | バックグラウンドの掃除が共起インデックスを 1 周し終えた回数 |
+| `nvecd_cooccurrence_sweep_removed_total` | counter | `cooccurrence_sweep_removed` | バックグラウンドの掃除が消した共起のペアの数 |
 | `nvecd_contexts_evicted_total` | counter | `contexts_evicted` | `events.max_contexts` で追い出したコンテキストの数 |
 | `nvecd_context_states_evicted_total` | counter | `context_states_evicted` | `events.context_buffer_size` で捨てたアイテムの状態の数 |
 | `nvecd_snapshot_last_size_bytes` | gauge | `snapshot_last_size_bytes` | 直近に成功したスナップショットの大きさ。まだ無ければ 0 |

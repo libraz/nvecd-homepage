@@ -82,7 +82,7 @@ $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 | リアクタのプロセス全体のバッファ予算 `performance.reactor_max_total_buffered_bytes` を使い切った接続 | `ERROR TOOLARGE Request too large` | `failed_commands`、`requests_refused_buffer_limit` |
 | ワーカープールがリクエストを受け付けられない | `ERROR SERVER_BUSY Worker pool is saturated` | `failed_commands`、`requests_refused_busy`。`request_rejected_busy` としてもログに出る |
 
-どの拒否も、応答を送り出したあとに接続を閉じます。`failed_commands` には、その動詞が表すグループとして数えます。拒否をどの頻度でログに出すかは [性能](/ja/docs/performance#info) を参照してください。
+どの拒否も、応答を送り出したあとに接続を閉じます。`failed_commands` には、その動詞が表すグループとして数えます。拒否をどの頻度でログに出すかは [パフォーマンス](/ja/docs/performance#info) を参照してください。
 
 接続あたり 16 MiB のレスポンスバッファかリアクタの予算に収まらない応答は捨てます。それまでの応答を送り出したあとに接続を閉じ、その接続を `connections_closed_response_buffer_limit` に 1 回だけ数えます。リクエストが大きすぎる場合やワーカープールが満杯の場合の拒否で、その応答自体も収まらなかったときは、両方に数えます。
 
@@ -132,11 +132,11 @@ $ printf 'INFO\n' | nc -U /var/run/nvecd.sock
 | 書き込み | `EVENT`、`VECSET`、`VECDEL`、`METASET`、`ITEMDEL`、`CTXDEL`、`SET`、`CACHE CLEAR`、`CACHE ENABLE`、`CACHE DISABLE` |
 | 管理 | `DUMP SAVE`、`DUMP LOAD`、`DUMP VERIFY`、`DUMP INFO`、`DUMP STATUS`、`CONFIG VERIFY`、`REPLICATION FOLLOW`、`REPLICATION PROMOTE`、`REPLICATION HANDOVER` |
 
-`CTXGET` は読み取りコマンドなので、`security.requirepass` を設定していても `AUTH` なしで使えます。返されるコンテキストの状態は、`explain=on` の `REC` がシードとして示す状態と同じなので、読み取りの範囲に収まります。
+`CTXGET` は読み取りコマンドなので、`security.requirepass` を設定していても `AUTH` なしで使えます。返されるコンテキストの状態（アイテムごとのスコアと時刻）は、`explain=on` の `REC` がシードとして示す状態と同じなので、読み取りの範囲に収まります。
 
 認証は接続単位です。再接続には引き継がれません。
 
-`NOAUTH` と `WRONGPASS` による拒否は、そのトークンを `code` に入れた `request_rejected_auth` としてログに出ます。拒否をどの頻度でログに出すかは [性能](/ja/docs/performance#info) を参照してください。
+`NOAUTH` と `WRONGPASS` による拒否は、そのトークンを `code` に入れた `request_rejected_auth` としてログに出ます。拒否をどの頻度でログに出すかは [パフォーマンス](/ja/docs/performance#info) を参照してください。
 
 ### `AUTH <password>`
 
@@ -236,7 +236,7 @@ OK EVENT
 | 0 以外の `events.max_contexts` に達しているときの、まだ無いコンテキストへの `DEL`・`SET 0`・`ADD 0` | 変化なし。`total_events` に数えられず状態も作らないので、そのアイテムは `CTXGET` にも `exclude_seen` にも現れない。再生でも同じように判定する |
 | スコアが同じでタイムスタンプが新しい。`timestamp=` を省略して、状態のタイムスタンプがサーバーの時計より未来でない場合も含む | 状態の新しさだけを更新する |
 
-したがって、同じ `timestamp=` を付けた `SET` や `DEL` の再送は冪等です。それぞれの遷移が共起グラフと人気に何をするかは [イベントと共起](/ja/docs/events-and-co-occurrence) で説明します。
+したがって、同じ `timestamp=` を付けた `SET` や `DEL` の再送は冪等です。それぞれの遷移が共起インデックスと人気に何をするかは [イベントと共起](/ja/docs/events-and-co-occurrence) で説明します。
 
 2 つの識別子は、どちらも検証されます。
 
@@ -345,7 +345,7 @@ ITEMDEL <id>
 アイテムをすべてのストアから恒久的に削除します。対象は次のとおりです。
 
 - すべてのコンテキストにあるそのアイテムの状態
-- 共起グラフの行と、そのアイテムを指すすべての辺
+- 共起インデックスの行と、そのアイテムを指すすべての共起のペア
 - 人気スコア
 - ベクトルと、その近似インデックスのエントリ
 - メタデータ
@@ -507,7 +507,7 @@ END
 
 `min_score=` は検索の後に適用されるので、結果を減らすだけで増やすことはありません。指定しなければどの行も除かないため、スコアが負の行も返ります。`min_score=0` なら、スコアが 0 以上の行を残します。
 
-`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気で割ります。何とでも共起するアイテムが、量だけで特定の隣接より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
+`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気で割ります。何とでも共起するアイテムが、量だけで特定の共起の相手より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
 
 `fusion_method=rrf` は、[統合検索](/ja/docs/fusion) で説明するとおり、2 つのリストを正規化スコアではなく順位で混ぜます。変わるのは `mode=fusion` だけです。
 
@@ -541,7 +541,7 @@ ERROR SYNTAX fusion_method= applies only to mode=fusion
 ERROR SYNTAX Duplicate SIM option: exclude
 ```
 
-ベクトルも共起の隣接も持たない ID は、nvecd が一度も見ていない ID や削除済みの ID も含めて、エラーではなく、どのモードでも `OK RESULTS 0` を返します。
+ベクトルも共起の相手も持たない ID は、nvecd が一度も見ていない ID や削除済みの ID も含めて、エラーではなく、どのモードでも `OK RESULTS 0` を返します。
 
 ```nvecd
 > SIM nosuch 5
@@ -641,14 +641,14 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 
 | モード | 候補のスコア |
 |---|---|
-| `events` | すべてのシードについて、シードの重みと、そのシードと候補の共起スコアの積を足した値。各シードの隣接の並び全体を対象に足すので、候補のスコアは `top_k` に左右されない |
+| `events` | すべてのシードについて、シードの重みと、そのシードと候補の共起スコアの積を足した値。各シードの共起の相手の一覧全体を対象に足すので、候補のスコアは `top_k` に左右されない |
 | `vectors` | ベクトルを持つシードが 1 つなら、`SIM` と同じくそのベクトルをそのまま使う。複数あれば、それらのベクトルの重み付き平均（距離尺度が cosine なら、各ベクトルを先に単位長にそろえる）をクエリにして、`SIMV` と同じように検索する |
-| `fusion` | 両方のリストを `SIM` と同じソースごとの深さで切り、同じ方法で混ぜる。`adaptive=on` の成熟度は、シードの正の隣接数を同じ重みで足して求める |
+| `fusion` | 両方のリストを `SIM` と同じソースごとの深さで切り、同じ方法で混ぜる。`adaptive=on` の成熟度は、シードの正のスコアを持つ共起の相手の数を同じ重みで足して求める |
 
 `exclude_seen=` は、コンテキスト自身のアイテムを返してよいかを決めます。
 
 - `exclude_seen=on` では、コンテキストが状態を持つすべてのアイテムを結果から除外します。スコア 0 のアイテムも含みます。
-- `off` では、それらのアイテムも返りえます。あるシードが、別のシードの隣接として戻ってくることもあります。
+- `off` では、それらのアイテムも返りえます。あるシードが、別のシードの共起の相手として戻ってくることもあります。
 
 ```nvecd
 > EVENT dave ADD camera 100 timestamp=1767225600
@@ -676,7 +676,7 @@ tripod 4750.0000
 END
 ```
 
-carol の 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`tripod` は dave のコンテキストで `camera` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは carol のコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の近傍として 0.5 × 10000 = 5000 で返ります。
+carol の 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`tripod` は dave のコンテキストで `camera` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは carol のコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の共起の相手として 0.5 × 10000 = 5000 で返ります。
 
 次の場合は、エラーではなく `OK RESULTS 0` を返します。
 
@@ -717,7 +717,7 @@ lens 180.0000
 END
 ```
 
-人気は共起グラフと一緒に減衰します。減衰のたびにすべてのスコアに `events.decay_factor` を掛け、スコアが `1e-6` 以下になったアイテムは外れます。`events.decay_interval_sec: 0` ではスコアは古びません。刈り込みは人気に影響しません。
+人気は共起インデックスと一緒に減衰します。減衰のたびにすべてのスコアに `events.decay_factor` を掛け、スコアが `1e-6` 以下になったアイテムは外れます。`events.decay_interval_sec: 0` ではスコアは古びません。刈り込みは人気に影響しません。
 
 どのコンテキストでも正のスコアを持たないアイテム（ベクトルしか持たないアイテムなど）は、現れません。浮動小数点の範囲を超えるスコアは、浮動小数点の最大値として報告し、並び順は元の値で決めます。
 
@@ -774,7 +774,7 @@ item3 vector_score=0.6667 vector_score_normalized=0.0000 event_weight=0.4000 vec
 END
 ```
 
-このブロックは `explain=on` を付けた要求が成功したときに必ず付きます。結果が 0 件なら `# EXPLAIN 0` になり、`ERROR` には付きません。`explore=` を付けた `REC` では `# EXPLAIN` の後ろに `# EXPLORE` ブロックが続き、`DEBUG ON` の接続ではその後ろ、`END` の前に `# DEBUG` が付きます。
+このブロックは `explain=on` を付けたリクエストが成功したときに必ず付きます。結果が 0 件なら `# EXPLAIN 0` になり、`ERROR` には付きません。`explore=` を付けた `REC` では `# EXPLAIN` の後ろに `# EXPLORE` ブロックが続き、`DEBUG ON` の接続ではその後ろ、`END` の前に `# DEBUG` が付きます。
 
 ブロックは結果の行ごとに 1 行で、順序も同じです。
 
@@ -785,7 +785,7 @@ END
 - シードはフィルタに合わなくても並びます。フィルタが適用されるのは候補で、シードではないためです。
 - `seeds=` はシード ID を `|` でつないだものです。`|`、`"`、`\`、`,` を含む ID や空の ID は、[引用符](#引用符) のエスケープを使って引用符付きで書かれるため、並びはいつでも元に分割できます。HTTP では配列で返します。
 
-`min_score=` で落ちた行はブロックからも消えます。`explain=on` の要求はクエリキャッシュを読みも書きもしません。`SIMV` と `TOP` はこのオプションを拒否します。
+`min_score=` で落ちた行はブロックからも消えます。`explain=on` のリクエストはクエリキャッシュを読みも書きもしません。`SIMV` と `TOP` はこのオプションを拒否します。
 
 ### `explore=`
 
@@ -1067,16 +1067,16 @@ END
 
 `# Cache` セクションの行は常にそろっていて、キャッシュが付いていなければすべて 0 です。同名の行は `CACHE STATS` にもあるので、2 つの場合は `cache_enabled` で見分けます。
 
-`# Maintenance` セクションは、共起索引とスナップショットのバックグラウンド処理を報告します。HTTP の `/info` は同じ値を `maintenance` オブジェクトで、`/metrics` は `nvecd_decay_*`、`nvecd_cooccurrence_*`、`nvecd_context*`、`nvecd_snapshot_last_*` の系列で報告します。INFO のキーとメトリクスの対応は [HTTP API](/ja/docs/http-api#メトリクス) の表にあります。
+`# Maintenance` セクションは、共起インデックスとスナップショットのバックグラウンド処理を報告します。HTTP の `/info` は同じ値を `maintenance` オブジェクトで、`/metrics` は `nvecd_decay_*`、`nvecd_cooccurrence_*`、`nvecd_context*`、`nvecd_snapshot_last_*` の系列で報告します。INFO のキーとメトリクスの対応は [HTTP API](/ja/docs/http-api#メトリクス) の表にあります。
 
 | 行 | 意味 |
 |---|---|
 | `decay_runs` | 起動以降に適用した、係数が 1 未満の減衰の回数。停止後の追い付きは 1 回と数え、WAL から再生した減衰も数えます |
-| `decay_last_duration_ms` | 直近の減衰が共起索引を排他的にロックしていた時間。読み手が待たされた最長の時間にあたる |
+| `decay_last_duration_ms` | 直近の減衰が共起インデックスを排他的にロックしていた時間。読み手が待たされた最長の時間にあたる |
 | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の tick は減衰せずにこの時刻だけを設定し、それより前は 0 |
-| `cooccurrence_pairs` | 保存されている有向の辺の数。掃除がまだ消していない閾値未満の辺も含むので、ペア 1 組は 2 と数えます |
-| `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
-| `cooccurrence_sweep_removed` | 掃除が消した辺の数 |
+| `cooccurrence_pairs` | 保存されている有向の共起のペアの数。掃除がまだ消していない閾値未満のペアも含むので、アイテム 2 つの組は 2 と数えます |
+| `cooccurrence_sweep_passes` | バックグラウンドの掃除が共起インデックスを 1 周し終えた回数 |
+| `cooccurrence_sweep_removed` | 掃除が消した共起のペアの数 |
 | `contexts_evicted` | `events.max_contexts` で追い出したコンテキストの数 |
 | `context_states_evicted` | `events.context_buffer_size` で捨てた状態の数 |
 | `snapshot_last_size_bytes` | 直近に成功したスナップショットの大きさ。まだなければ 0 |
@@ -1203,7 +1203,7 @@ END
 
 `fork` モードの `DUMP SAVE` は、ファイルができる前に応答を返します。バックグラウンドの保存が終わったことを知るには、次の手順を踏みます。
 
-1. `status` が `completed` になり、`filepath` が要求したファイルを指すまで、`DUMP STATUS` をポーリングします。
+1. `status` が `completed` になり、`filepath` がリクエストしたファイルを指すまで、`DUMP STATUS` をポーリングします。
 2. `file_size` を読みます。
 
 `failed` なら、`error` に理由があります。スナップショットが 1 度でも成功していれば、`INFO` の `snapshot_last_size_bytes` も同じ大きさを報告します。
@@ -1351,7 +1351,7 @@ END
 
 フラグは `0` または `1` で出力します。`cache_memory_mb` は `cache_memory_bytes` をメガバイトにした値で、`max_memory_mb` は設定された上限 `cache.max_memory_mb` です。
 
-`INFO` の `# Cache` セクションの行は、これらのうち同名のものです。`GET /cache/stats` は、すべてを同じキーで返します。各カウンタの意味は [クエリキャッシュ](/ja/docs/caching) で説明します。
+`INFO` の `# Cache` セクションの行は、これらのうち同名のものです。`GET /cache/stats` は、すべてを同じキーで返します。各カウンタの意味は [キャッシュ](/ja/docs/caching) で説明します。
 
 ### `DEBUG`
 
@@ -1487,7 +1487,7 @@ END
 
 - 拒否されたコマンドは、レート制限で拒否されたものも含めて、その動詞のグループで `total_commands_processed` と `failed_commands` の両方に数えます。運用者がアラートを設定する失敗率が 1 を超えることはありません。
 - ハンドラに届く前に `Request too large`、`Request too large (no newline detected)`、`Worker pool is saturated` で拒否されたリクエストも、同じくその動詞のグループで数えます。
-- こうした拒否は、レート制限によるものも、パスワードがないか間違っていたための拒否も、理由ごとの `requests_refused_*` の行にも数えます（[性能](/ja/docs/performance#info) を参照してください）。
+- こうした拒否は、レート制限によるものも、パスワードがないか間違っていたための拒否も、理由ごとの `requests_refused_*` の行にも数えます（[パフォーマンス](/ja/docs/performance#info) を参照してください）。
 
 トークンは次の表のものに限られ、すべてのエラーはそのうち 1 つだけを持ちます。
 
@@ -1874,4 +1874,4 @@ $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
 - [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で使う方法
 - [クライアントライブラリ](/ja/docs/client-library) - このプロトコルの C と C++ のクライアント
 - [設定](/ja/docs/configuration) - これらのコマンドが使うデフォルト値を決めるキー
-- [はじめての操作](/ja/docs/getting-started) - これらのコマンドを使う最初のセッション
+- [クイックスタート](/ja/docs/getting-started) - これらのコマンドを使う最初のセッション

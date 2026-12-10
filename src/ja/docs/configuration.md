@@ -114,7 +114,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 | `temporal_half_life_sec` | 共起の組には `temporal_cooccurrence` が true のときだけ効く。`REC` のシードの重みには、true かどうかに関係なく効く |
 | `negative_weight` | `negative_signals` が true のときだけ効く |
 
-グラフの成長を抑える境界は `max_contexts`、`max_neighbors_per_item`、`min_support` の 3 つです。既定値のままではグラフは無制限で、データに比例して増えます。
+共起インデックスの成長を抑える境界は `max_contexts`、`max_neighbors_per_item`、`min_support` の 3 つです。既定値のままでは共起インデックスは無制限で、データに比例して増えます。
 
 `context_buffer_size` はイベント数ではなく、相異なるアイテムの数を数えます。コンテキストはアイテムごとに 1 つの状態を持ち、コンテキストあたりのメモリは、実際に持っている状態の数に従います。満杯のコンテキストに新しいアイテムが届くと、状態が 1 つ捨てられます。
 
@@ -129,7 +129,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 - `total_events` に数えられません。
 - WAL に書かれません。
-- 状態を作らないので、そのアイテムは `CTXGET` にも `exclude_seen` にも現れません。
+- アイテムの状態（コンテキスト内のスコア）を作らないので、そのアイテムは `CTXGET` にも `exclude_seen` にも現れません。
 
 再生でも、このようなイベントは同じように判定されます。
 
@@ -592,7 +592,7 @@ network:
 | `background_save_in_progress` | `snapshot_refused` | バックグラウンドの保存が動いていた。子プロセスがあるあいだは `child_pid` がそれを示す |
 | `checkpoint_not_durable` | `replication_session_closed` | `replication.timeout_ms` のうちに、WAL がスナップショットのチェックポイントまで永続化されなかった |
 | `config_not_available` | `server_warning` | `CONFIG SHOW` に示す設定がなかった（`operation` は `config_show`） |
-| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラに、減衰させる共起索引がない（`component` は `decay_scheduler`） |
+| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラに、減衰させる共起インデックスがない（`component` は `decay_scheduler`） |
 | `decay_interval_sec_zero` | `component_disabled` | `events.decay_interval_sec` が 0 なので、定期的な減衰を行わない（`component` は `decay_scheduler`） |
 | `first_frame_not_hello` | `replication_session_closed` | レプリカの最初のフレームが hello ではなかった。`frame_type` がそのフレームを示す |
 | `frame_type_unexpected` | `replication_session_closed` | レプリカが、セッションの受け付けないフレームを送った。`frame_type` がそのフレームを示す |
@@ -614,7 +614,7 @@ network:
 
 ## `cache`
 
-クエリキャッシュの設定です。大きさは `max_memory_mb`、エントリの失効は `ttl_sec`、保存する検索の選別は `min_query_cost_ms` で決めます。[クエリキャッシュ](/ja/docs/caching) を参照してください。
+クエリキャッシュの設定です。大きさは `max_memory_mb`、エントリの失効は `ttl_sec`、保存する検索の選別は `min_query_cost_ms` で決めます。[キャッシュ](/ja/docs/caching) を参照してください。
 
 <!-- BEGIN GENERATED: options cache -->
 | オプション | 型 | 既定値 | 説明 |
@@ -634,7 +634,7 @@ network:
 - `min_query_cost_ms` は負であってはなりません。
 - `eviction_batch_size` は 0 より大きい必要があります。
 
-フィルタ付き検索（`filter=` か `diversify=` を付けた `SIM` と `SIMV`）には `ttl_sec` が効きません。そのエントリの TTL は 60 秒に固定されており、`ttl_sec` が `0` でも変わらず、変更するキーもありません。検索の種類ごとの方針は[クエリキャッシュ](/ja/docs/caching)にあります。
+フィルタ付き検索（`filter=` か `diversify=` を付けた `SIM` と `SIMV`）には `ttl_sec` が効きません。そのエントリの TTL は 60 秒に固定されており、`ttl_sec` が `0` でも変わらず、変更するキーもありません。検索の種類ごとの方針は[キャッシュ](/ja/docs/caching)にあります。
 
 | キー | 変更できる時期 |
 |---|---|
@@ -806,7 +806,7 @@ network:
 - TCP と HTTP の両方を、プライベートなインターフェースにバインドする。
 - レート制限を有効にする。
 - WAL と定期スナップショットを有効にする。
-- グラフに上限を設ける。
+- 共起インデックスに上限を設ける。
 
 ```yaml
 events:
