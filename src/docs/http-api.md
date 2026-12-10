@@ -1248,7 +1248,7 @@ Five probes, none gated by credentials and none counted as commands. The probes 
 |---|---|---|
 | `GET /health` | plain liveness | `200` for every address the listener admits |
 | `GET /health/live` | orchestrator liveness | always `200` while the process runs |
-| `GET /health/ready` | readiness | `200` when the server is not loading a snapshot, `503` while it is |
+| `GET /health/ready` | readiness | `200` when ready, `503` during `DUMP LOAD` and while a replica installs a full sync; no port is open during startup recovery |
 | `GET /health/detail` | per-component status | always `200` |
 | `GET /health/primary` | write routing | `200` on the node that takes writes, `503` elsewhere |
 

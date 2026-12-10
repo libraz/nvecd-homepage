@@ -84,20 +84,7 @@ The context case is paid by the write that creates the new context. Other writes
 
 A deployment with `max_contexts` below its live contexts and a large `context_buffer_size` pays that cost on every write at a positive score that creates a context.
 
-Measured with `stream_scale_benchmark` in a release build at `NVECD_BENCH_SCALE=0.1`, which writes 203,942 contexts against `max_contexts` of 100,000:
-
-| `context_buffer_size` | `retract_on_evict` | Ingest per second | Longest write (ms) | Longest `REC` wait (ms) | Contexts evicted | States evicted |
-|---|---|---|---|---|---|---|
-| 20 | off | 26,128 | 58.9 | 5.9 | 103,942 | 750,742 |
-| 20 | on | 23,643 | 19.1 | 4.9 | 103,942 | 750,742 |
-| 100 | off | 28,569 | 5.8 | 8.1 | 103,942 | 0 |
-| 100 | on | 30,413 | 3.5 | 6.3 | 103,942 | 0 |
-
-- At `context_buffer_size` 20, the ingest rate is about 10% lower with the key on.
-- At 100, contexts are evicted but no state is pushed out. The rate with the key on is higher, and single runs cannot say whether that is more than noise.
-- The longest write was shorter with the key on in both configurations.
-
-These are one run each on one machine. Read them as the order of magnitude of the cost, not as a ranking.
+[Benchmarks](/benchmarks#streaming-ingest-at-scale) measures this cost under the four combinations of `context_buffer_size` 20 and 100 and `retract_on_evict` off and on.
 
 Loading a snapshot under smaller limits than it was written with does the same work once, at the end of the load. With the key on, each context and state the limits no longer allow is subtracted from the index, and this takes longer the more contexts are dropped. The load logs the number dropped and the time it took as `snapshot_limits_enforced`. No figure is given here because none has been measured. To skip the subtraction for one start, set `retract_on_evict: false`.
 
@@ -124,6 +111,8 @@ similarity:
 `flat` returns the exact top-k unless a positive `sample_size` makes it score a random sample; the table under `sample_size` below gives the exact conditions.
 
 `hnsw` builds a navigable graph. Recall is tuned by `hnsw_ef_search`, the search width at query time. `hnsw_m` and `hnsw_ef_construction` govern the graph itself and take effect at build time, so changing them means rebuilding. `hnsw_max_elements` reserves capacity at startup; at 0 the graph grows on demand.
+
+HNSW and IVF indexes are not stored in snapshots. The server rebuilds them from the vectors at startup, before any listener opens, and again after a replica installs a full sync. Restart time with `hnsw` therefore grows with corpus size and with `hnsw_ef_construction`.
 
 `ivf` partitions the corpus into `ivf_nlist` cells and probes `ivf_nprobe` of them per query. Recall is tuned by `ivf_nprobe`. The index has to be trained before it can answer anything:
 
@@ -288,10 +277,12 @@ An ANN index is a separate allocation on top of that:
 
 | Index | Holds |
 |---|---|
-| `hnsw` | A norm per vector and the graph's adjacency lists. It reads the store's matrix instead of copying it. When a vector is replaced, it keeps the old row in a stash until the next rebuild, so the graph keeps routing through it. |
+| `hnsw` | A norm per vector and the graph's adjacency lists, described below. It reads the store's matrix instead of copying it. When a vector is replaced, it keeps the old row in a stash until the next rebuild, so the graph keeps routing through it. |
 | `ivf` | The centroids, the inverted lists of ids, and a copy of each vector still waiting in the write buffer |
 
 `INFO` reports the index as `ann_index_bytes` and the stash within it as `ann_stash_bytes`.
+
+HNSW links are 4-byte ids. A node holds at most `2 × hnsw_m` ids at layer 0 (`8 × hnsw_m` bytes) and at most `hnsw_m` ids in each upper layer it belongs to (`4 × hnsw_m` bytes per layer), before container overhead. The size of the whole graph is not measured; read `ann_index_bytes`.
 
 Deleting a vector does not shrink the matrix. It sets a tombstone, and the space returns when the store defragments.
 
@@ -453,13 +444,13 @@ There are five endpoints. None is counted, so probing them does not move the com
 |---|---|
 | `GET /health` | A bare liveness answer with a timestamp |
 | `GET /health/live` | Liveness probe; 200 while the process is running |
-| `GET /health/ready` | Readiness probe; 200 when ready, 503 while a snapshot is loading |
+| `GET /health/ready` | Readiness probe; 200 when ready, 503 during `DUMP LOAD` and while a replica installs a full sync |
 | `GET /health/detail` | Per-component status, uptime, and counts for the event store, vector store and co-occurrence index |
 | `GET /health/primary` | Write routing; 200 on the node that takes writes, 503 elsewhere |
 
 ::: tip Probe readiness behind a load balancer
 
-Put `GET /health/ready` behind a load balancer. It reports `not_ready` with a 503 while the server is loading a snapshot, which is exactly the window in which the server is listening but cannot answer usefully.
+Put `GET /health/ready` behind a load balancer. It reports `not_ready` with a 503 during `DUMP LOAD` and while a replica installs a full sync, the windows in which the server is listening but cannot answer usefully. During startup recovery (snapshot load, WAL replay and the index rebuild) no port is open at all, so give liveness probes a start period longer than recovery plus the index rebuild.
 
 :::
 
@@ -485,7 +476,7 @@ Work through the settings in the order they affect cost.
 4. Check whether the mode does more work than the question needs. A fusion query where `mode=vectors` would answer pays for both signals.
 5. Check the corpus size against the index type. A `flat` index scans everything. If the corpus has outgrown the latency budget, the answer is structural, not a tuning one.
 
-For memory rather than latency, read `nvecd_memory_bytes` first to see which side is growing, then bound that side:
+For memory rather than latency, compare the process RSS (`process_rss_bytes` in `INFO`) with the separate figures: `used_memory_bytes` (`nvecd_memory_bytes`) for the event, vector and co-occurrence stores, `cache_memory_bytes` for the cache and `ann_index_bytes` for the ANN index. What is left over is metadata and allocator overhead. Bound the side that is growing:
 
 | Growing side | Bound it with |
 |---|---|
