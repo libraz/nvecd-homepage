@@ -140,18 +140,22 @@ The popularity generation covers a case the other counters miss. An event for an
 
 The reverse index reclaims the memory. Each entry records the item IDs it involves: the query ID plus the result IDs, up to 50 per entry. A write to any of them erases the entries referencing it immediately, rather than leaving them to age out. An event for the query item or for any item in a cached list therefore misses under every mode and every `events_norm=` value. Item `X` above is not in the cached list, so the reverse index does not know the entry depends on it; the popularity generation covers it.
 
-Each write reaches the cache as follows:
+Each write reaches the cache as follows. An entry misses when a generation its key recorded advances, when the reverse index erases it, or when the whole cache is cleared:
 
-| Write | Reverse-index erase | Whole cache cleared |
-|---|---|---|
-| `EVENT` | entries referencing the event's item, and the item of every state the event evicted | no |
-| `VECSET` without metadata | entries referencing the mutated ID only | no |
-| `VECSET` that carries metadata | — | yes |
-| `VECDEL` | entries referencing the mutated ID only | no |
-| `CTXDEL` | entries referencing every item the removed context held | no |
-| `METASET` | — | yes |
-| `ITEMDEL` that removed anything | — | yes |
-| `DUMP LOAD`, or a full sync on a replica | — | yes |
+| Write | Generation that advances | Reverse-index erase | Whole cache cleared |
+|---|---|---|---|
+| `EVENT` that changes a pair score | `co_occurrence_gen`, and `popularity_gen` when the item's popularity changes | entries referencing the event's item, and the item of every state the event evicted | no |
+| `EVENT` in a context that holds no other item | `popularity_gen` only, since no pair changes | entries referencing the event's item | no |
+| decay cycle | `co_occurrence_gen` | — | no |
+| `VECSET` without metadata | `vector_gen` | entries referencing the mutated ID only | no |
+| `VECSET` that carries metadata | `vector_gen`, `metadata_gen` | — | yes |
+| `VECDEL` | `vector_gen` | entries referencing the mutated ID only | no |
+| `CTXDEL` | `co_occurrence_gen` and `popularity_gen`, as for an event | entries referencing every item the removed context held | no |
+| `METASET` | `metadata_gen` | — | yes |
+| `ITEMDEL` that removed anything | those of the stores it changed | — | yes |
+| `DUMP LOAD`, or a full sync on a replica | `dataset_gen`, with the vector and metadata generations | — | yes |
+
+The second row is the case of item `X` above: only an entry whose key recorded `popularity_gen`, that is an `events_norm=popularity` query, misses because of it.
 
 The full clears have a reason each. A metadata change alters which items *any* filtered query returns, and metadata is not what the reverse index tracks, so there is no narrower set of entries to erase. A deleted item can sit anywhere in a cached list. A load replaces the whole dataset.
 
