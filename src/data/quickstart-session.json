@@ -1,22 +1,91 @@
 {
   "events": [
-    { "ctx": "alice", "item": "widget", "score": 100 },
-    { "ctx": "alice", "item": "gasket", "score": 80 },
-    { "ctx": "bob", "item": "widget", "score": 100 },
-    { "ctx": "bob", "item": "flange", "score": 95 }
+    {
+      "ctx": "alice",
+      "item": "widget",
+      "score": 100
+    },
+    {
+      "ctx": "alice",
+      "item": "gasket",
+      "score": 80
+    },
+    {
+      "ctx": "bob",
+      "item": "widget",
+      "score": 100
+    },
+    {
+      "ctx": "bob",
+      "item": "flange",
+      "score": 95
+    }
   ],
   "vectors": [
-    { "item": "widget", "values": "0.10 0.20 0.30 0.40" },
-    { "item": "gasket", "values": "0.15 0.18 0.32 0.41" }
+    {
+      "item": "widget",
+      "values": "0.10 0.20 0.30 0.40"
+    },
+    {
+      "item": "gasket",
+      "values": "0.15 0.18 0.32 0.41"
+    }
   ],
   "queryItem": "widget",
   "topK": 10,
   "eventsRanking": [
-    { "item": "flange", "score": "9500.0000" },
-    { "item": "gasket", "score": "8000.0000" }
+    {
+      "item": "flange",
+      "score": "9500.0000"
+    },
+    {
+      "item": "gasket",
+      "score": "8000.0000"
+    }
   ],
   "fusionRanking": [
-    { "item": "gasket", "score": "0.5972", "signal": "vectors" },
-    { "item": "flange", "score": "0.4000", "signal": "events" }
-  ]
+    {
+      "item": "gasket",
+      "score": "0.5972",
+      "signal": "vectors"
+    },
+    {
+      "item": "flange",
+      "score": "0.4000",
+      "signal": "events"
+    }
+  ],
+  "scenarios": {
+    "store": {
+      "transcript": "replay-transcripts/store.txt",
+      "ids": {
+        "alice": "alice",
+        "bob": "bob",
+        "widget": "camera",
+        "gasket": "lens",
+        "flange": "tripod"
+      }
+    },
+    "articles": {
+      "transcript": "replay-transcripts/articles.txt",
+      "ids": {
+        "alice": "reader_ana",
+        "bob": "reader_ben",
+        "widget": "sourdough_basics",
+        "gasket": "sourdough_starter",
+        "flange": "bread_knives"
+      }
+    },
+    "video": {
+      "transcript": "replay-transcripts/video.txt",
+      "ids": {
+        "alice": "viewer_kai",
+        "bob": "viewer_mio",
+        "widget": "surf_first_wave",
+        "gasket": "surf_paddling",
+        "flange": "beach_drone"
+      }
+    }
+  },
+  "scenariosMeasuredWith": "nvecd 0.9.0 development tree at aa28069"
 }

@@ -11,7 +11,9 @@
 //      reader copies as-is.
 //   3. The quick-start session the landing page, the hero panel and the
 //      behaviour animation replay. Every command and score in
-//      src/data/quickstart-session.json must appear in the core README.
+//      src/data/quickstart-session.json must appear in the core README, and
+//      each replay scenario (the session with its ids swapped) in its recorded
+//      transcript under src/data/replay-transcripts/.
 //   4. Benchmark figures written as prose. A measured value with a unit on a
 //      benchmark page must exist in the active snapshot, within the rounding
 //      its decimals allow.
@@ -128,6 +130,32 @@ for (const row of session.eventsRanking) {
     .reduce((a, b) => a + b, 0)
   if (product.toFixed(4) !== row.score) {
     problems.push(`src/data/quickstart-session.json: ${row.item} scores ${row.score} but its events multiply to ${product}.`)
+  }
+}
+
+// Each replay scenario is the README session with its ids swapped; its recorded transcript
+// must show every command and answer line of the swapped session, in the session's order.
+for (const [name, scenario] of Object.entries(session.scenarios ?? {})) {
+  const id = (x) => scenario.ids[x] ?? x
+  const answer = (rows) => [`(${rows.length} results)`, ...rows.map((r, i) => `${i + 1}) ${id(r.item)} (score: ${r.score})`)]
+  const expected = [
+    ...session.events.map((e) => `$ nvecd-cli -p 11017 EVENT ${id(e.ctx)} ADD ${id(e.item)} ${e.score}`),
+    `$ nvecd-cli -p 11017 SIM ${id(session.queryItem)} ${session.topK} mode=events`,
+    ...answer(session.eventsRanking),
+    ...session.vectors.map((v) => `$ nvecd-cli -p 11017 VECSET ${id(v.item)} ${v.values}`),
+    `$ nvecd-cli -p 11017 SIM ${id(session.queryItem)} ${session.topK} mode=fusion`,
+    ...answer(session.fusionRanking)
+  ]
+  const file = path.join(srcDir, 'data', scenario.transcript)
+  const lines = fs.existsSync(file) ? read(file).split('\n') : []
+  let at = 0
+  for (const text of expected) {
+    const found = lines.indexOf(text, at)
+    if (found < 0) {
+      problems.push(`src/data/quickstart-session.json: scenario "${name}" expects "${text}" in ${scenario.transcript}, in order.`)
+      break
+    }
+    at = found + 1
   }
 }
 

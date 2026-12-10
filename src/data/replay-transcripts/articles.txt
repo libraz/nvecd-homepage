@@ -1,0 +1,21 @@
+# nvecd 0.9.0 development tree at aa28069; fresh server per transcript, nvecd-cli output verbatim
+$ nvecd-cli -p 11017 EVENT reader_ana ADD sourdough_basics 100
+EVENT
+$ nvecd-cli -p 11017 EVENT reader_ana ADD sourdough_starter 80
+EVENT
+$ nvecd-cli -p 11017 EVENT reader_ben ADD sourdough_basics 100
+EVENT
+$ nvecd-cli -p 11017 EVENT reader_ben ADD bread_knives 95
+EVENT
+$ nvecd-cli -p 11017 SIM sourdough_basics 10 mode=events
+(2 results)
+1) bread_knives (score: 9500.0000)
+2) sourdough_starter (score: 8000.0000)
+$ nvecd-cli -p 11017 VECSET sourdough_basics 0.10 0.20 0.30 0.40
+VECSET
+$ nvecd-cli -p 11017 VECSET sourdough_starter 0.15 0.18 0.32 0.41
+VECSET
+$ nvecd-cli -p 11017 SIM sourdough_basics 10 mode=fusion
+(2 results)
+1) sourdough_starter (score: 0.5972)
+2) bread_knives (score: 0.4000)

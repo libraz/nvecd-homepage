@@ -1,246 +1,213 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import session, { eventCommand, simCommand, vecsetCommand } from '../../../src/data/quickstart-session'
-import { type Cast, USE_CASES } from './landing/use-cases'
+import session from '../../../src/data/quickstart-session'
+import { USE_CASES } from './landing/use-cases'
+import { CASTS, type Role } from './landing/replay-casts'
+import { ICONS } from './landing/replay-icons'
 import { useLocale, useLocaleCopy } from '../locale'
 
 /**
- * Replays the quick-start session as one looping sequence: events link items,
- * an events query ranks the neighbours, vectors arrive, and a fusion query
- * reorders the answer. Every command and score comes from quickstart-session.json.
+ * Tells the quick-start session as four steps a reader can follow with the
+ * sound off: people choose items, a query ranks what was chosen together,
+ * items get vectors, and a query over both moves the similar item up. Each
+ * step leads with one sentence; the picture shows only that step's change and
+ * the literal commands and replies sit underneath as the proof.
  *
- * The case picker relabels who the contexts and items stand for and links to
- * that use case's card; ids, commands and scores never change. The stage is an
- * ink surface in both themes, so it carries the dark palette locally.
+ * The case picker swaps the cast (store, articles, video). Each cast is the
+ * README session with its ids swapped, measured and recorded under
+ * src/data/replay-transcripts/; check-facts holds the two together.
  *
- * The server-rendered markup is the final frame, so readers without scripts and
- * crawlers get the complete figure. Autoplay starts only in view and never under
- * prefers-reduced-motion, where the step buttons switch frames instead.
+ * The server-rendered markup is the final step, so readers without scripts and
+ * crawlers get the whole story. Autoplay starts only in view and never under
+ * prefers-reduced-motion; the step buttons and arrow keys step by hand.
  */
 
 const COPY: Record<'en' | 'ja', {
-  aria: string
-  note: string
   cases: string
   toCase: string
+  note: string
   steps: string[]
-  captions: ((c: Cast) => string)[]
+  similar: string
+  vector: string
+  noVector: string
+  ranking: string
+  notAsked: string
+  proof: string
   play: string
   pause: string
+  /** How a row moved at the last step, named by the place it came from. */
+  upFrom: (n: number) => string
+  downFrom: (n: number) => string
+  /** Reading pace for the step sentence, so autoplay holds a step until it can be read. */
+  msPerChar: number
 }> = {
   en: {
-    aria:
-      'Animation of the quick-start session. Two contexts record events on widget, gasket and flange, which links widget to gasket with weight 8000 and to flange with weight 9500. SIM widget in events mode ranks flange first. Vectors are then stored for widget and gasket. SIM widget in fusion mode ranks gasket first with 0.5972 and flange second with 0.4000.',
-    note: 'A real session, replayed. Every command and score is what the server returned.',
     cases: 'Read the session as',
     toCase: 'Commands and guide',
-    steps: ['Events arrive', 'Ask by events', 'Add vectors', 'Blend both'],
-    captions: [
-      (c) => `Each EVENT records that a ${c.ctxOne} acted on a ${c.itemOne}, with a score for how strongly. Two ${c.item} chosen by the same ${c.ctxOne} are linked, and the link weighs the product of the two scores.`,
-      (c) => `SIM in events mode ranks the ${c.item} chosen together with widget, by link weight. No vectors are involved.`,
-      () => 'VECSET gives widget and gasket vectors, and the two are close. flange has no vector.',
-      () => 'mode=fusion blends both lanes into one ranking. gasket, similar in content, overtakes flange.'
-    ],
+    note: 'A real session: the commands and replies below each step are what the server printed.',
+    steps: ['What people did', 'What goes with it?', 'What each item is', 'Ask with both'],
+    similar: 'similar',
+    vector: 'vector',
+    noVector: 'no vector',
+    ranking: 'Answer',
+    notAsked: 'Nothing asked yet',
+    proof: 'Commands and replies',
     play: 'Play',
-    pause: 'Pause'
+    pause: 'Pause',
+    upFrom: (n) => `up from ${n}`,
+    downFrom: (n) => `down from ${n}`,
+    msPerChar: 55
   },
   ja: {
-    aria:
-      'クイックスタートのセッションを再生するアニメーション。alice と bob が widget、gasket、flange への操作をイベントとして記録し、widget と gasket が重み 8000、widget と flange が重み 9500 で結ばれる。イベントモードの SIM widget では flange が 1 位になる。続いて widget と gasket にベクトルを保存すると、フュージョンモードの SIM widget では gasket が 0.5972 で 1 位、flange が 0.4000 で 2 位になる。',
-    note: '実際のセッションの再生です。コマンドとスコアは、どれもサーバーが返したものです。',
     cases: '用途を選んで読み替える',
     toCase: 'コマンドとガイド',
-    steps: ['行動を記録', '一緒に選ばれたもの', 'ベクトルを追加', '順位をまとめる'],
-    captions: [
-      (c) => `EVENT は、${c.ctx}が${c.item}に対して行った操作を、強さを表すスコアつきで記録します。同じ${c.ctx}が選んだ${c.item}同士が結ばれ、結びつきの重みは 2 つのスコアの積です。`,
-      (c) => `イベントモードの SIM は、widget と一緒に選ばれた${c.item}を、結びつきの重みの順に並べます。ベクトルは使いません。`,
-      () => 'VECSET で widget と gasket にベクトルを与えます。2 つのベクトルは近く、flange にはベクトルがありません。',
-      () => 'mode=fusion で 2 つの順位を 1 つにまとめます。内容が似ている gasket が、flange を抜いて 1 位になります。'
-    ],
+    note: '実際のセッションです。各ステップの下のコマンドと応答は、サーバーが出力したものです。',
+    steps: ['行動を記録', '一緒に選ばれたもの', '内容を渡す', '両方で聞く'],
+    similar: '内容が似ている',
+    vector: 'ベクトルあり',
+    noVector: 'ベクトルなし',
+    ranking: '答え',
+    notAsked: 'まだ質問していません',
+    proof: 'コマンドと応答',
     play: '再生',
-    pause: '一時停止'
+    pause: '一時停止',
+    upFrom: (n) => `${n} 位から上昇`,
+    downFrom: (n) => `${n} 位から後退`,
+    msPerChar: 120
   }
 }
 
 const t = useLocaleCopy(COPY)
 const locale = useLocale()
 
-/** The case the replay opens on: the one that uses both lanes, like the session itself. */
+/** The case the replay opens on: the one that uses both signals, like the session itself. */
 const caseIndex = ref(Math.max(0, USE_CASES.findIndex((u) => u.id === 'similar-items')))
-const cases = computed(() => USE_CASES.map((u) => ({ id: u.id, ...u.copy[locale.value] })))
+const cases = computed(() => USE_CASES.map((u) => ({ id: u.id, scenario: u.scenario, ...u.copy[locale.value] })))
 const active = computed(() => cases.value[caseIndex.value])
+const cast = computed(() => CASTS[active.value.scenario])
+const words = computed(() => cast.value.copy[locale.value])
 
-// ---------------------------------------------------------------- Timeline
+// ---------------------------------------------------------------- Session
 
-type Beat = { step: number; command: string; reply: string; ms: number }
-
+const [c1, c2] = [...new Set(session.events.map((e) => e.ctx))]
 const query = session.queryItem
-
-const BEATS: Beat[] = [
-  ...session.events.map((e) => ({ step: 0, command: eventCommand(e), reply: 'OK EVENT', ms: 1100 })),
-  { step: 1, command: simCommand('events'), reply: `OK RESULTS ${session.eventsRanking.length}`, ms: 2600 },
-  ...session.vectors.map((v, i) => ({
-    step: 2,
-    command: vecsetCommand(v),
-    reply: 'OK VECSET',
-    ms: i === session.vectors.length - 1 ? 1700 : 1100
-  })),
-  { step: 3, command: simCommand('fusion'), reply: `OK RESULTS ${session.fusionRanking.length}`, ms: 1100 },
-  { step: 3, command: simCommand('fusion'), reply: `OK RESULTS ${session.fusionRanking.length}`, ms: 5200 }
-]
-const LAST = BEATS.length - 1
-/** The blank frame a loop restarts from. */
-const BLANK = -1
-const BLANK_MS = 800
-
-const firstBeatOfStep = (step: number) => BEATS.findIndex((b) => b.step === step)
-const lastBeatOfStep = (step: number) => BEATS.length - 1 - [...BEATS].reverse().findIndex((b) => b.step === step)
-const SIM_EVENTS = firstBeatOfStep(1)
-const FUSION_ENTER = firstBeatOfStep(3)
-
-const eventBeat = (i: number) => i
-const vectorBeat = (item: string) => firstBeatOfStep(2) + session.vectors.findIndex((v) => v.item === item)
-
-// ---------------------------------------------------------------- Graph layout
-
-// Items sit in one row with the query item in the middle. Each context sits
-// between the query item and the neighbour it shares with it, the first above
-// the row and the second below, so every context and its two items form a
-// triangle whose base is the co-occurrence link. Each node carries its role.
-const H = 284
-const ROW_Y = 142
-const BAR = { w: 8, gap: 3, max: 24 }
-const contexts = [...new Set(session.events.map((e) => e.ctx))]
 const partnerOf = (ctx: string) => session.events.find((e) => e.ctx === ctx && e.item !== query)!.item
-const firstEventOf = (pick: (e: (typeof session.events)[number]) => boolean) => session.events.findIndex(pick)
-const allValues = session.vectors.flatMap((w) => w.values.split(' ').map(Number))
-
-/** Wide geometry, and a narrow one for phones so the labels keep a readable size on screen. */
-const GEOMETRY = {
-  // label: how far the weight sits above (upper link) or below (lower link) the row
-  wide: { W: 560, ITEM: { w: 104, h: 50 }, CTX: { w: 96, h: 50 }, xs: [60, 280, 500], label: [11, 23] },
-  narrow: { W: 340, ITEM: { w: 88, h: 48 }, CTX: { w: 84, h: 48 }, xs: [48, 170, 292], label: [38, 52] }
+/** The README item each role stands for: the one with a vector is the similar one. */
+const ROLE_ITEM: Record<Role, string> = {
+  query,
+  similar: session.vectors.find((v) => v.item !== query)!.item,
+  together: [partnerOf(c1), partnerOf(c2)].find((i) => !session.vectors.some((v) => v.item === i))!
 }
+const roleOf = (item: string) => (Object.keys(ROLE_ITEM) as Role[]).find((r) => ROLE_ITEM[r] === item)!
 
-type Node = { id: string; x: number; y: number; kind: 'ctx' | 'item'; beat: number }
+/** Swaps README ids for the active scenario's, as the recorded transcripts do. */
+const ids = computed(() => session.scenarios[active.value.scenario as keyof typeof session.scenarios].ids as Record<string, string>)
+const id = (x: string) => ids.value[x] ?? x
 
-function buildGraph({ W, ITEM, CTX, xs, label }: (typeof GEOMETRY)['wide']) {
-  const itemX = { [partnerOf(contexts[0])]: xs[0], [query]: xs[1], [partnerOf(contexts[1])]: xs[2] }
-  const nodes: Node[] = [
-    ...Object.entries(itemX).map(([id, x]) => ({
-      id,
-      x,
-      y: ROW_Y,
-      kind: 'item' as const,
-      beat: firstEventOf((e) => e.item === id)
-    })),
-    ...contexts.map((c, i) => ({
-      id: c,
-      x: (itemX[query] + itemX[partnerOf(c)]) / 2,
-      y: i === 0 ? 32 : 252,
-      kind: 'ctx' as const,
-      beat: firstEventOf((e) => e.ctx === c)
-    }))
-  ]
-  const at = (id: string) => nodes.find((n) => n.id === id) as Node
+type Line = { text: string; reply?: boolean }
+const answer = (rows: { item: string; score: string }[]): Line[] =>
+  rows.map((r, i) => ({ text: `${i + 1}) ${id(r.item)} (score: ${r.score})`, reply: true }))
 
-  const memberships = session.events.map((e, i) => {
-    const c = at(e.ctx)
-    const it = at(e.item)
-    const dir = c.y < ROW_Y ? 1 : -1
-    return { x1: c.x, y1: c.y + (dir * CTX.h) / 2, x2: it.x, y2: it.y - (dir * ITEM.h) / 2, beat: eventBeat(i) }
-  })
+const proofs = computed<Line[][]>(() => [
+  session.events.map((e) => ({ text: `EVENT ${id(e.ctx)} ADD ${id(e.item)} ${e.score}` })),
+  [{ text: `SIM ${id(query)} ${session.topK} mode=events` }, ...answer(session.eventsRanking)],
+  session.vectors.map((v) => ({ text: `VECSET ${id(v.item)} ${v.values}` })),
+  [{ text: `SIM ${id(query)} ${session.topK} mode=fusion` }, ...answer(session.fusionRanking)]
+])
 
-  // A link forms when the second item of the pair lands in the shared context; it
-  // weighs the product of the two scores. The label sits on the triangle's side.
-  const links = contexts.map((c) => {
-    const pair = session.events.map((e, i) => ({ e, i })).filter(({ e }) => e.ctx === c)
-    const [a, b] = [at(query), at(partnerOf(c))]
-    const above = at(c).y < ROW_Y
-    return {
-      item: b.id,
-      x1: Math.min(a.x, b.x) + ITEM.w / 2,
-      x2: Math.max(a.x, b.x) - ITEM.w / 2,
-      formula: pair.map(({ e }) => e.score).join(' × '),
-      product: pair.reduce((p, { e }) => p * e.score, 1),
-      beat: Math.max(...pair.map(({ i }) => i)),
-      lx: (a.x + b.x) / 2,
-      // product next to the line (inside the triangle when the link is short), formula further out
-      py: above ? ROW_Y - label[0] : ROW_Y + label[1],
-      fy: above ? ROW_Y - 29 : ROW_Y + 40
-    }
-  })
+// ---------------------------------------------------------------- Scene
 
-  // Bars under each item that has a vector, one bar per dimension. The query
-  // item's glyph is pushed left, clear of the membership line falling to the lower context.
-  const vectorGlyphs = session.vectors.map((v) => {
-    const values = v.values.split(' ').map(Number)
-    const node = at(v.item)
-    const span = values.length * (BAR.w + BAR.gap) - BAR.gap
-    const shift = node.id === query ? span / 2 : 0
-    return {
-      item: v.item,
-      beat: vectorBeat(v.item),
-      x: node.x - span / 2 - shift,
-      y: ROW_Y + ITEM.h / 2 + 6 + BAR.max,
-      cx: node.x - shift,
-      bars: values.map((value, i) => ({ x: i * (BAR.w + BAR.gap), h: (value / Math.max(...allValues)) * BAR.max }))
-    }
-  })
+/** Positions in percent of the scene box; one layout serves every width. */
+const PEOPLE = [
+  { key: 'c1', x: 33, index: 0 },
+  { key: 'c2', x: 67, index: 1 }
+] as const
+const ITEMS: { role: Role; x: number }[] = [
+  { role: 'similar', x: 16 },
+  { role: 'query', x: 50 },
+  { role: 'together', x: 84 }
+]
+const PERSON_Y = 13
+const ROW_Y = 45
+/** Where the links leave the cards: just under them, so every link shows whatever the width. */
+const ARC_Y = 61
+const xOf = (role: Role) => ITEMS.find((i) => i.role === role)!.x
+/** A link hanging below the row between two items; `depth` is how far down its middle reaches. */
+const arc = (x1: number, x2: number, depth: number) => `M${x1} ${ARC_Y} Q${(x1 + x2) / 2} ${ARC_Y + depth * 2} ${x2} ${ARC_Y}`
+/** Chosen together: the query item with each item chosen alongside it. */
+const togetherSpans = [[xOf('similar') + 5, xOf('query') - 5], [xOf('query') + 5, xOf('together') - 5]]
+const togetherArcs = togetherSpans.map(([a, b]) => arc(a, b, 8))
+const togetherLabelX = togetherSpans.map(([a, b]) => (a + b) / 2)
+/** Similar: the query item and the item alike in content, drawn deeper so it never sits on a together link. */
+const similarArc = arc(xOf('similar'), xOf('query'), 22)
+const personX = (ctx: string) => PEOPLE[ctx === c1 ? 0 : 1].x
 
-  // The similarity arc joins the two vector glyphs from below.
-  const [ga, gb] = vectorGlyphs
-  const ay = ga.y + 8
-  const arc = { d: `M${ga.cx} ${ay} Q${(ga.cx + gb.cx) / 2} ${ay + 44} ${gb.cx} ${ay}`, beat: lastBeatOfStep(2) }
-
-  return { W, ITEM, CTX, nodes, memberships, links, vectorGlyphs, arc }
-}
-
-/** Both geometries are rendered; CSS shows the one that fits, so the first paint is already right. */
-const graphs = (['wide', 'narrow'] as const).map((key) => ({ key, ...buildGraph(GEOMETRY[key]) }))
-
-// ---------------------------------------------------------------- Rankings
-
-const ROW_H = 44
-const eventsRows = session.eventsRanking.map((r) => ({
-  ...r,
-  width: Number(r.score) / Number(session.eventsRanking[0].score)
+/** A line from each person to each item they chose, in the order the events arrive. */
+const memberships = session.events.map((e, i) => ({
+  x1: personX(e.ctx),
+  x2: xOf(roleOf(e.item)),
+  order: i
 }))
-const fusionRows = session.fusionRanking.map((r, i) => {
-  // Before the answer lands the rows hold the events order, so the reorder is visible.
-  const from = session.eventsRanking.findIndex((e) => e.item === r.item)
-  return {
-    ...r,
-    width: Number(r.score) / Number(session.fusionRanking[0].score),
-    from,
-    moved: from - i
-  }
-})
+
+const items = computed(() =>
+  ITEMS.map((it) => ({
+    ...it,
+    name: words.value.items[it.role],
+    icon: ICONS[cast.value.icons[it.role]],
+    hasVector: session.vectors.some((v) => v.item === ROLE_ITEM[it.role])
+  }))
+)
+
+// ---------------------------------------------------------------- Ranking
+
+/** Rows keep their identity; only their slot changes when the answer is reordered. */
+const rows = computed(() =>
+  (['together', 'similar'] as Role[]).map((role) => {
+    const item = ROLE_ITEM[role]
+    const byEvents = session.eventsRanking.findIndex((r) => r.item === item)
+    const byBoth = session.fusionRanking.findIndex((r) => r.item === item)
+    return {
+      role,
+      name: words.value.items[role],
+      icon: ICONS[cast.value.icons[role]],
+      slots: [byEvents, byBoth],
+      why: role === 'similar'
+        ? [words.value.why.eventsSimilar, words.value.why.bothSimilar]
+        : [words.value.why.eventsTogether, words.value.why.bothTogether],
+      moved: byEvents - byBoth,
+      from: byEvents + 1
+    }
+  })
+)
 
 // ---------------------------------------------------------------- Playback
 
-const beat = ref(LAST)
+const LAST = 3
+/** The empty frame a loop restarts from. */
+const BLANK = -1
+const BLANK_MS = 700
+/** Extra hold on the first step, whose lines arrive one by one, and on the climax. */
+const EXTRA_MS = [1400, 600, 600, 1800]
+
+const step = ref(LAST)
 const playing = ref(false)
 const held = ref(false)
 const reducedMotion = ref(false)
 const root = ref<HTMLElement | null>(null)
+const stepButtons = ref<HTMLButtonElement[]>([])
 let timer: ReturnType<typeof setTimeout> | undefined
 let observer: IntersectionObserver | undefined
 let inView = false
 let started = false
 
-const current = computed(() => (beat.value === BLANK ? null : BEATS[beat.value]))
-const currentStep = computed(() => current.value?.step ?? BEATS[LAST].step)
-const shown = (b: number) => beat.value >= b
-const querying = computed(() => beat.value === SIM_EVENTS || beat.value >= FUSION_ENTER)
-const settled = computed(() => shown(LAST))
+const holdMs = (s: number) => Math.max(3200, 900 + words.value.steps[s].length * t.value.msPerChar) + EXTRA_MS[s]
 
 function schedule() {
   clearTimeout(timer)
   if (!playing.value || held.value || !inView) return
-  const wait = beat.value === BLANK ? BLANK_MS : BEATS[beat.value].ms
+  const wait = step.value === BLANK ? BLANK_MS : holdMs(step.value)
   timer = setTimeout(() => {
-    beat.value = beat.value >= LAST ? BLANK : beat.value + 1
+    step.value = step.value >= LAST ? BLANK : step.value + 1
     schedule()
   }, wait)
 }
@@ -251,14 +218,31 @@ function setPlaying(on: boolean) {
 }
 
 function toggle() {
-  // Restarting from the final frame replays from the top rather than looping in place.
-  if (!playing.value && beat.value === LAST) beat.value = BLANK
+  // Playing from the last step starts the story again rather than looping in place.
+  if (!playing.value && step.value === LAST) step.value = BLANK
   setPlaying(!playing.value)
 }
 
-function goToStep(step: number) {
+function goToStep(s: number) {
   setPlaying(false)
-  beat.value = lastBeatOfStep(step)
+  step.value = s
+}
+
+function onStepKey(e: KeyboardEvent, s: number) {
+  const next = e.key === 'ArrowRight' ? s + 1 : e.key === 'ArrowLeft' ? s - 1 : null
+  if (next === null || next < 0 || next > LAST) return
+  e.preventDefault()
+  goToStep(next)
+  stepButtons.value[next]?.focus()
+}
+
+function pickCase(i: number) {
+  caseIndex.value = i
+  // A new cast starts its story from the top when playing; when stopped it keeps the step in view.
+  if (playing.value) {
+    step.value = BLANK
+    schedule()
+  }
 }
 
 function hold(on: boolean) {
@@ -273,9 +257,9 @@ onMounted(() => {
     ([entry]) => {
       inView = entry.isIntersecting
       // The first time the figure comes into view it starts from the top.
-      if (inView && !playing.value && beat.value === LAST && !started) {
+      if (inView && !playing.value && step.value === LAST && !started) {
         started = true
-        beat.value = BLANK
+        step.value = BLANK
         setPlaying(true)
       } else {
         schedule()
@@ -297,8 +281,9 @@ onBeforeUnmount(() => {
     ref="root"
     class="nv-replay"
     :class="{ 'is-reduced': reducedMotion }"
+    :data-step="step"
     role="group"
-    :aria-label="t.aria"
+    :aria-label="words.steps.join(' ')"
     @mouseenter="hold(true)"
     @mouseleave="hold(false)"
     @focusin="hold(true)"
@@ -311,153 +296,131 @@ onBeforeUnmount(() => {
         type="button"
         class="nv-replay__case"
         :aria-pressed="caseIndex === i"
-        @click="caseIndex = i"
+        @click="pickCase(i)"
       >{{ c.chip }}</button>
     </div>
 
     <p class="nv-replay__as">
       <span class="nv-replay__as-title">{{ active.title }}</span>
       <a class="nv-replay__as-link" :href="`#${active.id}`">{{ t.toCase }}<span aria-hidden="true"> ↓</span></a>
-      <span class="nv-replay__note">{{ t.note }}</span>
     </p>
 
-    <div class="nv-replay__body">
-      <svg
-        v-for="g in graphs"
-        :key="g.key"
-        class="nv-graph"
-        :class="`is-${g.key}`"
-        :viewBox="`0 0 ${g.W} ${H}`"
-        aria-hidden="true"
+    <!-- every sentence occupies the same cell, so the tallest one sizes the block -->
+    <div class="nv-replay__says" aria-hidden="true">
+      <p
+        v-for="(sentence, s) in words.steps"
+        :key="s"
+        class="nv-replay__say"
+        :class="{ 'is-on': step === s }"
       >
-        <g class="nv-graph__members">
+        <span class="nv-replay__say-num">{{ s + 1 }}</span>{{ sentence }}
+      </p>
+    </div>
+
+    <div class="nv-replay__body">
+      <div class="nv-picture">
+      <div class="nv-scene" aria-hidden="true">
+        <svg class="nv-scene__lines" viewBox="0 0 100 100" preserveAspectRatio="none">
           <line
-            v-for="(m, i) in g.memberships"
-            :key="`m${i}`"
-            class="nv-fade"
-            :class="{ 'is-on': shown(m.beat) }"
+            v-for="m in memberships"
+            :key="`m${m.order}`"
+            class="nv-scene__member"
+            :class="`is-d${m.order}`"
             :x1="m.x1"
-            :y1="m.y1"
+            :y1="PERSON_Y + 9"
             :x2="m.x2"
-            :y2="m.y2"
+            :y2="ROW_Y"
           />
-        </g>
+          <path v-for="a in togetherArcs" :key="a" class="nv-scene__together" :d="a" />
+          <path class="nv-scene__similar" :d="similarArc" />
+        </svg>
 
-        <path class="nv-graph__arc nv-fade" :class="{ 'is-on': shown(g.arc.beat) }" :d="g.arc.d" />
-
-        <g v-for="l in g.links" :key="l.item" class="nv-fade" :class="{ 'is-on': shown(l.beat) }">
-          <line class="nv-graph__link" :x1="l.x1" :y1="ROW_Y" :x2="l.x2" :y2="ROW_Y" />
-          <text class="nv-graph__formula" :x="l.lx" :y="l.fy" text-anchor="middle">{{ l.formula }}</text>
-          <text class="nv-graph__weight" :x="l.lx" :y="l.py" text-anchor="middle">{{ l.product }}</text>
-        </g>
-
-        <g
-          v-for="v in g.vectorGlyphs"
-          :key="v.item"
-          class="nv-pop"
-          :class="{ 'is-on': shown(v.beat) }"
-          :transform="`translate(${v.x} ${v.y})`"
+        <div
+          v-for="p in PEOPLE"
+          :key="p.key"
+          class="nv-scene__person"
+          :class="`is-d${p.index * 2}`"
+          :style="{ left: `${p.x}%`, top: `${PERSON_Y}%` }"
         >
-          <rect
-            v-for="(b, i) in v.bars"
-            :key="i"
-            class="nv-graph__bar"
-            :x="b.x"
-            :y="-b.h"
-            :width="BAR.w"
-            :height="b.h"
-            rx="2"
-          />
-        </g>
-
-        <g
-          v-for="n in g.nodes"
-          :key="n.id"
-          class="nv-pop"
-          :class="{ 'is-on': shown(n.beat) }"
-          :transform="`translate(${n.x} ${n.y})`"
-        >
-          <rect
-            v-if="n.id === query"
-            class="nv-graph__ring"
-            :class="{ 'is-active': querying }"
-            :x="-g.ITEM.w / 2 - 7"
-            :y="-g.ITEM.h / 2 - 6"
-            :width="g.ITEM.w + 14"
-            :height="g.ITEM.h + 12"
-            rx="15"
-          />
-          <rect
-            :class="n.kind === 'ctx' ? 'nv-graph__ctx' : 'nv-graph__item'"
-            :x="-(n.kind === 'ctx' ? g.CTX : g.ITEM).w / 2"
-            :y="-g.ITEM.h / 2"
-            :width="(n.kind === 'ctx' ? g.CTX : g.ITEM).w"
-            :height="g.ITEM.h"
-            :rx="n.kind === 'ctx' ? g.ITEM.h / 2 : 10"
-          />
-          <text class="nv-graph__name" :class="`is-${n.kind}`" y="-1" text-anchor="middle">{{ n.id }}</text>
-          <text class="nv-graph__role" :class="`is-${n.kind}`" y="15" text-anchor="middle">{{
-            n.kind === 'ctx' ? active.cast.ctxOne : active.cast.itemOne
-          }}</text>
-        </g>
-      </svg>
-
-      <div class="nv-side">
-        <div class="nv-term">
-          <div class="nv-term__line">
-            <span class="nv-term__prompt">&gt;</span>
-            <span :key="beat" class="nv-term__cmd">{{ current?.command ?? '' }}</span>
-          </div>
-          <div class="nv-term__reply">{{ current?.reply ?? '' }}</div>
+          <svg viewBox="0 0 24 24"><path :d="ICONS.person" /></svg>
+          <span>{{ words.people[p.index] }}</span>
         </div>
 
-        <div class="nv-rank">
-          <p class="nv-rank__head">mode=events</p>
-          <div class="nv-rank__rows" :style="{ height: `${eventsRows.length * ROW_H}px` }">
-            <div
-              v-for="(r, i) in eventsRows"
-              :key="r.item"
-              class="nv-rank__row nv-fade"
-              :class="{ 'is-on': shown(SIM_EVENTS) }"
-              :style="{ transform: `translateY(${i * ROW_H}px)` }"
-            >
-              <span class="nv-rank__pos">{{ i + 1 }}</span>
-              <span class="nv-rank__item">{{ r.item }}</span>
-              <span class="nv-rank__track"><span class="nv-rank__fill is-events" :style="{ transform: `scaleX(${r.width})` }" /></span>
-              <span class="nv-rank__score is-events">{{ r.score }}</span>
-              <span class="nv-rank__delta" />
-            </div>
-          </div>
+        <div
+          v-for="it in items"
+          :key="it.role"
+          class="nv-scene__item"
+          :class="`is-${it.role}`"
+          :style="{ left: `${it.x}%`, top: `${ROW_Y}%` }"
+        >
+          <svg viewBox="0 0 24 24"><path :d="it.icon" /></svg>
+          <span class="nv-scene__name">{{ it.name }}</span>
+          <span class="nv-scene__tag" :class="it.hasVector ? 'is-vector' : 'is-none'">
+            {{ it.hasVector ? t.vector : t.noVector }}
+          </span>
         </div>
 
-        <div class="nv-rank is-fusion" :class="{ 'is-settled': settled }">
-          <p class="nv-rank__head">mode=fusion</p>
-          <div class="nv-rank__rows" :style="{ height: `${fusionRows.length * ROW_H}px` }">
-            <div
-              v-for="(r, i) in fusionRows"
-              :key="r.item"
-              class="nv-rank__row nv-fade nv-move"
-              :class="{ 'is-on': shown(FUSION_ENTER), 'is-win': settled && r.moved > 0 }"
-              :style="{ transform: `translateY(${(settled ? i : r.from) * ROW_H}px)` }"
-            >
-              <span class="nv-rank__pos">{{ (settled ? i : r.from) + 1 }}</span>
-              <span class="nv-rank__item">{{ r.item }}</span>
-              <span class="nv-rank__track">
-                <span
-                  class="nv-rank__fill nv-grow"
-                  :class="`is-${r.signal}`"
-                  :style="{ transform: `scaleX(${settled ? r.width : 0})` }"
-                />
+        <span
+          v-for="(x, i) in togetherLabelX"
+          :key="x"
+          class="nv-scene__label is-together"
+          :class="{ 'is-first': i === 0 }"
+          :style="{ left: `${x}%`, top: `${ARC_Y + 12}%` }"
+        >{{ words.together }}</span>
+        <span
+          class="nv-scene__label is-similar"
+          :style="{ left: `${(xOf('similar') + xOf('query')) / 2}%`, top: `${ARC_Y + 27}%` }"
+        >{{ t.similar }}</span>
+      </div>
+      </div>
+
+      <div class="nv-answer">
+        <div class="nv-answer__head">
+          <span class="nv-answer__title">{{ t.ranking }}</span>
+          <span class="nv-answer__how">
+            <span class="nv-answer__by is-events">{{ words.byEvents }}</span>
+            <span class="nv-answer__by is-both">{{ words.byBoth }}</span>
+          </span>
+        </div>
+        <ol class="nv-answer__rows">
+          <li
+            v-for="r in rows"
+            :key="r.role"
+            class="nv-answer__row"
+            :class="[`is-${r.role}`, `at-e${r.slots[0]}`, `at-b${r.slots[1]}`]"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="r.icon" /></svg>
+            <span class="nv-answer__text">
+              <span class="nv-answer__name">{{ r.name }}</span>
+              <span class="nv-answer__why">
+                <span class="is-events">{{ r.why[0] }}</span>
+                <span class="is-both">{{ r.why[1] }}</span>
               </span>
-              <span class="nv-rank__score nv-fade" :class="[`is-${r.signal}`, { 'is-on': settled }]">{{ r.score }}</span>
-              <span
-                class="nv-rank__delta nv-fade"
-                :class="[r.moved > 0 ? 'is-up' : 'is-down', { 'is-on': settled && r.moved !== 0 }]"
-                aria-hidden="true"
-              >{{ r.moved > 0 ? '▲' : '▼' }}{{ Math.abs(r.moved) }}</span>
-            </div>
-          </div>
-        </div>
+            </span>
+            <span class="nv-answer__delta" :class="r.moved > 0 ? 'is-up' : 'is-down'">
+              {{ r.moved > 0 ? t.upFrom(r.from) : t.downFrom(r.from) }}
+            </span>
+          </li>
+        </ol>
+        <p class="nv-answer__empty">{{ t.notAsked }}</p>
+        <!-- slot numbers stay put while the rows move between them -->
+        <span class="nv-answer__slot is-0" aria-hidden="true">1</span>
+        <span class="nv-answer__slot is-1" aria-hidden="true">2</span>
+      </div>
+    </div>
+
+    <div class="nv-proof">
+      <span class="nv-proof__title">{{ t.proof }}</span>
+      <div class="nv-proof__steps">
+        <p
+          v-for="(lines, s) in proofs"
+          :key="s"
+          class="nv-proof__step"
+          :class="{ 'is-on': step === s }"
+          :aria-hidden="step !== s"
+        >
+          <code v-for="(line, l) in lines" :key="l" :class="{ 'is-reply': line.reply }">{{ line.text }}</code>
+        </p>
       </div>
     </div>
 
@@ -473,71 +436,66 @@ onBeforeUnmount(() => {
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
       </button>
       <ol class="nv-replay__steps">
-        <li v-for="(label, i) in t.steps" :key="label">
+        <li v-for="(label, s) in t.steps" :key="label">
           <button
+            ref="stepButtons"
             type="button"
             class="nv-replay__step"
-            :class="{ 'is-current': currentStep === i, 'is-done': currentStep > i }"
-            :aria-current="currentStep === i ? 'step' : undefined"
-            @click="goToStep(i)"
+            :class="{ 'is-current': step === s, 'is-done': step > s }"
+            :aria-current="step === s ? 'step' : undefined"
+            :aria-label="`${s + 1}. ${words.steps[s]}`"
+            @click="goToStep(s)"
+            @keydown="onStepKey($event, s)"
           >
-            <span class="nv-replay__num">{{ i + 1 }}</span>
+            <span class="nv-replay__num">{{ s + 1 }}</span>
             <span class="nv-replay__label">{{ label }}</span>
           </button>
         </li>
       </ol>
     </div>
-    <div class="nv-replay__captions">
-      <p
-        v-for="(caption, i) in t.captions"
-        :key="i"
-        class="nv-replay__caption nv-fade"
-        :class="{ 'is-on': currentStep === i }"
-        :aria-hidden="currentStep !== i"
-      >
-        {{ caption(active.cast) }}
-      </p>
-    </div>
 
+    <p class="nv-replay__note">{{ t.note }}</p>
   </figure>
 </template>
 
 <style scoped>
-/* The stage is ink in both themes: the dark palette is carried locally. */
+/* The stage is a bounded panel in the page's own theme: tinted light in light mode, deep in dark. */
 .nv-replay {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --nv-row-h: 44px;
+  --nv-row-h: 64px;
+  --nv-dim: 0.28;
 
-  --vp-c-text-1: #efecf8;
-  --vp-c-text-2: rgba(239, 236, 248, 0.76);
-  --vp-c-text-3: rgba(239, 236, 248, 0.58);
-  --vp-c-divider: rgba(196, 181, 253, 0.16);
-  --vp-c-bg: #1c1928;
-  --vp-c-bg-soft: #221e30;
-  --vp-code-block-bg: #0b0a11;
-  --vp-c-brand-1: #c4b5fd;
-  --vp-c-brand-2: #a78bfa;
-  --vp-c-brand-3: #8b5cf6;
-  --vp-c-brand-soft: rgba(167, 139, 250, 0.2);
-  --vp-button-brand-text: #1e1038;
-  --nv-event-1: #fbbf24;
-  --nv-event-2: #f59e0b;
-  --nv-event-soft: rgba(251, 191, 36, 0.13);
-  --nv-event-fill: repeating-linear-gradient(90deg, var(--nv-event-2) 0 5px, transparent 5px 7px);
-  --nv-stage: #14121c;
-  --nv-stage-line: rgba(196, 181, 253, 0.13);
+  --nv-stage: #f4f2fa;
+  --nv-stage-line: rgba(76, 29, 149, 0.16);
+  --nv-card: #ffffff;
+  --nv-card-line: rgba(76, 29, 149, 0.2);
+  --nv-well: rgba(76, 29, 149, 0.05);
+  /* amber type stays dark on the tint; the bright amber is for strokes only */
+  --nv-amber-text: #92400e;
+  --nv-amber-stroke: #d97706;
+  /* the site's tertiary text falls under 4.5:1 on the tint; the stage carries a darker one */
+  --vp-c-text-3: #5f5a72;
 
-  color-scheme: dark;
   margin: 0;
-  padding: 16px 22px 10px;
+  padding: 16px 22px 14px;
   color: var(--vp-c-text-1);
-  background:
-    radial-gradient(70% 55% at 22% 38%, rgba(167, 139, 250, 0.09), transparent 70%),
-    var(--nv-stage);
+  background: var(--nv-stage);
   border: 1px solid var(--nv-stage-line);
   border-radius: 18px;
-  box-shadow: 0 30px 60px -30px rgba(20, 16, 34, 0.55);
+  box-shadow: 0 1px 2px rgba(22, 19, 31, 0.05), 0 24px 48px -24px rgba(46, 16, 101, 0.28);
+}
+
+.dark .nv-replay {
+  --nv-stage: #14121c;
+  --nv-stage-line: rgba(196, 181, 253, 0.14);
+  --nv-card: #1d1a29;
+  --nv-card-line: rgba(196, 181, 253, 0.22);
+  --nv-well: rgba(255, 255, 255, 0.04);
+  --nv-amber-text: #fbbf24;
+  --nv-amber-stroke: #f59e0b;
+  --vp-c-text-3: rgba(239, 236, 248, 0.6);
+
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
 /* ------------------------------------------------------------ Case picker */
@@ -546,7 +504,7 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--nv-well);
   border: 1px solid var(--nv-stage-line);
   border-radius: 12px;
 }
@@ -569,8 +527,8 @@ onBeforeUnmount(() => {
 .nv-replay__case[aria-pressed='true'] {
   font-weight: 600;
   color: var(--vp-c-text-1);
-  background: var(--vp-c-bg-soft);
-  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.28);
+  background: var(--nv-card);
+  box-shadow: inset 0 0 0 1px var(--nv-card-line);
 }
 
 .nv-replay__as {
@@ -578,14 +536,13 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 14px;
-  margin: 10px 2px 4px;
-  font-size: 15px;
+  margin: 8px 2px 0;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .nv-replay__as-title {
-  font-weight: 600;
-  color: var(--vp-c-text-1);
+  color: var(--vp-c-text-2);
 }
 
 .vp-doc .nv-replay__as-link {
@@ -598,251 +555,382 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 
+/* --------------------------------------------------------- Step sentence */
+.nv-replay__says {
+  display: grid;
+  margin: 6px 2px 0;
+}
+
+.vp-doc .nv-replay__say {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-text-1);
+  text-wrap: pretty;
+  opacity: 0;
+}
+
+html[lang='ja'] .vp-doc .nv-replay__say,
+html[lang='ja'] .nv-answer__why {
+  word-break: auto-phrase;
+}
+
+html[lang='ja'] .vp-doc .nv-replay__say {
+  font-size: 20px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  font-feature-settings: 'palt';
+}
+
+.vp-doc .nv-replay__say.is-on {
+  opacity: 1;
+}
+
+.nv-replay__say-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vp-button-brand-text);
+  background: var(--vp-c-brand-2);
+  border-radius: 50%;
+}
+
+html[lang='ja'] .nv-replay__say-num {
+  margin-top: 2px;
+}
+
 /* ------------------------------------------------------------ Layout */
 .nv-replay__body {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 32px;
   align-items: center;
+  margin-top: 8px;
 }
 
-/* --------------------------------------------------------------- Graph */
-.nv-graph {
-  display: block;
+/* --------------------------------------------------------------- Scene */
+.nv-scene {
+  position: relative;
+  aspect-ratio: 600 / 330;
   width: 100%;
-  max-width: 600px;
-  height: auto;
+  max-width: 620px;
   margin: 0 auto;
+}
+
+.nv-scene__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
-.nv-graph__members line {
-  stroke: rgba(239, 236, 248, 0.3);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 4;
-}
-
-.nv-graph__link {
-  stroke: var(--nv-event-2);
-  stroke-width: 5;
-  stroke-dasharray: 10 4;
-}
-
-.nv-graph__weight,
-.nv-graph__formula {
-  /* a halo in the stage colour keeps the label clear of the lines behind it */
-  paint-order: stroke;
-  stroke: var(--nv-stage);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  font-family: var(--vp-font-family-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.nv-graph__weight {
-  font-size: 15px;
-  font-weight: 600;
-  fill: var(--nv-event-1);
-}
-
-.nv-graph__formula {
-  font-size: 11.5px;
-  fill: var(--vp-c-text-3);
-}
-
-.nv-graph__arc {
+.nv-scene__lines * {
   fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.nv-scene__member {
+  stroke: var(--nv-amber-stroke);
+  stroke-width: 1.5;
+  stroke-opacity: 0.75;
+}
+
+.nv-scene__together {
+  stroke: var(--nv-amber-stroke);
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+  stroke-linecap: butt;
+}
+
+.nv-scene__similar {
   stroke: var(--vp-c-brand-2);
-  stroke-width: 3.5;
+  stroke-width: 4;
   stroke-linecap: round;
 }
 
-.nv-graph__bar {
-  fill: var(--vp-c-brand-2);
-}
-
-.nv-graph__item {
-  fill: var(--vp-c-bg);
-  stroke: rgba(239, 236, 248, 0.42);
-  stroke-width: 1.4;
-}
-
-.nv-graph__ctx {
-  fill: rgba(251, 191, 36, 0.1);
-  stroke: rgba(245, 158, 11, 0.6);
-  stroke-width: 1.4;
-}
-
-.nv-graph__name {
-  font-family: var(--vp-font-family-mono);
-  font-size: 16px;
-  font-weight: 600;
-  fill: var(--vp-c-text-1);
-}
-
-.nv-graph__name.is-ctx {
-  fill: var(--nv-event-1);
-}
-
-.nv-graph__role {
-  font-family: var(--vp-font-family-base);
-  font-size: 11.5px;
-  font-weight: 500;
-  fill: var(--vp-c-text-3);
-}
-
-.nv-graph__role.is-ctx {
-  fill: rgba(251, 191, 36, 0.72);
-}
-
-.nv-graph__ring {
-  fill: none;
-  stroke: var(--vp-c-brand-2);
-  stroke-width: 1.6;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* ------------------------------------------------------- Terminal + ranks */
-.nv-side {
+.nv-scene__person,
+.nv-scene__item {
+  position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  translate: -50% -50%;
+  text-align: center;
+}
+
+.nv-scene__person {
+  gap: 2px;
+  padding: 6px 12px 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nv-amber-text);
+  background: var(--nv-stage);
+  border-radius: 12px;
+}
+
+.nv-scene__person svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nv-scene__item {
+  gap: 4px;
+  width: 136px;
+  padding: 10px 8px 8px;
+  background: var(--nv-card);
+  border: 1px solid var(--nv-card-line);
+  border-radius: 14px;
+}
+
+.nv-scene__item.is-query {
+  border-color: color-mix(in srgb, var(--vp-c-brand-3) 60%, transparent);
+}
+
+.nv-scene__item svg,
+.nv-answer__row svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.nv-scene__person svg path,
+.nv-scene__item svg path,
+.nv-answer__row svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nv-scene__name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.nv-scene__tag {
+  margin-top: 2px;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  border-radius: 999px;
+}
+
+.nv-scene__tag.is-vector {
+  color: var(--vp-button-brand-text);
+  background: var(--vp-c-brand-2);
+}
+
+.nv-scene__tag.is-none {
+  color: var(--vp-c-text-3);
+  box-shadow: inset 0 0 0 1px var(--nv-card-line);
+}
+
+.nv-scene__label {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--vp-c-brand-1);
+  background: var(--nv-stage);
+  border-radius: 6px;
+}
+
+.nv-scene__label.is-together {
+  color: var(--nv-amber-text);
+}
+
+/* --------------------------------------------------------------- Answer */
+.nv-answer {
+  position: relative;
+  align-self: center;
+}
+
+.nv-answer__head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px 10px 34px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.nv-answer__title {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.nv-answer__how {
+  display: grid;
+  color: var(--vp-c-text-2);
+}
+
+.nv-answer__by {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.vp-doc .nv-answer__rows {
+  position: relative;
+  height: calc(var(--nv-row-h) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .nv-answer__row {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  height: var(--nv-row-h);
+  margin: 0;
+  padding: 0 4px 0 34px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.nv-answer__text {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.nv-term {
-  padding: 11px 14px;
+.nv-answer__name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.nv-answer__why {
+  display: grid;
+}
+
+.nv-answer__why > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.nv-answer__why {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--vp-c-text-2);
+}
+
+.nv-answer__delta {
+  padding: 2px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border-radius: 999px;
+  opacity: 0;
+}
+
+.nv-answer__delta.is-up {
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.nv-answer__delta.is-down {
+  color: var(--vp-c-text-2);
+  box-shadow: inset 0 0 0 1px var(--nv-card-line);
+}
+
+.nv-answer__slot {
+  position: absolute;
+  left: 4px;
   font-family: var(--vp-font-family-mono);
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: var(--nv-row-h);
+  color: var(--vp-c-text-3);
+}
+
+.nv-answer__slot.is-0 { top: calc(100% - var(--nv-row-h) * 2); }
+.nv-answer__slot.is-1 { top: calc(100% - var(--nv-row-h)); }
+
+.vp-doc .nv-answer__empty {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--nv-row-h) * 2);
+  margin: 0;
+  font-size: 14px;
+  color: var(--vp-c-text-3);
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- Proof */
+.nv-proof {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-top: 12px;
+  padding: 9px 14px;
   background: var(--vp-code-block-bg);
   border: 1px solid var(--nv-stage-line);
   border-radius: 10px;
 }
 
-.nv-term__line {
-  display: flex;
-  gap: 8px;
-  min-height: 1.6em;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.nv-term__prompt {
-  color: var(--vp-c-brand-1);
-}
-
-.nv-term__cmd {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--vp-c-text-1);
-}
-
-.nv-term__reply {
-  min-height: 1.6em;
-  color: var(--vp-c-text-3);
-}
-
-.vp-doc .nv-rank__head {
-  margin: 0 0 2px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--vp-c-text-3);
-}
-
-.vp-doc .nv-rank.is-fusion .nv-rank__head {
-  color: var(--vp-c-text-1);
-}
-
-.nv-rank__rows {
-  position: relative;
-}
-
-.nv-rank__row {
-  position: absolute;
-  inset: 0 0 auto;
-  display: grid;
-  grid-template-columns: 14px 62px minmax(0, 1fr) 80px 30px;
-  gap: 10px;
-  align-items: center;
-  height: var(--nv-row-h);
-  padding: 0 8px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 14px;
-  border-radius: 9px;
-}
-
-/* the climax: the row that overtook carries the vector lane */
-.nv-rank__row.is-win {
-  background: rgba(167, 139, 250, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.45);
-}
-
-.nv-rank__pos {
-  color: var(--vp-c-text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.nv-rank__item {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-}
-
-.nv-rank__track {
-  height: 10px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
-}
-
-.nv-rank__fill {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  transform-origin: left center;
-}
-
-.nv-rank__fill.is-events { background: var(--nv-event-fill); }
-.nv-rank__fill.is-vectors { background: var(--vp-c-brand-2); }
-
-.nv-rank__score {
-  text-align: right;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.nv-rank__score.is-events { color: var(--nv-event-1); }
-.nv-rank__score.is-vectors { color: var(--vp-c-brand-1); }
-
-.nv-rank__delta {
+.nv-proof__title {
+  flex-shrink: 0;
   font-size: 12px;
-  font-weight: 600;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-3);
 }
 
-.nv-rank__delta.is-up { color: var(--vp-c-brand-1); }
-.nv-rank__delta.is-down { color: var(--vp-c-text-3); }
-
-/* ------------------------------------------------------------- Captions */
-/* every caption occupies the same cell, so the tallest one sizes the block */
-.nv-replay__captions {
+.nv-proof__steps {
   display: grid;
-  margin-top: 12px;
+  min-width: 0;
 }
 
-.vp-doc .nv-replay__caption {
+.vp-doc .nv-proof__step {
   grid-area: 1 / 1;
-  max-width: 100ch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
   margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
+  opacity: 0;
+}
+
+.vp-doc .nv-proof__step.is-on {
+  opacity: 1;
+}
+
+.vp-doc .nv-proof__step code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
   color: var(--vp-c-text-2);
-  text-wrap: pretty;
+  background: none;
+}
+
+.vp-doc .nv-proof__step code.is-reply {
+  color: var(--vp-c-text-1);
 }
 
 /* ------------------------------------------------------------- Controls */
@@ -850,10 +938,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
-.nv-replay__steps {
+.vp-doc .nv-replay__steps {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -861,11 +949,6 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.vp-doc .nv-replay__steps {
-  margin: 0;
-  padding: 0;
 }
 
 .vp-doc .nv-replay__steps > li {
@@ -881,7 +964,7 @@ onBeforeUnmount(() => {
   min-height: 44px;
   padding: 0 10px;
   font-family: var(--vp-font-family-base);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
   color: var(--vp-c-text-3);
@@ -889,16 +972,16 @@ onBeforeUnmount(() => {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* a progress hairline over each step: filled once the step has played */
+/* a progress bar over each step: filled once the step has been shown */
 .nv-replay__step::before {
   content: '';
   position: absolute;
   top: 0;
   left: 10px;
   right: 10px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nv-card-line);
 }
 
 .nv-replay__step.is-done::before,
@@ -909,9 +992,8 @@ onBeforeUnmount(() => {
 .nv-replay__num {
   flex-shrink: 0;
   font-family: var(--vp-font-family-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .nv-replay__label {
@@ -927,6 +1009,7 @@ onBeforeUnmount(() => {
 
 .nv-replay__step.is-current {
   color: var(--vp-c-text-1);
+  background: var(--nv-well);
 }
 
 .nv-replay__step.is-current .nv-replay__num {
@@ -952,8 +1035,8 @@ onBeforeUnmount(() => {
   fill: currentColor;
 }
 
-.nv-replay__note {
-  margin-left: auto;
+.vp-doc .nv-replay__note {
+  margin: 6px 2px 0;
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--vp-c-text-3);
@@ -983,125 +1066,153 @@ onBeforeUnmount(() => {
   }
 }
 
-/* ------------------------------------------------------------- Motion */
-/* Elements are laid out in every frame; a frame only changes opacity and transform. */
-.nv-fade,
-.nv-pop {
+/* --------------------------------------------------------------- Frames */
+/* Every element is laid out in every frame; a frame changes only opacity and transform. */
+.nv-scene__member,
+.nv-scene__together,
+.nv-scene__similar,
+.nv-scene__person,
+.nv-scene__tag,
+.nv-scene__label,
+.nv-answer__row,
+.nv-answer__slot,
+.nv-scene__item {
   opacity: 0;
 }
 
-.nv-fade.is-on,
-.nv-pop.is-on {
+/* step 1: people choose items; the chosen-together links form */
+.nv-replay:is([data-step='0'], [data-step='1'], [data-step='2'], [data-step='3']) :is(.nv-scene__item, .nv-scene__person, .nv-scene__member, .nv-scene__together, .nv-scene__label.is-together) {
   opacity: 1;
 }
 
+/* step 2: the events answer arrives */
+.nv-replay:is([data-step='1'], [data-step='2'], [data-step='3']) :is(.nv-answer__row, .nv-answer__slot) {
+  opacity: 1;
+}
+
+/* step 3: vectors arrive and the similar pair is marked */
+.nv-replay:is([data-step='2'], [data-step='3']) :is(.nv-scene__tag, .nv-scene__similar, .nv-scene__label.is-similar) {
+  opacity: 1;
+}
+
+/* dim what the step is not about */
+.nv-replay[data-step='1'] :is(.nv-scene__person, .nv-scene__member) {
+  opacity: var(--nv-dim);
+}
+
+.nv-replay[data-step='2'] :is(.nv-scene__person, .nv-scene__member, .nv-scene__together, .nv-scene__label.is-together) {
+  opacity: var(--nv-dim);
+}
+
+/* the earlier answer stays as context, heading included, so it reads as the last step's result */
+.nv-replay[data-step='2'] :is(.nv-answer__row, .nv-answer__slot, .nv-answer__head) {
+  opacity: 0.4;
+}
+
+.nv-replay[data-step='3'] :is(.nv-scene__person, .nv-scene__member) {
+  opacity: var(--nv-dim);
+}
+
+.nv-replay[data-step='3'] .nv-scene__together {
+  opacity: 0.55;
+}
+
+/* a card dims its contents, not itself, so the lines behind stay hidden */
+.nv-replay[data-step='3'] .nv-scene__item.is-together > * {
+  opacity: 0.7;
+}
+
+/* the item the question is about, only while a question is being asked, and the item that moved */
+.nv-replay:is([data-step='1'], [data-step='3']) .nv-scene__item.is-query {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vp-c-brand-3) 30%, transparent);
+}
+
+.nv-replay[data-step='3'] .nv-scene__item.is-similar {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* ranking: which method answered, why each row sits where it does */
+.nv-replay:is([data-step='-1'], [data-step='0']) .nv-answer__empty,
+.nv-replay:is([data-step='1'], [data-step='2']) :is(.nv-answer__by.is-events, .nv-answer__why .is-events),
+.nv-replay[data-step='3'] :is(.nv-answer__by.is-both, .nv-answer__why .is-both, .nv-answer__delta) {
+  opacity: 1;
+}
+
+.nv-answer__row.at-e1 { transform: translateY(var(--nv-row-h)); }
+.nv-replay[data-step='3'] .nv-answer__row.at-b0 { transform: none; }
+.nv-replay[data-step='3'] .nv-answer__row.at-b1 { transform: translateY(var(--nv-row-h)); }
+
+.nv-replay[data-step='3'] .nv-answer__row.is-similar {
+  background: var(--vp-c-brand-soft);
+  box-shadow: inset 3px 0 0 var(--vp-c-brand-2);
+}
+
+/* ---------------------------------------------------------------- Motion */
 @media (prefers-reduced-motion: no-preference) {
   .nv-replay__case,
   .nv-replay__step,
   .nv-replay__play {
-    transition:
-      color 180ms var(--ease-out),
-      background-color 180ms var(--ease-out),
-      transform 320ms var(--ease-pop);
+    transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms, color 160ms;
   }
 
-  .nv-replay__case:active,
-  .nv-replay__step:active {
-    transform: scale(0.96);
+  .nv-replay__step:active,
+  .nv-replay__case:active {
+    transform: scale(0.97);
     transition-duration: 90ms;
   }
 
   .nv-replay__play:active {
-    transform: scale(0.9);
+    transform: scale(0.92);
     transition-duration: 90ms;
   }
 
-  .nv-fade {
-    transition: opacity 320ms var(--ease-out);
+  .nv-scene__member,
+  .nv-scene__together,
+  .nv-scene__similar,
+  .nv-scene__person,
+  .nv-scene__item,
+  .nv-scene__tag,
+  .nv-scene__label,
+  .nv-answer__slot,
+  .nv-answer__head,
+  .nv-answer__by,
+  .nv-answer__why > span,
+  .nv-answer__delta,
+  .vp-doc .nv-replay__say,
+  .vp-doc .nv-proof__step {
+    transition: opacity 420ms var(--ease-out), box-shadow 420ms var(--ease-out), border-color 420ms;
   }
 
-  .nv-pop {
-    transition: opacity 280ms var(--ease-out);
-  }
-
-  .nv-pop > rect,
-  .nv-pop > text {
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: scale(0.86);
-    transition: transform 420ms var(--ease-pop);
-  }
-
-  .nv-pop.is-on > rect,
-  .nv-pop.is-on > text {
-    transform: scale(1);
-  }
-
-  .nv-rank__row {
+  .vp-doc .nv-answer__row {
     transition:
-      opacity 320ms var(--ease-out),
-      transform 640ms var(--ease-out),
-      background-color 400ms var(--ease-out) 300ms,
-      box-shadow 400ms var(--ease-out) 300ms;
+      opacity 420ms var(--ease-out),
+      transform 900ms var(--ease-out) 350ms,
+      background-color 420ms 900ms;
   }
 
-  .nv-grow {
-    transition: transform 520ms var(--ease-out);
-  }
-
-  .nv-rank__delta.is-up.is-on {
-    animation: nv-rise 520ms var(--ease-pop) 380ms both;
-  }
-
-  .nv-term__cmd {
-    animation: nv-type 260ms var(--ease-out);
-  }
-
-  .nv-graph__ring.is-active {
-    animation: nv-ring 1.4s var(--ease-out) infinite;
-  }
+  /* step 1 builds up: the people, then each choice in the order the events arrive, then the links */
+  .nv-replay[data-step='0'] .nv-scene__person.is-d2 { transition-delay: 1100ms; }
+  .nv-replay[data-step='0'] .nv-scene__member.is-d0 { transition-delay: 500ms; }
+  .nv-replay[data-step='0'] .nv-scene__member.is-d1 { transition-delay: 800ms; }
+  .nv-replay[data-step='0'] .nv-scene__member.is-d2 { transition-delay: 1400ms; }
+  .nv-replay[data-step='0'] .nv-scene__member.is-d3 { transition-delay: 1700ms; }
+  .nv-replay[data-step='0'] :is(.nv-scene__together, .nv-scene__label.is-together) { transition-delay: 2200ms; }
+  .nv-replay[data-step='3'] .nv-answer__delta { transition-delay: 1100ms; }
 }
 
-/* Query highlight under reduced motion: a steady ring instead of a pulse. */
-.nv-replay.is-reduced .nv-graph__ring.is-active {
-  opacity: 0.7;
-}
-
-@keyframes nv-type {
-  from {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-}
-
-@keyframes nv-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@keyframes nv-ring {
-  0% {
-    opacity: 0.8;
-    transform: scale(0.94);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.12);
-  }
-}
-
-/* --------------------------------------------------------- Responsive */
+/* ----------------------------------------------------------- Responsive */
 @media (max-width: 900px) {
   .nv-replay__body {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 14px;
   }
 }
 
 @media (max-width: 760px) {
   .nv-replay {
+    /* a reason can wrap to two lines on a phone */
+    --nv-row-h: 84px;
+
     padding: 12px 12px 10px;
     border-radius: 14px;
   }
@@ -1126,16 +1237,59 @@ onBeforeUnmount(() => {
     overflow: visible;
   }
 
-  .nv-replay__as {
-    margin-top: 10px;
-    font-size: 14.5px;
+  .vp-doc .nv-replay__say {
+    gap: 10px;
+    font-size: 18px;
   }
 
-  .nv-replay__note {
-    margin-left: 0;
+  html[lang='ja'] .vp-doc .nv-replay__say,
+html[lang='ja'] .nv-answer__why {
+  word-break: auto-phrase;
+}
+
+html[lang='ja'] .vp-doc .nv-replay__say {
+    font-size: 16.5px;
   }
 
-  /* numbers only on screen (the caption names the current step); the label stays for screen readers */
+  .nv-replay__say-num {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .nv-scene {
+    aspect-ratio: 340 / 330;
+  }
+
+  .nv-scene__item {
+    width: 98px;
+    padding: 8px 4px 6px;
+  }
+
+  .nv-scene__name {
+    font-size: 12.5px;
+  }
+
+  .nv-scene__tag {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .nv-scene__person {
+    font-size: 13px;
+  }
+
+  /* a phone has room for one chosen-together label; the similar link would cross the second */
+  .nv-scene__label.is-together.is-first {
+    display: none;
+  }
+
+  .nv-proof {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* numbers only on screen (the sentence names the current step); the label stays for screen readers */
   .nv-replay__label {
     position: absolute;
     width: 1px;
@@ -1154,48 +1308,17 @@ onBeforeUnmount(() => {
     right: 6px;
   }
 
-  .nv-rank__row {
-    grid-template-columns: 12px 56px minmax(0, 1fr) 74px 26px;
-    gap: 8px;
-    padding: 0 6px;
-    font-size: 13px;
+  .vp-doc .nv-answer__row {
+    gap: 10px;
+    padding-left: 28px;
   }
 
-  .nv-term {
-    font-size: 12.5px;
+  .nv-answer__head {
+    padding-left: 28px;
   }
 
-  .vp-doc .nv-replay__caption {
-    font-size: 14.5px;
+  .nv-answer__name {
+    font-size: 15px;
   }
-
-}
-
-/* one geometry per width; the narrow one takes over on phones */
-.nv-graph.is-narrow {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .nv-graph.is-wide {
-    display: none;
-  }
-
-  .nv-graph.is-narrow {
-    display: block;
-  }
-}
-
-/* narrow geometry: the links are too short for the formula, so they show their weight alone */
-.nv-graph.is-narrow .nv-graph__formula {
-  display: none;
-}
-
-.nv-graph.is-narrow .nv-graph__name {
-  font-size: 15px;
-}
-
-.nv-graph.is-narrow .nv-graph__role {
-  font-size: 12.5px;
 }
 </style>
