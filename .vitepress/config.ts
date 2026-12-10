@@ -15,14 +15,14 @@ type Locale = 'en' | 'ja'
 
 const SEO: Record<Locale, { title: string; description: string }> = {
   en: {
-    title: 'nvecd - In-memory co-occurrence and vector search server',
+    title: 'nvecd - Recommendations from co-occurrence and vector search',
     description:
-      'nvecd is an in-memory server that ranks items by what was acted on together and by vector similarity, and blends both in one query. Single process, MIT licensed.'
+      'nvecd is an in-memory server that ranks items by what was acted on together and by vector similarity, and blends both in one query. MIT licensed.'
   },
   ja: {
-    title: 'nvecd - 共起とベクトル検索を 1 つにまとめたインメモリサーバー',
+    title: 'nvecd - 共起とベクトル検索で推薦するインメモリサーバー',
     description:
-      'nvecd は、ユーザーの行動から「一緒に選ばれるアイテム」を、ベクトルから「内容が似ているアイテム」を求め、1 回のクエリで 1 つのランキングにまとめるインメモリサーバーです。1 プロセスで動作し、MIT ライセンスで公開しています。'
+      'nvecd は、ユーザーの行動から「一緒に選ばれるアイテム」を、ベクトルから「内容が似ているアイテム」を求め、1 回のクエリで 1 つのランキングにまとめるインメモリサーバーです。MIT ライセンスで公開しています。'
   }
 }
 
@@ -239,7 +239,7 @@ const LLMS_LOCALES: LlmsLocale[] = [
     prefix: '',
     title: BRAND,
     summary:
-      'In-memory server that ranks items by co-occurrence in events and by vector similarity, and can blend both rankings in one query. Pre-1.0; single process on Linux and macOS.',
+      'In-memory recommendation server that ranks items by co-occurrence in user events and by vector similarity, and can blend both rankings in one query. Pre-1.0; runs on Linux and macOS.',
     intro:
       'nvecd keeps two signals about the same items: the vectors assigned to them and the record of\nwhich items were acted on together. A query is answered from either signal or from both fused\ninto one ranking. It stores and searches vectors but does not produce them. Clients use a text\nprotocol over TCP, a JSON API over HTTP, or the C/C++ client library. The links below point to\nthe canonical HTML documentation.',
     overviewHeading: 'Key pages',
@@ -260,9 +260,9 @@ const LLMS_LOCALES: LlmsLocale[] = [
     prefix: '/ja',
     title: BRAND,
     summary:
-      'イベントの共起とベクトルの近さでアイテムに順位を付け、1 回のクエリで両方を統合できるインメモリサーバーです。1.0 未満で、Linux と macOS 上の 1 プロセスとして動作します。',
+      'インメモリの推薦サーバーです。ユーザーの行動の共起とベクトルの近さでアイテムに順位を付け、1 回のクエリで両方を統合できます。1.0 未満で、Linux と macOS で動作します。',
     intro:
-      'nvecd は同じアイテムについて 2 つのシグナルを保持します。ユーザーの行動（閲覧・購入・クリックなど）から\n分かる「一緒に選ばれるアイテム」と、ベクトルから分かる「内容が似ているアイテム」です。クエリには\nどちらか一方でも、両方を 1 つの順位にまとめても答えます。ベクトルは保存と検索だけを行い、生成はしません。クライアントは TCP のテキストプロトコル、\nHTTP の JSON API、C/C++ クライアントライブラリのいずれかを使います。以下は日本語ドキュメントへのリンク一覧です。',
+      'nvecd は同じアイテムについて 2 つのシグナルを保持します。ユーザーの行動（閲覧・購入・クリックなど）から分かる「一緒に選ばれるアイテム」と、ベクトルから分かる「内容が似ているアイテム」です。クエリにはどちらか一方でも、両方を 1 つの順位にまとめても答えます。ベクトルは保存と検索だけを行い、生成はしません。クライアントは TCP のテキストプロトコル、HTTP の JSON API、C/C++ クライアントライブラリのいずれかを使います。以下は日本語ドキュメントへのリンク一覧です。',
     overviewHeading: '主要ページ',
     homeText: 'nvecd トップ',
     alternate: {

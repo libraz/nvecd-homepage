@@ -1,6 +1,6 @@
 ---
 layout: page
-title: nvecd - In-memory co-occurrence and vector search server
+title: nvecd - Recommendations from co-occurrence and vector search
 titleTemplate: false
 description: nvecd is an in-memory server for recommendations. Send it user events and, optionally, item vectors; it blends "chosen together" and "similar" into one ranking.
 sidebar: false
