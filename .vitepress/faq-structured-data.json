@@ -2,7 +2,7 @@
   "en": [
     {
       "q": "Do I need an embedding model?",
-      "a": "Not for recommendations from user actions alone, which need only the events. An embedding model is needed for similar content, search by meaning and items with no events yet. nvecd does not generate embeddings: the application encodes each item with its own model and sends the result to nvecd."
+      "a": "Not for recommendations from user actions alone, which need only the events. An embedding model is needed for similar content, search by meaning and items with no events yet. nvecd does not generate embeddings: the application encodes each item with any embedding model or hosted embedding API that returns a list of floats, and sends the result to nvecd."
     },
     {
       "q": "It's in-memory. What exactly do I lose on a crash or a power failure?",
@@ -24,7 +24,7 @@
   "ja": [
     {
       "q": "埋め込みモデルは必要ですか？",
-      "a": "ユーザーの行動だけで組むレコメンドなら不要です。必要なのはイベントだけです。内容が似ているアイテムを返す場合、意味で検索する場合、まだイベントのないアイテムにも答えを返す場合は埋め込みモデルが必要です。nvecd は埋め込みを生成しないので、アプリケーションが自前のモデルで各アイテムをエンコードし、その結果を nvecd に送ります。"
+      "a": "ユーザーの行動だけで組むレコメンドなら不要です。必要なのはイベントだけです。内容が似ているアイテムを返す場合、意味で検索する場合、まだイベントのないアイテムにも答えを返す場合は埋め込みモデルが必要です。nvecd は埋め込みを生成しないので、アプリケーションが浮動小数点数の並びを返す埋め込みモデルや埋め込み用のホスト型 API で各アイテムをエンコードし、その結果を nvecd に送ります。"
     },
     {
       "q": "インメモリですよね。クラッシュや停電で具体的に何を失いますか？",
