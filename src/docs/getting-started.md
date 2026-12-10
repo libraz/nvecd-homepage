@@ -397,7 +397,7 @@ replication_last_handover_result:
 END
 ```
 
-The `# Maintenance` section reports the decay, the background sweep, the eviction counters and the newest snapshot. A few values are worth reading against the session above:
+A few values in the `INFO` output are worth reading against the session above:
 
 | Field | Value | Why |
 |---|---|---|

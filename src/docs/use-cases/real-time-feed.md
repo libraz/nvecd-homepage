@@ -303,16 +303,17 @@ With `e` slots filled, the response is laid out as follows:
 
 What follows from this order:
 
-- The main result is a prefix of the answer without `explore=`. Matching scores between `SIM` and a single-seed `REC`, unchanged scores under `diversify=`, and the explain breakdown all hold for it.
+- The main result is the first rows of the answer without `explore=`, with the same scores and the same explain breakdown. Matching scores between `SIM` and a single-seed `REC`, and unchanged scores under `diversify=`, hold for it.
+- Exploration never shortens the answer. When fewer than the reserved number of slots fill, the main result keeps the remaining rows: the two blocks together hold `min(top_k, |main| + e)` rows.
+- No randomness is involved. The same state and the same request give the same response, except where the vector search itself samples: a flat scan with `similarity.sample_size` above 0 on a large store.
+
+::: details Edge cases and the other options
+
 - No exploration row is one of the `top_k` rows of the answer without `explore=`. An unpopular item that ranked past row `top_k − e` of that answer is cut from the main result and does not reappear in the exploration block.
 - A seed is never an exploration row, even with `exclude_seen=off`. Other items of the context can be, with `exclude_seen=off`, as the option means.
-- Exploration never shortens the answer. When fewer than the reserved number of slots fill, the main result keeps the remaining rows: the two blocks together hold `min(top_k, |main| + e)` rows.
 - When the pool is empty, or the seeds have no vectors, the exploration block is empty and the main result is the answer without `explore=`. A context that does not exist, or has no seeds, answers with no results and an empty exploration block.
 - With a ratio of 1 and enough candidates, the main result is empty.
 - Only the `similarity.max_top_k` items nearest to the query vector are examined. If fewer of them are in the pool than there are slots, fewer slots fill. Raising `max_popularity` or `similarity.max_top_k` widens that.
-- No randomness is involved. The same state and the same request give the same response, except where the vector search itself samples: a flat scan with `similarity.sample_size` above 0 on a large store.
-
-### Interaction with other options
 
 | Option | Effect on the exploration rows |
 |---|---|
@@ -323,6 +324,8 @@ What follows from this order:
 | `mode=`, `events_norm=`, `fusion_method=`, `adaptive=`, `max_seeds=` | Decide the main result only. The query vector comes from the seeds' vectors in every mode |
 | `explain=on` | Applies to the main result only |
 | `DEBUG` | `candidates` and `results` count the main result only, after the cut |
+
+:::
 
 ### What stays with the application
 

@@ -7,14 +7,14 @@ description: "Six end-to-end nvecd guides run against a live server: recommendat
 
 Pick the guide that matches what you want to build. Each one opens with the shortest command sequence for its case and the response it gets, then explains the detail. Every command in them was run against a live server.
 
-| What you want to build | What you send to nvecd | Guide |
-|---|---|---|
-| "Customers who bought this also bought", "readers of this article also read" | User actions only, such as views, purchases and clicks. No embedding model | [Recommendations](/docs/use-cases/recommendations) |
-| "Because you viewed this" on the next page of the same visit, for visitors who may not be logged in | User actions keyed by a session ID. No embedding model | [Within a session](/docs/use-cases/sessions) |
-| A "trending now" or best-seller list, the same for every visitor | User actions, plus a category for filtering. No embedding model | [Trending now](/docs/use-cases/trending) |
-| Similar products on a product page, including new products nobody has bought yet | User actions and product embeddings | [E-commerce](/docs/use-cases/e-commerce) |
-| A "for you" feed that follows what each user reacts to now | A continuous stream of views, likes and skips | [Real-time feed](/docs/use-cases/real-time-feed) |
-| A search box that finds documents by meaning, and related articles | Document embeddings only | [Semantic search](/docs/use-cases/semantic-search) |
+| What you want to build | What you send to nvecd | What you ask nvecd | Guide |
+|---|---|---|---|
+| "Customers who bought this also bought", "readers of this article also read" | User actions only, such as views, purchases and clicks. No embedding model | `SIM <item> mode=events` for an item, `REC <user> mode=events` for a user | [Recommendations](/docs/use-cases/recommendations) |
+| "Because you viewed this" on the next page of the same visit, for visitors who may not be logged in | User actions keyed by a session ID. No embedding model | `REC <session>`, with `TOP` when the visit has no history yet | [Within a session](/docs/use-cases/sessions) |
+| A "trending now" or best-seller list, the same for every visitor | User actions, plus a category for filtering. No embedding model | `TOP`, with `filter=` or `diversify=` | [Trending now](/docs/use-cases/trending) |
+| Similar products on a product page, including new products nobody has bought yet | User actions and product embeddings | `SIM <item>` in the default fusion mode, with `filter=` | [E-commerce](/docs/use-cases/e-commerce) |
+| A "for you" feed that follows what each user reacts to now | A continuous stream of views, likes and skips | `REC <user>` after each reaction | [Real-time feed](/docs/use-cases/real-time-feed) |
+| A search box that finds documents by meaning, and related articles | Document embeddings only | `SIMV` with the query's embedding, `SIM <item> mode=vectors` for related articles | [Semantic search](/docs/use-cases/semantic-search) |
 
 | Guide | What it covers after the short version |
 |---|---|

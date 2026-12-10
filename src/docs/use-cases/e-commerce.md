@@ -53,7 +53,7 @@ nvecd-cli -p 11017 SIM desk_lamp 5 filter=in_stock=true
 
 The rest of this guide covers scoring each kind of shopper action, storing product vectors, how fusion scores a candidate, adaptive weighting that follows each product's data density, and metadata filters. It assumes the co-occurrence model from the [recommendations guide](/docs/use-cases/recommendations).
 
-## 1. Engagement is not one signal {#engagement-is-not-one-signal}
+## Engagement is not one signal {#engagement-is-not-one-signal}
 
 A view, a cart addition and a purchase are all interactions. Treating them as one event type throws away the difference. `EVENT` carries an integer score in `[0, 100]`, and the co-occurrence contribution of a pair is the product of the two scores, so the gap between the tiers is amplified rather than averaged:
 
@@ -67,7 +67,7 @@ A context holds one state per item, and repeated `ADD`s add up to at most 100. A
 
 Use `ADD` for stream events of this kind. For a state a shopper toggles, such as a wishlist entry, use `SET`. Replaying a `SET` with the same `timestamp=` is idempotent while the context holds fewer than `context_buffer_size` states and has been neither evicted by `max_contexts` nor removed by `CTXDEL`.
 
-## 2. Storing product vectors {#storing-product-vectors}
+## Storing product vectors {#storing-product-vectors}
 
 nvecd does not produce embeddings. Encode each product with whatever model the catalogue already uses (an image encoder over the product photo, a text encoder over title and description, or a concatenation of both) and send the result:
 
@@ -97,7 +97,7 @@ Over TCP the equivalent is `METASET`, which takes comma-separated pairs:
 nvecd-cli -p 11017 METASET lamp category:lighting,in_stock:true
 ```
 
-## 3. Fusion {#fusion}
+## Fusion {#fusion}
 
 `mode=fusion` runs both searches and merges their results. How a candidate is scored depends on which sides returned candidates:
 
@@ -110,7 +110,7 @@ nvecd-cli -p 11017 METASET lamp category:lighting,in_stock:true
 
 The merge is a union. The vector search runs over the whole store, not over the event neighbours. A content-similar product that has never been co-purchased can therefore still surface, and so can a co-purchased product with no vector.
 
-## 4. Adaptive weighting {#adaptive-weighting}
+## Adaptive weighting {#adaptive-weighting}
 
 A fixed blend serves a mature catalogue and fails a new listing. A product stored yesterday has little purchase history. With none at all the vector side is used alone. Once a few co-purchases exist, though, a fixed `event_weight` gives those sparse event scores the same share of the blend as a mature product's.
 

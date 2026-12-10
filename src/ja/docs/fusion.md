@@ -307,5 +307,5 @@ END
 - [イベントと共起](/ja/docs/events-and-co-occurrence) - 共起のシグナルと `events_norm=` のオプション
 - [ベクトル検索](/ja/docs/vector-search) - 類似度のシグナルと距離尺度
 - [クエリキャッシュ](/ja/docs/caching) - `fusion_method=` と適応的な統合の設定がキャッシュキーに入る仕組み
-- [プロトコル](/ja/docs/protocol) - `SIM`、`REC`、`SIMV` のコマンド構文
+- [TCP プロトコル](/ja/docs/protocol) - `SIM`、`REC`、`SIMV` のコマンド構文
 - [設定](/ja/docs/configuration) - このページで挙げた `similarity` のキー

@@ -210,7 +210,7 @@ Co-occurrence scores grow without bound as contexts are added unless something r
 | Pruning by score | `events.min_support` | Disabled | Removes edges whose score falls below the threshold |
 | Pruning by rank | `events.max_neighbors_per_item` | Disabled | Keeps only the strongest neighbours of each item |
 
-Slower decay suits stable preferences; faster decay suits catalogues where relevance turns over quickly. Pruning drops what has already decayed into irrelevance. Leaving it disabled is fine for a small catalogue and not for a large one. The [real-time feed guide](/docs/use-cases/real-time-feed) has the settings that keep a high-write workload bounded.
+Slower decay suits stable preferences; faster decay suits catalogues where relevance turns over quickly. Pruning drops what has already decayed into irrelevance. Leaving it disabled is fine while `cooccurrence_bytes` in `INFO` stays well inside the memory budget. Set it when that value, or `cooccurrence_pairs` (each pair is counted once per direction), keeps growing after the catalogue has stopped growing. The [real-time feed guide](/docs/use-cases/real-time-feed) has the settings that keep a high-write workload bounded.
 
 ## What co-occurrence alone cannot do
 
@@ -248,7 +248,7 @@ METASET
 nvecd-cli -p 11017 REC alice 5 mode=events
 ```
 
-By default the answer excludes the items the context holds, including those removed with `DEL`, so the user is not recommended what they just viewed. A context with no usable history answers with no results rather than an error. `TOP` is the fallback for that case: it ranks items by the scores contexts currently hold for them.
+By default the answer excludes the items the context holds, including those removed with `DEL`, so the user is not recommended what they just viewed. A context with no usable history answers with no results rather than an error. `TOP` is the fallback for that case: it ranks items by popularity, the sum of the scores every context currently holds for them.
 
 ```bash
 nvecd-cli -p 11017 TOP 5

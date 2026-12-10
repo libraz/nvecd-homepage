@@ -67,7 +67,7 @@ nvecd-cli -p 11017 SIMV 3 0.90 0.25 0.12 0.05 filter=lang=en
 
 The query vector is not an item, so nothing is excluded from the result on identity grounds. A stored document whose vector equals the query is returned like any other candidate, at the top of the ranking.
 
-## 1. Indexing the corpus {#indexing-the-corpus}
+## Indexing the corpus {#indexing-the-corpus}
 
 nvecd does not produce embeddings. Encode each document with the model the application already uses and store the result under a stable identifier:
 
@@ -93,7 +93,7 @@ nvecd-cli -p 11017 METASET doc_indexing lang:en,year:2021
 nvecd-cli -p 11017 METASET doc_billing  lang:ja,year:2024
 ```
 
-## 2. Querying {#querying}
+## Querying {#querying}
 
 ```bash
 nvecd-cli -p 11017 SIMV 3 0.90 0.25 0.12 0.05
@@ -116,7 +116,7 @@ doc_billing 0.2613
 END
 ```
 
-## 3. `min_score` as a relevance cutoff {#min_score-as-a-relevance-cutoff}
+## `min_score` as a relevance cutoff {#min_score-as-a-relevance-cutoff}
 
 `SIMV` scores are raw metric values. Nothing normalises them, so under `cosine` they land in `[-1, 1]` and mean the same thing in every query the corpus ever serves. That is what makes an absolute threshold usable here. The same threshold on a fusion query would not be, because fusion rescales each result set to its own range.
 
@@ -140,7 +140,7 @@ nvecd-cli -p 11017 SIMV 3 min_score=0.8 0.90 0.25 0.12 0.05
 
 The comparison is inclusive. The cutoff is applied after retrieval: it removes results from the `top_k` that were found, and it does not cause more of them to be fetched. Choose the value by sampling real queries against the real corpus. The right threshold is a property of the encoder, not of nvecd.
 
-## 4. Scoping with a filter {#scoping-with-a-filter}
+## Scoping with a filter {#scoping-with-a-filter}
 
 ```bash
 nvecd-cli -p 11017 SIMV 3 'filter=lang=en,year>=2022' 0.90 0.25 0.12 0.05
@@ -160,7 +160,7 @@ Where the filter is checked depends on the index:
 | `flat` | On each row, before scoring it | Every row is scanned anyway |
 | An ANN index (`hnsw`, `ivf`) | On the candidates the index returns | Costs more per query: the search widens its fetch and retries until it has `top_k` surviving results or the index is exhausted |
 
-## 5. Index choice and recall {#index-choice-and-recall}
+## Index choice and recall {#index-choice-and-recall}
 
 `similarity.index_type` selects how a query finds its candidates:
 

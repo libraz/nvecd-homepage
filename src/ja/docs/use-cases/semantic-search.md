@@ -65,9 +65,9 @@ nvecd-cli -p 11017 SIMV 3 0.90 0.25 0.12 0.05 filter=lang=en
 (error) ARG Invalid float: filter=lang=en
 ```
 
-クエリベクトルはアイテムではないので、同一性を理由に結果から外れるものはありません。ベクトルがクエリと一致する保存済み文書も、ほかの候補と同じように、順位の先頭に返ります。
+クエリベクトルはアイテムではないので、`SIM` と違い、クエリ自身が結果から除かれることはありません。クエリと同じベクトルを持つ文書も、ほかの候補と同じように先頭に返ります。
 
-## 1. コーパスの投入 {#indexing-the-corpus}
+## コーパスの投入 {#indexing-the-corpus}
 
 nvecd は埋め込みを作りません。アプリケーションがすでに使っているモデルで各文書をエンコードし、その結果を安定した識別子のもとに保存します。
 
@@ -77,13 +77,13 @@ nvecd-cli -p 11017 VECSET doc_indexing 0.86 0.31 0.15 0.07
 nvecd-cli -p 11017 VECSET doc_billing  0.09 0.14 0.90 0.35
 ```
 
-ストアは最初に受理したベクトルで次元を確定し、それ以降の `VECSET` はその幅に一致していなければなりません。クエリベクトルも同じです。幅が違えば、埋められるのではなく拒否されます。
+ストアは最初に受理したベクトルで次元を確定し、それ以降の `VECSET` はその次元数に一致していなければなりません。クエリベクトルも同じです。次元数が違うベクトルは、補完されずに拒否されます。
 
 ```nvecd
 (error) ARG Query vector dimension mismatch: expected 4, got 3
 ```
 
-`vectors.index_presize_dimension` は近似インデックス（ANN）を事前に確保するための値で、幅を強制するものではありません。`vectors.distance_metric` は `cosine`（既定値）、`dot`、`l2` から選び、エンコーダが学習した前提に一致させます。コサイン類似度で学習したモデルを素の内積で順位づけると、長さの異なる文書に対して体系的に誤った答えが返ります。
+`vectors.index_presize_dimension` は近似インデックス（ANN）を事前に確保するための値で、次元数を強制するものではありません。`vectors.distance_metric` は `cosine`（既定値）、`dot`、`l2` から選び、エンコーダが学習した前提に一致させます。コサイン類似度で学習したモデルを素の内積で順位づけると、長さの異なる文書に対して体系的に誤った答えが返ります。
 
 検索を絞るために必要なものを付けます。
 
@@ -93,7 +93,7 @@ nvecd-cli -p 11017 METASET doc_indexing lang:en,year:2021
 nvecd-cli -p 11017 METASET doc_billing  lang:ja,year:2024
 ```
 
-## 2. 検索する {#querying}
+## 検索する {#querying}
 
 ```bash
 nvecd-cli -p 11017 SIMV 3 0.90 0.25 0.12 0.05
@@ -116,11 +116,11 @@ doc_billing 0.2613
 END
 ```
 
-## 3. 関連度の下限としての `min_score` {#min_score-as-a-relevance-cutoff}
+## 関連度の下限としての `min_score` {#min_score-as-a-relevance-cutoff}
 
 `SIMV` のスコアは距離尺度の素の値です。正規化は入らないので、`cosine` なら `[-1, 1]` に収まり、そのコーパスが扱うどの検索でも同じ意味を持ちます。ここで絶対的な閾値が使えるのはそのためです。統合検索の結果に同じ閾値を当てても意味を成しません。統合検索は結果セットごとに独自の範囲へ収め直すからです。
 
-検索ボックスが欲しいのは、何にも当たらないクエリに対する空の結果です。`top_k` だけでは、どれほど無関係でも最大 `top_k` 件が返るので、それは得られません。それを与えるのが `min_score` です。
+検索ボックスでは、どの文書にも当てはまらないクエリには 0 件を返したいところです。`top_k` だけでは、無関係な文書でも最大 `top_k` 件が返ります。`min_score` を使えば 0 件を返せます。
 
 | `min_score` | 落とされる行 |
 |---|---|
@@ -138,9 +138,9 @@ nvecd-cli -p 11017 SIMV 3 min_score=0.8 0.90 0.25 0.12 0.05
 2) doc_indexing (score: 0.9964)
 ```
 
-比較は以上判定です。下限は取得のあとに適用され、見つかった `top_k` 件から取り除くだけで、追加で取りに行くことはありません。値は実際のクエリを実際のコーパスに当てて決めてください。妥当な閾値はエンコーダの性質であって、nvecd の性質ではありません。
+スコアが `min_score` と等しい行は残ります。下限は取得のあとに適用され、見つかった `top_k` 件から取り除くだけで、追加で取りに行くことはありません。値は実際のクエリを実際のコーパスに当てて決めてください。妥当な閾値はエンコーダの性質であって、nvecd の性質ではありません。
 
-## 4. フィルタで範囲を絞る {#scoping-with-a-filter}
+## フィルタで範囲を絞る {#scoping-with-a-filter}
 
 ```bash
 nvecd-cli -p 11017 SIMV 3 'filter=lang=en,year>=2022' 0.90 0.25 0.12 0.05
@@ -160,7 +160,7 @@ nvecd-cli -p 11017 SIMV 3 'filter=lang=en,year>=2022' 0.90 0.25 0.12 0.05
 | `flat` | 各行を採点する前 | どのみち全行を走査します |
 | 近似インデックス（`hnsw`、`ivf`） | インデックスが返した候補に対して | 1 回あたりのコストが上がります。検索は `top_k` 件が残るかインデックスを汲み尽くすまで、取得件数を広げて再試行します |
 
-## 5. インデックスの選択と再現率 {#index-choice-and-recall}
+## インデックスの選択と再現率 {#index-choice-and-recall}
 
 `similarity.index_type` は、検索が候補をどう見つけるかを選びます。
 
@@ -239,7 +239,7 @@ for hit in search(encode("how to sort a large file"), top_k=3, min_score=0.8, me
 {"count":2,"dimension":4,"results":[{"id":"doc_sorting","score":0.9992},{"id":"doc_indexing","score":0.9964}],"status":"ok"}
 ```
 
-JSON 応答のスコアは、TCP 側が描画するのと同じ小数点以下 4 桁に丸めた同じ値です。JSON の数値なので末尾の 0 は省かれ、TCP の `0.9000` は JSON では `0.9` になります。
+JSON 応答のスコアは、TCP 側が出力するのと同じ小数点以下 4 桁に丸めた同じ値です。JSON の数値なので末尾の 0 は省かれ、TCP の `0.9000` は JSON では `0.9` になります。
 
 ## 制約
 
@@ -254,7 +254,7 @@ JSON 応答のスコアは、TCP 側が描画するのと同じ小数点以下 4
 - [ベクトル検索](/ja/docs/vector-search) - 距離尺度、インデックスの実装、検索経路の詳細
 - [既存のデータを取り込む](/ja/docs/operations#既存のデータを取り込む) - 手元にある埋め込みのコーパスを送る方法
 - [レプリケーション](/ja/docs/replication) - 検索のトラフィックをレプリカに分散する方法
-- [プロトコル](/ja/docs/protocol#simv) - `SIMV` のすべてのオプションとエラーメッセージ
+- [TCP プロトコル](/ja/docs/protocol#simv) - `SIMV` のすべてのオプションとエラーメッセージ
 - [設定](/ja/docs/configuration#vectors) - `vectors.*` と `similarity.*` のキーと、その既定値と範囲
 - [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で送る形式
 - [ベンチマーク](/ja/benchmarks) - インデックスごとの再現率の計測

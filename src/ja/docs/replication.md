@@ -540,7 +540,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 
 レプリケーションのリスナーは、クライアント用ポートと同じ `network.allow_cidrs` で接続元を許可し、一覧が空なら何も許可しません。`network.monitoring_allow_cidrs` は適用されません。
 
-- 一覧にない接続元には、コード `acl` の `refuse` フレームを待たずに 1 度だけ送ってから閉じます。この拒否は `connection_rejected_acl` としてログに出ます（拒否をどの頻度でログに出すかは [性能](/ja/docs/performance#info) を参照してください）。
+- 一覧にない接続元には、コード `acl` の `refuse` フレームを待たずに 1 度だけ送ってから閉じます。この拒否は `connection_rejected_acl` としてログに出ます（拒否をどの頻度でログに出すかは [パフォーマンス](/ja/docs/performance#info) を参照してください）。
 - 接続の枠を超えた接続元には、同じ方法で `capacity` を送ります。
 - リスナーは、クライアントの接続数の上限とは別に、最大 16 接続（`capacity` が報告する枠）を受け付けます。
 - `replication.timeout_ms` の間にハンドシェイクを送らない接続元は切断します。
@@ -587,7 +587,7 @@ replica0: addr=10.0.0.12:11019,state=streaming,acked_sequence=48230,lag_records=
 | 多段のレプリケーションはない | レプリカがフォローするのはプライマリで、別のレプリカではありません |
 | ハンドオーバーの移行先は IPv4 | `HANDOVER` は移行先を IPv4 アドレスで照合します |
 | 暗号化はない | [セキュリティ](#セキュリティ)を参照してください |
-| メモリの上限はノードごと | `memory.limit_mb` は、設定したノードでデータを増やす書き込みを拒否します。レプリカは自分の上限にかかわらず複製されたレコードを適用するので、レプリカにはプライマリ以上のメモリを用意します。書き込みを拒否しているプライマリは `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` を返します。[性能](/ja/docs/performance#メモリのサイジング)を参照してください |
+| メモリの上限はノードごと | `memory.limit_mb` は、設定したノードでデータを増やす書き込みを拒否します。レプリカは自分の上限にかかわらず複製されたレコードを適用するので、レプリカにはプライマリ以上のメモリを用意します。書き込みを拒否しているプライマリは `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb` を返します。[パフォーマンス](/ja/docs/performance#メモリのサイジング)を参照してください |
 
 ## 関連ページ
 
