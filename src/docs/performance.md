@@ -1,6 +1,6 @@
 ---
 title: "Performance Tuning - nvecd Search, Cache and Memory"
-description: "Tuning guide for nvecd: choosing a search mode and index type, sizing the event structures, the query cache, memory sizing and limits, and monitoring."
+description: "Tuning guide for nvecd: search mode and index type, event-structure sizing, the query cache, memory sizing and limits, monitoring, and slow queries."
 ---
 
 # Performance

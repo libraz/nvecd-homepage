@@ -1,6 +1,6 @@
 ---
 title: "設定リファレンス - nvecd の config.yaml"
-description: "nvecd の config.yaml のリファレンスです。events、vectors、similarity、snapshot、WAL、レプリケーション、API リスナー、ネットワーク ACL、ログ、キャッシュ、実行時の変更を扱います。"
+description: "nvecd の config.yaml のリファレンスです。events、vectors、similarity、snapshot、WAL、レプリケーション、API リスナー、ネットワーク ACL、ログ、キャッシュ、セキュリティ、実行時の変更を扱います。"
 ---
 
 # 設定

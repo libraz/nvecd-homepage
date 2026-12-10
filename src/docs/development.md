@@ -1,6 +1,6 @@
 ---
 title: "Development Guide - Building and Testing nvecd"
-description: "Working on nvecd itself: repository layout, the build loop, Makefile targets, test tiers, sanitizer and coverage builds, formatting, linting, and CI."
+description: "Working on nvecd itself: repository layout, build loop, Makefile targets, test tiers, sanitizer and coverage builds, formatting, linting, CI, conventions."
 ---
 
 # Development
