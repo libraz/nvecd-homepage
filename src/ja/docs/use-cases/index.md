@@ -9,9 +9,9 @@ nvecd の上にアプリケーションを組むための、端から端まで�
 
 | ガイド | 扱う内容 |
 |---|---|
-| [レコメンド](/ja/docs/use-cases/recommendations) | ベクトルも埋め込みモデルも使わず、操作イベントだけで組むレコメンド。 |
-| [EC サイト](/ja/docs/use-cases/e-commerce) | 関与度で重みづけしたイベント、商品の埋め込み、適応的な重みづけを伴う `mode=fusion`、メタデータフィルタ。 |
-| [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) | 高頻度の関与イベント、短い半減期、負のシグナル、メモリ使用量を抑える設定。 |
+| [レコメンド](/ja/docs/use-cases/recommendations) | ベクトルも埋め込みモデルも使わず、ユーザーの行動（閲覧・購入・クリックなど）のイベントだけで組むレコメンド。 |
+| [EC サイト](/ja/docs/use-cases/e-commerce) | 閲覧・カート追加・購入で重みを変えたイベント、商品の埋め込み、適応的な重みづけを伴う `mode=fusion`、メタデータフィルタ。 |
+| [リアルタイムフィード](/ja/docs/use-cases/real-time-feed) | 途切れずに届く閲覧・クリック・いいねのイベント、短い半減期、負のシグナル、メモリ使用量を抑える設定。 |
 | [意味検索](/ja/docs/use-cases/semantic-search) | 文書コーパスに対するクエリベクトルからの `SIMV` 検索、ANN 索引の選択、コーパス規模での再現率。 |
 
 最初に読むのは [レコメンド](/ja/docs/use-cases/recommendations) です。もっとも小さい構成で完結していて、残りの 3 本はその語彙を前提にしています。
