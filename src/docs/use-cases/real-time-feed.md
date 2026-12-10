@@ -1,5 +1,5 @@
 ---
-title: "nvecd real-time feed: decay, negative signals, bounded memory"
+title: Real-time feed ranking with decay and negative signals
 description: "Run an engagement-driven feed on nvecd: temporal decay, negative signals, memory bounds for heavy writes, popularity normalization, exploration slots."
 ---
 
