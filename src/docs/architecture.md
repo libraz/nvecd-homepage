@@ -9,7 +9,7 @@ nvecd is a single process holding all of its data in memory, serving two protoco
 
 ## Layer map
 
-<DocDiagram name="architecture" alt="The network layer, the dispatch layer, the domain stores, and the storage layer, with NvecdServer owning all of them" />
+<DocDiagram name="architecture" alt="The network, dispatch, search, store and storage layers, with NvecdServer owning every component and the schedulers, replication manager and memory guard beside them" />
 
 **Network.** Accepts connections, frames requests, and hands them to worker threads.
 
@@ -102,10 +102,10 @@ A fusion `SIM` takes this path.
 
 1. **Parse the filter.** A `filter=` argument becomes a `MetadataFilter`. Its presence changes the cache's search-type classification, since filtered and unfiltered results are not interchangeable.
 2. **Check the cache.** A `SIM` carrying `exclude=` or `explain=on` skips the cache entirely. Otherwise the key is derived from:
-   - the query ID, `top_k`, the mode, the adaptive flag and the fusion method;
+   - the query ID, `top_k`, the mode, the adaptive flag, the `events_norm` choice and the fusion method;
    - the filter expression;
    - the `diversify=` cap, which, like a filter, makes the query a filtered search;
-   - four generation counters: the co-occurrence generation, the vector generation, the metadata generation and the dataset generation.
+   - five generation counters: the co-occurrence generation, the vector generation, the metadata generation, the dataset generation and the popularity generation.
 
    Because a generation is part of the key, a mutation that bumps one makes every affected key unreachable; the old entries need not be found and deleted. On a hit the result is returned directly, with `min_score` applied on the way out.
 3. **Run both signals.** The engine oversamples to three times the requested `top_k`, clamped to `similarity.max_top_k`. It runs the co-occurrence search and the vector search independently over the full store. The two are additive, not an intersection: an item that is content-similar but has never co-occurred still surfaces. The metadata filter is applied inside each search as candidates are gathered, and nowhere after it.
@@ -123,7 +123,7 @@ A fusion `SIM` takes this path.
    - its cost reaches `cache.min_query_cost_ms`;
    - its search type is enabled;
    - the cache is still the published instance;
-   - all four generation counters still hold the values captured at step 2.
+   - all five generation counters still hold the values captured at step 2.
 
    A result computed against state that has since changed is discarded rather than cached.
 
@@ -174,7 +174,7 @@ Both snapshot modes acquire all four store locks at once, in the store order abo
 | Atomic | Ordering and reason |
 |---|---|
 | Counters that only need to be monotonic: the per-command statistics, the connection counts, the cache's hit and miss counters | Relaxed ordering |
-| The four generation counters and the lifecycle flags (`loading`, `read_only`, `durability_failed`) | Acquire/release ordering, because a reader must see the state the writer published before bumping them |
+| The five generation counters and the lifecycle flags (`loading`, `read_only`, `durability_failed`) | Acquire/release ordering, because a reader must see the state the writer published before bumping them |
 | The published cache pointer | Atomic so that enabling or disabling the cache never requires a lock on the query path |
 | A cache entry's invalidation flag | Atomic so it can be set without taking the cache's write lock |
 
@@ -252,3 +252,11 @@ Some conditions are answered before a handler is reached:
 | `PERSISTENCE` | After a durability failure latched the fail-stop |
 
 The full list is under [Refusals by server state](/docs/protocol#refusals-by-server-state).
+
+## See also
+
+- [TCP protocol](/docs/protocol) - every command the dispatch layer routes, with its replies and errors
+- [Operations](/docs/operations) - running, monitoring and stopping a server
+- [Persistence](/docs/persistence) - the snapshots and the WAL the storage layer writes
+- [Replication](/docs/replication) - what the replication manager does on a primary and on a replica
+- [Development](/docs/development) - building from source and running the tests

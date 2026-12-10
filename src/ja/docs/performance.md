@@ -15,7 +15,7 @@ description: "nvecd のチューニングガイドです。検索モードと索
 |---|---|---|
 | `mode=vectors` | ベクトルストアのみ | 距離のスキャン、または ANN 索引の参照 |
 | `mode=events` | 共起索引のみ | 対象アイテムの近傍集合の参照 |
-| `mode=fusion` | 両方を配分して合成 | 上の 2 つの合計に、合成の分を加えたもの |
+| `mode=fusion` | 両方を配分して統合 | 上の 2 つの合計に、統合の分を加えたもの |
 
 共起検索のコストは対象アイテムが蓄えた近傍の数で決まり、コーパスサイズには依存しないため、コーパスが大きくなっても安いままです。ベクトル検索はスキャンするベクトル数に比例します。統合検索は両方のコストを払います。
 
@@ -316,7 +316,7 @@ ANN 索引は、それとは別に確保される領域です。
 
 | 制限状態の間 | 動作 |
 |---|---|
-| データを増やす書き込み（`EVENT ADD`、`EVENT SET`、`VECSET`、`METASET`） | `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`（HTTP では `507`）で拒否する |
+| データを増やす書き込み（`EVENT ADD`、`EVENT SET`、`VECSET`、`METASET`） | `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`（HTTP では `507`）で拒否する |
 | 削除（`EVENT DEL`、`VECDEL`、`ITEMDEL`、`CTXDEL`） | 処理する |
 | 読み取りとスナップショット | 処理する |
 | アロケーター（glibc のビルド） | 空きページを返すよう求める。上限に達したときに 1 回、その後は 30 秒ごと |
@@ -432,7 +432,7 @@ curl http://localhost:8080/metrics
 
 ### ヘルスエンドポイント
 
-エンドポイントは 4 つあります。いずれもコマンドの計数対象外なので、プローブしてもカウンタは動きません。
+エンドポイントは 5 つあります。いずれもコマンドの計数対象外なので、プローブしてもカウンタは動きません。
 
 | エンドポイント | 用途 |
 |---|---|
@@ -440,6 +440,7 @@ curl http://localhost:8080/metrics
 | `GET /health/live` | 生存プローブ。プロセスが動いている間は 200 |
 | `GET /health/ready` | 準備プローブ。準備できていれば 200、スナップショットの読み込み中は 503 |
 | `GET /health/detail` | コンポーネントごとの状態、稼働時間、イベントストア・ベクトルストア・共起索引の件数 |
+| `GET /health/primary` | 書き込みの振り分け。書き込みを受けるノードでは 200、それ以外では 503 |
 
 ::: tip ロードバランサーには /health/ready
 
@@ -495,3 +496,10 @@ ls -l /var/lib/nvecd/snapshots/
 ```
 
 実際に運用する規模のデータを入れたサーバーに対して実行してください。`fork` モードでは、保存を fork した子プロセスが行います。そのため、往復時間は書き込みのコストではなく fork のコストに近く、ファイルはコマンドが返った後に現れます。保存が進行中かどうかは `DUMP STATUS` が報告します。モードの違いは [永続化](/ja/docs/persistence) を参照してください。
+
+## 関連ページ
+
+- [ベンチマーク](/ja/benchmarks) - 検索、再現率、取り込みの計測値
+- [設定](/ja/docs/configuration) - ここで調整するキーと、そのデフォルト値と範囲
+- [運用](/ja/docs/operations) - 動作中のサーバーでのメモリと拒否の監視
+- [アーキテクチャ](/ja/docs/architecture) - ここでのコストが生じるスレッドとロック

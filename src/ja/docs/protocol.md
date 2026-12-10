@@ -252,7 +252,7 @@ OK EVENT
 VECSET <id> <f1> <f2> ... <fN>
 ```
 
-`<id>` のベクトルを登録または置換します。次元は浮動小数点トークンの個数です。ストアがすでに使っている次元と一致しなければならず、その次元は最初に保存されたベクトルが確定させます。`vectors.index_presize_dimension` は、ANN 索引の事前サイズを決めるだけです。
+`<id>` のベクトルを登録または置換します。次元は浮動小数点トークンの個数です。ストアがすでに使っている次元と一致しなければならず、その次元は最初に保存されたベクトルが確定させます。`vectors.index_presize_dimension` は、ANN 索引の事前サイズを決めるだけです。4096 を超える次元は `Vector dimension exceeds maximum of 4096` で拒否されます。
 
 `<id>` は `EVENT` のアイテム ID と同じ識別子の規則に従います。空白区切りのコマンドでは違反を送れないため、拒否に届くのは JSON 面からで、そこでは 400 になり、何も保存もログ記録もされません。
 
@@ -491,7 +491,7 @@ SIM <id> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>] 
 
 `min_score=` は検索の後に適用されるので、結果集合を広げず、削ります。指定しなければどの行も削らないため、スコアが負の行も返ります。`min_score=0` なら、スコアが 0 以上の行を残します。
 
-`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気度で割ります。何とでも共起するアイテムが、量だけで特定の近傍より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
+`events_norm=popularity` は、候補を順位付けする前に、各共起スコアを、それが結ぶ 2 つのアイテムの人気で割ります。何とでも共起するアイテムが、量だけで特定の近傍より上に来ることはなくなります。式は [イベントと共起](/ja/docs/events-and-co-occurrence) にあります。変わるのは `events` モードと、`fusion` のイベント側です。
 
 `fusion_method=rrf` は、[統合検索](/ja/docs/fusion) で説明するとおり、2 つのリストを正規化スコアではなく順位で混ぜます。変わるのは `mode=fusion` だけです。
 
@@ -636,7 +636,7 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 | モード | 候補のスコア |
 |---|---|
 | `events` | すべてのシードについて、シードの重みと、そのシードと候補の共起スコアの積を足した値。各シードの近傍リスト全体を対象に足すので、候補のスコアは `top_k` に左右されない |
-| `vectors` | ベクトルを持つシードが 1 つなら、`SIM` と同じくそのベクトルをそのまま使う。複数あれば、それらのベクトルの重み付き平均（距離関数が cosine なら、各ベクトルを先に単位長にそろえる）をクエリにして、`SIMV` と同じように検索する |
+| `vectors` | ベクトルを持つシードが 1 つなら、`SIM` と同じくそのベクトルをそのまま使う。複数あれば、それらのベクトルの重み付き平均（距離尺度が cosine なら、各ベクトルを先に単位長にそろえる）をクエリにして、`SIMV` と同じように検索する |
 | `fusion` | 両方のリストを `SIM` と同じソースごとの深さで切り、同じ方法で混ぜる。`adaptive=on` の成熟度は、シードの正の近傍数を同じ重みで足して求める |
 
 `exclude_seen=` は、コンテキスト自身のアイテムを返してよいかを決めます。
@@ -773,7 +773,7 @@ END
 ブロックは結果の行ごとに 1 行で、順序も同じです。
 
 - その行についてソースが候補を出さなかった成分は省きます。
-- `event_score_normalized` と `vector_score_normalized` は混合に使った値です。単一ソースの結果では生のスコアと同じです。
+- `event_score_normalized` と `vector_score_normalized` は統合に使った値です。単一ソースの結果では生のスコアと同じです。
 - 重みは適応的な重み付けを反映した実効値です。
 - `REC` では `seeds=` がイベントスコアに寄与したシードを、寄与の大きい順（同点なら ID の昇順）に並べます。イベント側の寄与がない行には付きません。
 - シードはフィルタに合わなくても並びます。フィルタが適用されるのは候補で、シードではないためです。
@@ -783,7 +783,7 @@ END
 
 ### `explore=`
 
-`REC` の `explore=<ratio>:<max_popularity>` は、探索のための枠を確保します。答えのうち最大 `min(top_k, floor(top_k × ratio + 0.5))` 行を、ベクトルを持ち人気度が `max_popularity` 以下のアイテムに割り当てます。どのアイテムを選ぶかは、コンテキストとの類似度で決まります。候補の集め方、枠の埋め方、人気度が何を表し何を表さないかは [リアルタイムフィード](/ja/docs/use-cases/real-time-feed#探索枠) で説明しています。
+`REC` の `explore=<ratio>:<max_popularity>` は、探索のための枠を確保します。答えのうち最大 `min(top_k, floor(top_k × ratio + 0.5))` 行を、ベクトルを持ち人気が `max_popularity` 以下のアイテムに割り当てます。どのアイテムを選ぶかは、コンテキストとの類似度で決まります。候補の集め方、枠の埋め方、人気度が何を表し何を表さないかは [リアルタイムフィード](/ja/docs/use-cases/real-time-feed#探索枠) で説明しています。
 
 | 部分 | 範囲 |
 |---|---|
@@ -857,9 +857,18 @@ ERROR ARG Invalid filter condition: bogus
 
 ### 引用符
 
-値を二重引用符で囲めるのは、`METASET` の組のトークン、`filter=` の値、`exclude=` の値の 3 か所です。引用符で囲むと、引用符なしの文法が予約している空白、`,`、`|`、`(`、`)`、`"` を値に含められます。
+引用符で囲むと、引用符なしの文法が予約している空白、`,`、`|`、`(`、`)`、`"` を値に含められます。囲めるのは値だけで、位置は次の 4 種類に限られます。キーとフィールドは囲めません。
 
-それ以外の場所の `"` は、普通のバイトです。位置引数の ID `sku:"42"` は、引用符を含むそのままのバイト列です。`mode="events"` は `Invalid mode value: "events" (must be events, vectors or fusion)` になります。
+| 位置 | 引用符 | 先頭の `"` の扱い | 例 |
+|---|---|---|---|
+| `METASET` のキー | 不可 | `Quoted value is not allowed here` | `"zip":007` |
+| `METASET` の値 | 可 | 引用符を開く | `zip:"007"` |
+| `filter=` のフィールド | 不可 | `Quoted value is not allowed here` | `filter="title"=x` |
+| `filter=` の値 | 可 | 引用符を開く | `filter=title="red shoes"` |
+| `in(...)` と `nin(...)` の要素 | 可 | 引用符を開く | `filter=tag=in("a b"\|c)` |
+| `exclude=` の要素 | 可 | 引用符を開く | `exclude="a\|b"\|c` |
+| 位置引数の ID | 不可 | 普通のバイトとして ID に残る | `sku:"42"` |
+| その他のオプションの値 | 不可 | 普通のバイトとして値に残る | `mode="events"` は `Invalid mode value: "events" (must be events, vectors or fusion)` |
 
 ```nvecd
 > METASET item1 zip:"007",title:"red shoes"
@@ -873,7 +882,6 @@ END
 - `"` が引用符を開くのは、値の先頭のバイトであるとき、または直前のバイトが `:`、`=`、`|`、`,`、`(` のいずれかであるときです。それ以外の `"` は普通のバイトです。
 - 引用符の内側では空白でトークンが分かれず、`,`、`|`、`(` も意味を持ちません。エスケープは `\"` と `\\` だけで、次のエスケープされていない `"` で閉じます。それ以外のバックスラッシュの並びは `Invalid escape in quoted value` です。
 - 閉じ引用符の後ろは、トークンの終わりか、`,`、`|`、`)` が続きます。それ以外は `Unexpected text after quoted value` で、引用符の内側で行が終わると `Unterminated quoted value` です。
-- 引用符で囲めるのは、`METASET` の値、`filter=` の値（`in(...)` と `nin(...)` の各要素を含みます）、`exclude=` の要素です。`METASET` のキーや `filter=` のフィールドの位置で引用符を開くと `Quoted value is not allowed here` で、キーは引用符で囲めません。
 - 引用符で囲んだ値は常に文字列です。`zip:"007"` は文字列 `007` を保存し、`price="10"` は整数の 10 ではなく文字列 `10` に一致します。`""` は空文字列で、`in("")` は要素として受け付けますが、`exclude=""` は空の ID なので `exclude contains an empty ID` で拒否されます。
 
 クライアントが送るのは引用符付きの形で、保存される値は引用符を外した形です。`# EXPLAIN` の `seeds=` に載る ID にも同じエスケープが使われます。
@@ -1059,7 +1067,7 @@ END
 |---|---|
 | `decay_runs` | 起動以降に適用した、係数が 1 未満の減衰の回数。停止後の追い付きは 1 回と数え、WAL から再生した減衰も数えます |
 | `decay_last_duration_ms` | 直近の減衰が索引を排他的に握っていた時間。読み手が待たされた最長の時間にあたります |
-| `decay_last_timestamp` | 直近の減衰の Unix 時刻。一度も減衰していなければ 0 |
+| `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の tick は減衰せずにこの時刻だけを設定し、それより前は 0 |
 | `cooccurrence_pairs` | 保存されている有向の辺の数。掃除がまだ消していない閾値未満の辺も含むので、ペア 1 組は 2 と数えます |
 | `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
 | `cooccurrence_sweep_removed` | 掃除が消した辺の数 |
@@ -1844,3 +1852,10 @@ $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
 1) cold1 (score: 0.6100)
 2) cold2 (score: 0.5800)
 ```
+
+## 関連ページ
+
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で使う方法
+- [クライアントライブラリ](/ja/docs/client-library) - このプロトコルの C と C++ のクライアント
+- [設定](/ja/docs/configuration) - これらのコマンドが使うデフォルト値を決めるキー
+- [はじめての操作](/ja/docs/getting-started) - これらのコマンドを使う最初のセッション

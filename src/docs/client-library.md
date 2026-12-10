@@ -1108,3 +1108,9 @@ lib.nvecdclient_destroy(client)
 A metadata value passed with `is_string` set to `0` is sent bare, so it must not be empty or contain a space or a double quote.
 
 Other FFI layers follow the same rules: declare every signature, honour the ownership table, and read `nvecdclient_get_last_error_code(handle)` and `nvecdclient_get_last_error(handle)` immediately after a failure. The header is the reference for what a binding has to declare.
+
+## See also
+
+- [TCP protocol](/docs/protocol) - the commands the client sends, with their replies and errors
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
+- [Installation](/docs/installation) - building the library, its headers and the CMake and pkg-config files from source

@@ -252,7 +252,7 @@ An event for an item that `ITEMDEL` deleted is answered `OK EVENT` and then drop
 VECSET <id> <f1> <f2> ... <fN>
 ```
 
-Registers or replaces the vector for `<id>`. The dimension is the number of float tokens. It must match the dimension the store is already using, and the first stored vector fixes that dimension. `vectors.index_presize_dimension` only pre-sizes the ANN index.
+Registers or replaces the vector for `<id>`. The dimension is the number of float tokens. It must match the dimension the store is already using, and the first stored vector fixes that dimension. `vectors.index_presize_dimension` only pre-sizes the ANN index. A dimension above 4096 is refused with `Vector dimension exceeds maximum of 4096`.
 
 `<id>` follows the same identifier rule as an `EVENT` item ID. A space-delimited command cannot violate it, so a rejection is reached through the JSON surface, where it is a 400 and nothing is stored or logged.
 
@@ -851,9 +851,18 @@ An item with no metadata is evaluated as an empty metadata map. It fails every c
 
 ### Quoting
 
-A value may be double-quoted in three places: the pair token of `METASET`, the value of `filter=` and the value of `exclude=`. Quoting lets a value carry a space, `,`, `|`, `(`, `)` or `"`, which the unquoted grammar reserves.
+Quoting lets a value carry a space, `,`, `|`, `(`, `)` or `"`, which the unquoted grammar reserves. Only values can be quoted, and only in four positions; keys and fields cannot:
 
-Everywhere else a `"` is an ordinary byte. A positional ID such as `sku:"42"` is plain bytes with the quotes in it, and `mode="events"` is `Invalid mode value: "events" (must be events, vectors or fusion)`.
+| Position | May be quoted | A leading `"` there | Example |
+|---|---|---|---|
+| `METASET` key | no | `Quoted value is not allowed here` | `"zip":007` |
+| `METASET` value | yes | opens a quote | `zip:"007"` |
+| `filter=` field | no | `Quoted value is not allowed here` | `filter="title"=x` |
+| `filter=` value | yes | opens a quote | `filter=title="red shoes"` |
+| `in(...)` or `nin(...)` member | yes | opens a quote | `filter=tag=in("a b"\|c)` |
+| `exclude=` entry | yes | opens a quote | `exclude="a\|b"\|c` |
+| positional ID | no | an ordinary byte, kept in the ID | `sku:"42"` |
+| any other option value | no | an ordinary byte, kept in the value | `mode="events"` is `Invalid mode value: "events" (must be events, vectors or fusion)` |
 
 ```nvecd
 > METASET item1 zip:"007",title:"red shoes"
@@ -867,7 +876,6 @@ END
 - A `"` opens a quote when it is the first byte of the value or follows one of `:`, `=`, `|`, `,` and `(`. Any other `"` is an ordinary byte.
 - Inside a quote a space does not end the token, and `,`, `|` and `(` carry no meaning. The escapes are `\"` and `\\`; the next unescaped `"` closes the quote. Any other backslash sequence is `Invalid escape in quoted value`.
 - After the closing quote the token ends or continues with `,`, `|` or `)`. Anything else is `Unexpected text after quoted value`, and a line that ends inside a quote is `Unterminated quoted value`.
-- A quoted value may be a `METASET` value, a `filter=` value (including each member of `in(...)` and `nin(...)`) or an `exclude=` entry. A quote at a `METASET` key or a `filter=` field is `Quoted value is not allowed here`: keys cannot be quoted.
 - A quoted value is always a string: `zip:"007"` stores the string `007`, and `price="10"` matches the string `10` and not the integer 10. `""` is the empty string, which `in("")` accepts as a member, while `exclude=""` is an empty ID and is refused as `exclude contains an empty ID`.
 
 The text a client sends is the quoted form; the stored value is the unquoted one. `# EXPLAIN` writes a `seeds=` ID with the same escapes.
@@ -1053,7 +1061,7 @@ The `# Maintenance` section reports the background work on the co-occurrence ind
 |---|---|
 | `decay_runs` | decays applied with a factor below 1 since start; a catch-up after downtime counts once, and decays replayed from the WAL count |
 | `decay_last_duration_ms` | how long the newest decay held the index exclusively, which is the longest a reader waited on it |
-| `decay_last_timestamp` | Unix time of the newest decay, 0 when none was applied |
+| `decay_last_timestamp` | Unix time the decay schedule last advanced to; the first tick sets it without decaying, and it is 0 before that |
 | `cooccurrence_pairs` | directed edges stored, including those below the threshold that the sweep has not removed yet, so each pair counts twice |
 | `cooccurrence_sweep_passes` | complete passes of the background sweep over the index |
 | `cooccurrence_sweep_removed` | edges the sweep removed |
@@ -1838,3 +1846,10 @@ $ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
 1) cold1 (score: 0.6100)
 2) cold2 (score: 0.5800)
 ```
+
+## See also
+
+- [HTTP API](/docs/http-api) - the same commands as JSON over HTTP
+- [Client library](/docs/client-library) - the C and C++ client for this protocol
+- [Configuration](/docs/configuration) - the keys behind the defaults these commands use
+- [Getting started](/docs/getting-started) - a first session with these commands

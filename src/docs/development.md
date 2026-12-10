@@ -358,3 +358,9 @@ Error codes are partitioned by module, and a new module takes an unused band rat
 Every new code in the enumeration must have at least one construction site. `docs_contract_test` fails on a code that nothing can produce, apart from a fixed list of codes it carries that may only shrink, so a code added ahead of the code path that raises it breaks the suite.
 
 Comments and identifiers are English. Failures propagate as `Expected<T, Error>` rather than exceptions, so a new function that can fail returns one rather than signalling out of band.
+
+## See also
+
+- [Installation](/docs/installation) - installing a released package instead of building
+- [Architecture](/docs/architecture) - the components, threads and locks the source tree implements
+- [Performance](/docs/performance) - what each operation costs and how to measure a build

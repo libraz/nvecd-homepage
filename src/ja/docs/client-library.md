@@ -96,8 +96,8 @@ config.recv_buffer_bytes = 65536;
 
 | 項目 | 型 | 既定値 | 意味 |
 |---|---|---|---|
-| `host` | `std::string` | `"127.0.0.1"` | サーバのホスト名または IPv4 アドレス |
-| `port` | `uint16_t` | `11017` | サーバのポート |
+| `host` | `std::string` | `"127.0.0.1"` | サーバーのホスト名または IPv4 アドレス |
+| `port` | `uint16_t` | `11017` | サーバーのポート |
 | `timeout_ms` | `uint32_t` | `5000` | 送受信のタイムアウト |
 | `recv_buffer_bytes` | `uint32_t` | `65536` | 受信バッファのバイト数 |
 | `unix_socket_path` | `std::string` | `""` | Unix ドメインソケットのパス |
@@ -124,7 +124,7 @@ config.unix_socket_path = "/var/run/nvecd.sock";
 
 `NvecdClientConfig_C` にも `unix_socket_path` の欄があり、`NULL` または空文字列なら TCP です。
 
-サーバが `security.requirepass` を設定している場合は、接続後、最初の書き込みコマンドか管理コマンドの前に `Auth`（または `nvecdclient_auth()`）を一度呼びます。認証は接続に属するため、再接続したときは改めて行う必要があります。
+サーバーが `security.requirepass` を設定している場合は、接続後、最初の書き込みコマンドか管理コマンドの前に `Auth`（または `nvecdclient_auth()`）を一度呼びます。認証は接続に属するため、再接続したときは改めて行う必要があります。
 
 `readonly_retry_ms` は、プライマリが移る場面に備えるものです。詳細は[レプリケーション](/ja/docs/replication#役割の切り替え中のクライアント)を参照してください。この値は `ClientConfig` または `NvecdClientConfig_C` でだけ、クライアントを作る前に設定します。動作中のクライアントは値を保持し続けます。
 
@@ -140,7 +140,7 @@ config.unix_socket_path = "/var/run/nvecd.sock";
 
 拒否は何かが適用される前に返るため、再送で書き込みが二重に適用されることはありません。
 
-`readonly_retry_ms` の期限を過ぎると、コマンドは `ErrorCode::kReadOnly` で失敗し、クライアントは切断されたままになります。メッセージは、サーバの文面に ` (retried for <n> ms)` を続けたものです。`<n>` は経過時間をミリ秒の整数で表した値です。
+`readonly_retry_ms` の期限を過ぎると、コマンドは `ErrorCode::kReadOnly` で失敗し、クライアントは切断されたままになります。メッセージは、サーバーの文面に ` (retried for <n> ms)` を続けたものです。`<n>` は経過時間をミリ秒の整数で表した値です。
 
 ```text
 Replica; writes go to the primary (retried for 2000 ms)
@@ -194,9 +194,9 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 | `kSet` | スコアつき | 0〜100 の範囲 |
 | `kDel` | 3 引数のオーバーロード | なし |
 
-種別に合わないオーバーロードを使うと、`ErrorCode::kInvalidClientArgument` とサーバの引数個数の文面（`EVENT ADD requires 4-5 arguments: ...`、`EVENT DEL requires 3-4 arguments: ...`）でローカルに拒否されます。
+種別に合わないオーバーロードを使うと、`ErrorCode::kInvalidClientArgument` とサーバーの引数個数の文面（`EVENT ADD requires 4-5 arguments: ...`、`EVENT DEL requires 3-4 arguments: ...`）でローカルに拒否されます。
 
-`EventOptions::timestamp` は、イベントの時刻を秒で指定します。未設定か `0` なら、サーバが時刻を付けます。`SET` と `DEL` には、アイテムの状態より古い時刻は付きません。
+`EventOptions::timestamp` は、イベントの時刻を秒で指定します。未設定か `0` なら、サーバーが時刻を付けます。`SET` と `DEL` には、アイテムの状態より古い時刻は付きません。
 
 ```cpp
 client.Event("user_alice", EventType::kAdd, "item1", 90);
@@ -233,9 +233,9 @@ client.Metaset("item1", {});  // clear
 
 `Vecdel` は `VECDEL` を送り、ベクトルとその ANN エントリを削除します。アイテムのメタデータとイベントは残り、ベクトルのないアイテムでも成功します。
 
-`Itemdel` は `ITEMDEL` を送り、アイテムをすべてのストアから恒久的に削除します。以後、サーバはその ID への `Vecset` と `Metaset` を拒否し、そのイベントを捨てます。コマンドの説明は [TCP プロトコル](/ja/docs/protocol)にあります。
+`Itemdel` は `ITEMDEL` を送り、アイテムをすべてのストアから恒久的に削除します。以後、サーバーはその ID への `Vecset` と `Metaset` を拒否し、そのイベントを捨てます。コマンドの説明は [TCP プロトコル](/ja/docs/protocol)にあります。
 
-`Ctxdel` は `CTXDEL` を送ります。コンテキストのアイテムごとの状態を取り除き、共起と人気度に加えた分を差し引きます。サーバがそのコンテキストを知っていたかどうかにかかわらず成功します。コストは、コンテキストの状態数の 2 乗に比例して増えます。
+`Ctxdel` は `CTXDEL` を送ります。コンテキストのアイテムごとの状態を取り除き、共起と人気に加えた分を差し引きます。サーバーがそのコンテキストを知っていたかどうかにかかわらず成功します。コストは、コンテキストの状態数の 2 乗に比例して増えます。
 
 `Ctxget` は `CTXGET` を送り、コンテキストが持つアイテムごとに `ContextState` をひとつ、変化が古い順に返します。未知のコンテキストは空のベクタになります。
 
@@ -247,7 +247,7 @@ struct ContextState {
 };
 ```
 
-コンテキスト、アイテム、ベクトルの ID は、サーバの識別子の規則に従います。空でなく、空白と制御文字を含んではいけません。不正な ID は、後ろの引数が黙ってずれるのではなく、`kInvalidClientArgument` でローカルに拒否されます。
+コンテキスト、アイテム、ベクトルの ID は、サーバーの識別子の規則に従います。空でなく、空白と制御文字を含んではいけません。不正な ID は、後ろの引数が黙ってずれるのではなく、`kInvalidClientArgument` でローカルに拒否されます。
 
 すべての文字列引数は、行プロトコルが運べないバイト（NUL、CR、LF）についても検査されます。
 
@@ -265,9 +265,9 @@ struct ContextState {
 | メソッド | `SearchMode` |
 |---|---|
 | `Sim`、`Rec` | 必須。`kEvents`、`kVectors`、`kFusion` のいずれか。常に `mode=` を送る |
-| `Simv`、`Top` | なし。ベクトル検索と人気度検索には、順位づけの方法がひとつしかない |
+| `Simv`、`Top` | なし。ベクトル検索と人気による検索には、順位づけの方法がひとつしかない |
 
-オプションの型は互いを拡張しているため、各欄はサーバが受け付けるコマンドにだけ存在します。
+オプションの型は互いを拡張しているため、各欄はサーバーが受け付けるコマンドにだけ存在します。
 
 | 型 | 追加するもの | 使うコマンド |
 |---|---|---|
@@ -276,7 +276,7 @@ struct ContextState {
 | `SimOptions`（`SimvOptions` を拡張） | `adaptive`、`explain`、`events_norm`、`fusion_method` | `Sim` と、以下すべて |
 | `RecOptions`（`SimOptions` を拡張） | `max_seeds`、`exclude_seen`、`explore` | `Rec` |
 
-未設定の省略可能な欄はコマンドから省かれ、サーバの既定値が有効なままになります。各欄は次のとおりです。
+未設定の省略可能な欄はコマンドから省かれ、サーバーの既定値が有効なままになります。各欄は次のとおりです。
 
 | 欄 | 値と効果 |
 |---|---|
@@ -291,9 +291,9 @@ struct ContextState {
 | `max_seeds` | スコアが正のコンテキストのアイテムを新しい順に取り、その数だけをシードにする。未設定ならすべてを使う |
 | `exclude_seen` | コンテキストが持つアイテムを、スコア 0 のものも含めてすべて結果から除く。未設定ならオン |
 
-`events_norm` と `fusion_method` の値の意味は、[フュージョン](/ja/docs/fusion)と[イベントと共起](/ja/docs/events-and-co-occurrence)にあります。
+`events_norm` と `fusion_method` の値の意味は、[統合検索](/ja/docs/fusion)と[イベントと共起](/ja/docs/events-and-co-occurrence)にあります。
 
-3 つの欄は、特定のモードでだけ効きます。それ以外の組み合わせは、`kInvalidClientArgument` とサーバの文面でローカルに拒否されます。
+3 つの欄は、特定のモードでだけ効きます。それ以外の組み合わせは、`kInvalidClientArgument` とサーバーの文面でローカルに拒否されます。
 
 | 欄 | 使えるモード | それ以外のときの拒否文面 |
 |---|---|---|
@@ -316,7 +316,7 @@ auto found = client.Sim("item1", 10, SearchMode::kFusion, options);
 |---|---|
 | `results` | `SearchResultItem` の行（`id`、`score`）。スコアの高い順です。履歴のないコンテキストはエラーではなく、空の `results` になります |
 | `explain` | `explain` を要求したときは行ごとに `Explain` をひとつ、それ以外は空 |
-| `explored` | `explore` を要求し、サーバが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主の行だけが入ります |
+| `explored` | `explore` を要求し、サーバーが探索するものを見つけたときの `# EXPLORE` ブロックの `SearchResultItem` の行。それ以外は空です。`results` には主の行だけが入ります |
 | `debug` | `std::optional<DebugInfo>`。デバッグモードが有効な間だけ設定されます |
 
 `Explain` は次を持ちます。
@@ -454,7 +454,7 @@ struct ServerInfo {
 
 `INFO` から欠けることがある行は 9 つです。
 
-- `process_*` の 4 行。サーバが自分のプロセスの値を読めないときに欠けます。
+- `process_*` の 4 行。サーバーが自分のプロセスの値を読めないときに欠けます。
 - `*system_memory*` の 5 行。システムの値を読めないときに欠けます。`system_memory_usage_ratio` は、合計が 0 と読めたときにも欠けます。
 
 9 つのうち 5 つは数、4 つはテキストです。行が欠けたときの読み方は次のとおりです。
@@ -464,7 +464,7 @@ struct ServerInfo {
 | 5 つの数のいずれか | `std::optional`。`std::nullopt` のまま | 後ろの `int has_<name>` が `0` |
 | 4 つのテキストのいずれか | `std::optional`。`std::nullopt` のまま | `NULL` |
 
-C のほかのテキストのメンバーは値の複製です。サーバが空の値を送ったとき（たとえばプライマリの `replication_source`）は `""` になります。したがって、C の `NULL` は常に行が欠けたことを表します。
+C のほかのテキストのメンバーは値の複製です。サーバーが空の値を送ったとき（たとえばプライマリの `replication_source`）は `""` になります。したがって、C の `NULL` は常に行が欠けたことを表します。
 
 値の集合が決まっている 3 つの行は、型を持ちます。
 
@@ -476,7 +476,7 @@ C のほかのテキストのメンバーは値の複製です。サーバが空
 
 `replication_link_state` と `replication_last_handover_result` は、値が `refused_<code>` や `failed: <message>` のような詳細を含むため、テキストのままです。
 
-値がメンバーの型として読めないとき、`Info()` は `kProtocolError` で失敗します。数として読めない値、`0` と `1` 以外のフラグ、集合にない語がこれに当たります。コメントの行とクライアントが知らないキーは読み飛ばすので、新しいサーバが足した行で古いクライアントが壊れることはありません。
+値がメンバーの型として読めないとき、`Info()` は `kProtocolError` で失敗します。数として読めない値、`0` と `1` 以外のフラグ、集合にない語がこれに当たります。コメントの行とクライアントが知らないキーは読み飛ばすので、新しいサーバーが足した行で古いクライアントが壊れることはありません。
 
 `DumpStatus` と `CacheStats` は、応答のテキストを受け取ったまま返します。解析済みの形は次のとおりです。
 
@@ -539,13 +539,13 @@ for (const auto& item : result->results) {
 | `kReceiveFailed` | 7003 | 応答の受信に失敗した |
 | `kTimeout` | 7005 | `timeout_ms` 以内に応答がなかった |
 | `kAlreadyConnected` | 7006 | 開いている接続に `Connect` を呼んだ |
-| `kConnectionClosed` | 7008 | サーバが接続を閉じた |
+| `kConnectionClosed` | 7008 | サーバーが接続を閉じた |
 | `kInvalidClientArgument` | 7009 | 何も送る前にローカルで拒否した |
 | `kProtocolError` | 7011 | 応答が想定した形ではなかった |
 
-7000〜7099 は、クライアント自身が発行するコードです。7100〜7118 はサーバのエラークラスで、`ERROR <TOKEN> <text>` の行のトークンごとにひとつあります。`message()` は、トークンの後ろの文面です。
+7000〜7099 は、クライアント自身が発行するコードです。7100〜7118 はサーバーのエラークラスで、`ERROR <TOKEN> <text>` の行のトークンごとにひとつあります。`message()` は、トークンの後ろの文面です。
 
-| コード | 値 | サーバのトークン |
+| コード | 値 | サーバーのトークン |
 |---|---|---|
 | `kArg` | 7100 | `ARG` |
 | `kSyntax` | 7101 | `SYNTAX` |
@@ -567,15 +567,15 @@ for (const auto& item : result->results) {
 | `kShutdown` | 7117 | `SHUTDOWN` |
 | `kInternal` | 7118 | `INTERNAL` |
 
-7199 の `kUnknownServerError` は、このクライアントの版が知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバのクラスも見分けられます。各トークンの意味は[プロトコル](/ja/docs/protocol)にあります。
+7199 の `kUnknownServerError` は、このクライアントの版が知らないトークンです。`message()` はトークンを先頭の語として保ち、`context()` はトークンだけを持つので、新しいサーバーのクラスも見分けられます。各トークンの意味は[プロトコル](/ja/docs/protocol)にあります。
 
 エラーの種類によって、その後の接続の扱いが変わります。
 
 | エラー | その後の接続 |
 |---|---|
-| サーバ側のエラー | 使い続けられる |
+| サーバー側のエラー | 使い続けられる |
 | 通信路のエラー | クライアントが自分で切断する |
-| 応答がまだ届いている途中で見つかるプロトコルエラー（応答が完結する前にサーバが閉じた場合、応答が 64 MiB の上限を超えた場合） | クライアントが切断する。次の応答がストリームのどこから始まるかが分からなくなるため |
+| 応答がまだ届いている途中で見つかるプロトコルエラー（応答が完結する前にサーバーが閉じた場合、応答が 64 MiB の上限を超えた場合） | クライアントが切断する。次の応答がストリームのどこから始まるかが分からなくなるため |
 
 ### 完全な例
 
@@ -710,7 +710,7 @@ int nvecdclient_ctxdel(NvecdClient_C* client, const char* ctx);
 int nvecdclient_ctxget(NvecdClient_C* client, const char* ctx, NvecdContextStates_C** result);
 ```
 
-`type` は `NVECDCLIENT_EVENT_ADD`、`NVECDCLIENT_EVENT_SET`、`NVECDCLIENT_EVENT_DEL` のいずれかです。`DEL` はスコアを取らず、0 でない `score` を渡すと、サーバの引数個数の文面で拒否されます。
+`type` は `NVECDCLIENT_EVENT_ADD`、`NVECDCLIENT_EVENT_SET`、`NVECDCLIENT_EVENT_DEL` のいずれかです。`DEL` はスコアを取らず、0 でない `score` を渡すと、サーバーの引数個数の文面で拒否されます。
 
 `options` は `NULL` でもかまいません。使う場合は `nvecdclient_event_options_init()` で初期化し、`timestamp`（秒）と `has_timestamp` を設定します。
 
@@ -721,11 +721,11 @@ int nvecdclient_ctxget(NvecdClient_C* client, const char* ctx, NvecdContextState
 | `is_string` | 送られる形 | 制約 |
 |---|---|---|
 | 0 でない | 文字列として引用符つき | なし |
-| 0 | 裸のまま。サーバが綴りから型を決める（`42`、`4.5`、`true`） | 空であるか、空白か二重引用符を含む値は、`NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` でローカルに拒否される |
+| 0 | 裸のまま。サーバーが綴りから型を決める（`42`、`4.5`、`true`） | 空であるか、空白か二重引用符を含む値は、`NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` でローカルに拒否される |
 
 `pairs` が `NULL` で `count` が `0` なら、アイテムのメタデータを消去します。
 
-`nvecdclient_itemdel()` は `ITEMDEL` を送り、サーバがその ID を知っていたかどうかにかかわらず `0` を返します。`nvecdclient_ctxdel()` は `CTXDEL` を送り、サーバがそのコンテキストを知っていたかどうかにかかわらず `0` を返します。
+`nvecdclient_itemdel()` は `ITEMDEL` を送り、サーバーがその ID を知っていたかどうかにかかわらず `0` を返します。`nvecdclient_ctxdel()` は `CTXDEL` を送り、サーバーがそのコンテキストを知っていたかどうかにかかわらず `0` を返します。
 
 `nvecdclient_ctxget()` は `*result` にコンテキストの状態を、変化が古い順に入れます。未知のコンテキストは `count == 0` かつ `states == NULL` になります。結果は `nvecdclient_free_context_states()` で解放します。この関数は、各 `id`、`states` 配列、構造体そのものを解放します。
 
@@ -756,7 +756,7 @@ int nvecdclient_top(NvecdClient_C* client, uint32_t top_k,
                     const NvecdFilterOptions_C* options, NvecdSearchResponse_C** result);
 ```
 
-コマンドごとに関数がひとつあります。`top_k` は必須です。`mode` は `NVECDCLIENT_MODE_EVENTS`、`NVECDCLIENT_MODE_VECTORS`、`NVECDCLIENT_MODE_FUSION` のいずれかで、受け取るのは `nvecdclient_sim()` と `nvecdclient_rec()` だけです。`options` は `NULL` にでき、その場合はサーバの既定値になります。
+コマンドごとに関数がひとつあります。`top_k` は必須です。`mode` は `NVECDCLIENT_MODE_EVENTS`、`NVECDCLIENT_MODE_VECTORS`、`NVECDCLIENT_MODE_FUSION` のいずれかで、受け取るのは `nvecdclient_sim()` と `nvecdclient_rec()` だけです。`options` は `NULL` にでき、その場合はサーバーの既定値になります。
 
 オプションの構造体は C++ の型に対応し、それぞれ専用の関数で初期化します。
 
@@ -767,7 +767,7 @@ int nvecdclient_top(NvecdClient_C* client, uint32_t top_k,
 | `NvecdSimOptions_C` | `nvecdclient_sim_options_init()` |
 | `NvecdRecOptions_C` | `nvecdclient_rec_options_init()` |
 
-各構造体は、直前の構造体の欄を同じ順で繰り返してから自分の欄を加えます。そのため、C++ の規則がそのまま当てはまります。同じ欄が同じコマンドにだけ存在し、同じ組み合わせが `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` とサーバの文面で拒否されます。
+各構造体は、直前の構造体の欄を同じ順で繰り返してから自分の欄を加えます。そのため、C++ の規則がそのまま当てはまります。同じ欄が同じコマンドにだけ存在し、同じ組み合わせが `NVECDCLIENT_ERR_INVALID_CLIENT_ARGUMENT` とサーバーの文面で拒否されます。
 
 省略可能な欄は、対になる `has_` の欄が 0 でないときだけ送られます。`filter`、`exclude`、`explain` には対になる欄がありません。
 
@@ -830,7 +830,7 @@ int nvecdclient_send_command(NvecdClient_C* client, const char* command, char** 
 | `1` | lock モード | ファイルは完結していて、読み込める |
 | `0` | fork モード | 書き込みプロセスがまだ動いている。ファイルに触れる前に `nvecdclient_get_dump_status()` を繰り返し呼び、`status` が `NVECDCLIENT_DUMP_COMPLETED` になるのを待つ |
 
-`nvecdclient_save()` の `filepath` は `NULL` か `""` にでき、その場合はサーバに設定された既定の名前が使われます。`load`、`dump_verify`、`dump_info` では必須です。
+`nvecdclient_save()` の `filepath` は `NULL` か `""` にでき、その場合はサーバーに設定された既定の名前が使われます。`load`、`dump_verify`、`dump_info` では必須です。
 
 2 つの関数には、それぞれ固有の失敗があります。
 
@@ -968,9 +968,9 @@ int main(void) {
 
 接続には TCP のハンドシェイクが必要で、`security.requirepass` が設定されていれば `AUTH` の往復も加わります。リクエストをまたいで開いたままのハンドルは、どちらも再び払わずに済みます。リクエストごとに接続するのではなく、長く保持するハンドル、またはその小さなプールを土台にします。
 
-`IsConnected()` が報告するのは、ローカルのソケットの状態です。到達可能かどうかは分かりません。直前のコマンド以降に消えたサーバは、次のコマンドが通信路のエラーで失敗することで分かります。再接続するには、同じハンドルで `Connect()` を呼び直し、サーバが要求するなら続けて `Auth` を呼びます。
+`IsConnected()` が報告するのは、ローカルのソケットの状態です。到達可能かどうかは分かりません。直前のコマンド以降に消えたサーバーは、次のコマンドが通信路のエラーで失敗することで分かります。再接続するには、同じハンドルで `Connect()` を呼び直し、サーバーが要求するなら続けて `Auth` を呼びます。
 
-通信路の失敗はハンドルを切断するので、再試行のループは、コマンドを再試行する前に `Connect()` を呼びます。サーバ側の `ERROR` では接続は使い続けられ、再接続は不要です。
+通信路の失敗はハンドルを切断するので、再試行のループは、コマンドを再試行する前に `Connect()` を呼びます。サーバー側の `ERROR` では接続は使い続けられ、再接続は不要です。
 
 ## ctypes による Python バインディング
 
@@ -1108,3 +1108,9 @@ lib.nvecdclient_destroy(client)
 `is_string` を `0` にして渡したメタデータの値は裸のまま送られるため、空であったり、空白や二重引用符を含んだりしてはいけません。
 
 ほかの FFI 層でも規則は同じです。すべてのシグネチャを宣言し、所有権の表に従い、失敗の直後に `nvecdclient_get_last_error_code(handle)` と `nvecdclient_get_last_error(handle)` を読みます。バインディングが何を宣言すべきかは、ヘッダが基準です。
+
+## 関連ページ
+
+- [TCP プロトコル](/ja/docs/protocol) - クライアントが送るコマンドと、その応答とエラー
+- [HTTP API](/ja/docs/http-api) - 同じコマンドを HTTP の JSON で使う方法
+- [インストール](/ja/docs/installation) - ライブラリ、ヘッダ、CMake と pkg-config のファイルをソースからビルドする手順

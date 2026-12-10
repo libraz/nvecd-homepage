@@ -316,7 +316,7 @@ Rather than estimating the total, read it:
 
 | While limited | Behaviour |
 |---|---|
-| Writes that grow the data: `EVENT ADD`, `EVENT SET`, `VECSET` and `METASET` | Refused with `NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`, or HTTP `507` |
+| Writes that grow the data: `EVENT ADD`, `EVENT SET`, `VECSET` and `METASET` | Refused with `ERROR NOMEMORY Memory limit reached; delete data or raise memory.limit_mb`, or HTTP `507` |
 | Deletes: `EVENT DEL`, `VECDEL`, `ITEMDEL`, `CTXDEL` | Served |
 | Reads and snapshots | Served |
 | Allocator (glibc builds) | Asked to return free pages, once when the limit is reached and every 30 seconds after |
@@ -432,7 +432,7 @@ Alert on the rate of change:
 
 ### Health endpoints
 
-There are four endpoints. None is counted, so probing them does not move the command counters:
+There are five endpoints. None is counted, so probing them does not move the command counters:
 
 | Endpoint | Purpose |
 |---|---|
@@ -440,6 +440,7 @@ There are four endpoints. None is counted, so probing them does not move the com
 | `GET /health/live` | Liveness probe; 200 while the process is running |
 | `GET /health/ready` | Readiness probe; 200 when ready, 503 while a snapshot is loading |
 | `GET /health/detail` | Per-component status, uptime, and counts for the event store, vector store and co-occurrence index |
+| `GET /health/primary` | Write routing; 200 on the node that takes writes, 503 elsewhere |
 
 ::: tip Probe readiness behind a load balancer
 
@@ -495,3 +496,10 @@ ls -l /var/lib/nvecd/snapshots/
 ```
 
 Run it against a populated server at the scale you actually operate at. In `fork` mode the save happens in a forked child. The round trip is then close to the fork cost rather than the write cost, and the file appears after the command has already returned. `DUMP STATUS` reports whether a save is still in progress. See [Persistence](/docs/persistence) for what the modes do.
+
+## See also
+
+- [Benchmarks](/benchmarks) - measured figures for search, recall and ingestion
+- [Configuration](/docs/configuration) - the keys tuned here, with their defaults and ranges
+- [Operations](/docs/operations) - watching memory and refusals in a running server
+- [Architecture](/docs/architecture) - the threads and locks the costs here come from

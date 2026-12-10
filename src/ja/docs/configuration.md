@@ -102,7 +102,6 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 上の範囲に加えて、意味の面で検査される規則があります。
 
-- `context_buffer_size` は 0 より大きい必要があります。
 - `min_support` は負であってはなりません。
 - `decay_factor` は 0.0〜1.0 に収まる必要があります。
 - `temporal_half_life_sec` は 0 より大きい必要があります。
@@ -138,7 +137,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 `decay_interval_sec` と `decay_factor` は、[イベントと共起](/ja/docs/events-and-co-occurrence#減衰) で説明する減衰スケジュールを決めます。スケジュールは再起動をまたいで続きます。
 
-状態は `context_buffer_size` と `max_contexts` のどちらでも捨てられます。`retract_on_evict` は、捨てられた状態の共起と人気への寄与も一緒に取り除くかどうかを決めます。
+状態は `context_buffer_size` と `max_contexts` のどちらでも捨てられます。`retract_on_evict` は、捨てられた状態の共起と人気への寄与も一緒に取り消すかどうかを決めます。
 
 | `retract_on_evict` | 捨てられた状態の寄与 |
 |---|---|
@@ -218,7 +217,7 @@ YAML としては正しくても、読み込み先の型に収まらない値は
 
 - `default_top_k` は 0 より大きく、`max_top_k` は `default_top_k` 以上である必要があります。
 - `adaptive_min_vector_weight` は `adaptive_max_vector_weight` 以下、`adaptive_maturity_threshold` は 0 より大きい必要があります。この 3 つは、`adaptive_fusion` が true のとき、またはリクエストが `adaptive=on` を渡したときにだけ効きます。
-- IVF 系のキーは、索引が IVF のとき、つまり `index_type: ivf` のときにだけ検証されます。`ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。`ivf_nprobe` は `ivf_nlist` 以下である必要がありますが、`ivf_nlist` が `0` のときは除きます。
+- IVF 系のキーは、索引が IVF のとき、つまり `index_type: ivf` のときにだけ検証されます。`ivf_nprobe` と `ivf_train_threshold` は 0 より大きい必要があります。`ivf_nprobe` は `ivf_nlist` 以下である必要がありますが、`ivf_nlist` が `0` のときは除きます。`ivf_nlist: 0` のセル数はベクトル数の平方根で、上限は 1024 です。学習に使うのは、サンプリングした最大 10,000 個のベクトルです。
 - HNSW 系のキーは、`index_type: hnsw` のときにだけ検証されます。`hnsw_m` は 2 以上、2 つの `ef` はどちらも 0 より大きい必要があります。
 - `fusion_vector_weight` と `fusion_event_weight` は独立した 2 つの数値で、1 つの配分を分け合う関係ではありません。合計が 1 になる必要はありません。ただし、両方が 0 だと検証で拒否されます。統合検索に順位付けの根拠がなくなるためです。
 
@@ -558,7 +557,7 @@ network:
 | `background_save_in_progress` | `snapshot_refused` | バックグラウンドの保存が動いていた。子プロセスがあるあいだは `child_pid` がそれを示します |
 | `checkpoint_not_durable` | `replication_session_closed` | `replication.timeout_ms` のうちに、WAL がスナップショットのチェックポイントまで永続化されなかった |
 | `config_not_available` | `server_warning` | `CONFIG SHOW` に示す設定が無かった（`operation` は `config_show`） |
-| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラーに、減衰させる共起インデックスが無い（`component` は `decay_scheduler`） |
+| `cooccurrence_index_not_available` | `component_disabled` | 減衰のスケジューラーに、減衰させる共起索引が無い（`component` は `decay_scheduler`） |
 | `decay_interval_sec_zero` | `component_disabled` | `events.decay_interval_sec` が 0 なので、定期的な減衰を行わない（`component` は `decay_scheduler`） |
 | `first_frame_not_hello` | `replication_session_closed` | レプリカの最初のフレームが hello ではなかった。`frame_type` がそのフレームを示します |
 | `frame_type_unexpected` | `replication_session_closed` | レプリカが、セッションの受け付けないフレームを送った。`frame_type` がそのフレームを示します |
@@ -599,6 +598,8 @@ network:
 - `ttl_sec` は負であってはなりません。
 - `min_query_cost_ms` は負であってはなりません。
 - `eviction_batch_size` は 0 より大きい必要があります。
+
+フィルタ付き検索（`filter=` か `diversify=` を付けた `SIM` と `SIMV`）には `ttl_sec` が効きません。そのエントリの TTL は 60 秒に固定されており、`ttl_sec` が `0` でも変わらず、変更するキーもありません。検索の種類ごとの方針は[クエリキャッシュ](/ja/docs/caching)にあります。
 
 | キー | 変更できる時期 |
 |---|---|
@@ -950,3 +951,10 @@ ERROR ARG Invalid cache.enabled value: maybe (must be true, false, on, off, yes,
 実行時の変更はファイルに書き戻されないので、再起動すると設定ファイルの値に戻ります。
 
 `CACHE ENABLE` と `CACHE DISABLE` は、`cache.enabled` を設定する短縮形です。HTTP の `/cache/enable` と `/cache/disable` も同じことをします。
+
+## 関連ページ
+
+- [運用](/ja/docs/operations) - 動作中のサーバーでの実行時変数、ヘルスチェック、メモリ上限
+- [永続化](/ja/docs/persistence) - `snapshot` と `wal` のキーがディスクに作るもの
+- [レプリケーション](/ja/docs/replication) - プライマリとレプリカの構成での `replication` のキー
+- [Docker デプロイ](/ja/docs/docker-deployment) - コンテナに設定ファイルを渡す方法

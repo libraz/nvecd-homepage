@@ -1644,7 +1644,7 @@ nvecd_replication_handover_unresolved 0
 | `nvecd_deleted_item_events_dropped_total` | counter | `deleted_item_events_dropped` | アイテムが削除済みだったために捨てたイベントの数 |
 | `nvecd_decay_runs_total` | counter | `decay_runs` | 起動以降に `events.decay_factor` を 1 未満にして適用した減衰の回数。停止後の追いつきは 1 回と数え、WAL のリプレイ分を含みます |
 | `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | 直近の減衰が共起索引を排他的に保持していた時間（秒）。読み取り側が待たされた最長の時間です |
-| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | 直近の減衰の Unix 時刻。一度も減衰していなければ 0 |
+| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | 減衰のスケジュールが最後に進んだ Unix 時刻。最初の tick は減衰せずにこの時刻だけを設定し、それより前は 0 |
 | `nvecd_cooccurrence_pairs` | gauge | `cooccurrence_pairs` | 保存している有向の共起の辺の数。掃除がまだ消していない閾値未満の辺も含みます |
 | `nvecd_cooccurrence_sweep_passes_total` | counter | `cooccurrence_sweep_passes` | バックグラウンドの掃除が索引を 1 周し終えた回数 |
 | `nvecd_cooccurrence_sweep_removed_total` | counter | `cooccurrence_sweep_removed` | バックグラウンドの掃除が消した辺の数 |
@@ -1728,7 +1728,7 @@ curl -X POST http://127.0.0.1:8080/simv \
 
 ```bash
 curl -X POST http://127.0.0.1:8080/dump/save -H 'Authorization: Bearer s3cret' -H 'Content-Type: application/json' -d '{}'
-# {"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
+# {"completed":false,"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
 
 until curl -s -H 'Authorization: Bearer s3cret' http://127.0.0.1:8080/dump/status \
       | grep -q '"status":"completed"'; do sleep 1; done
@@ -1742,3 +1742,10 @@ scrape_configs:
     static_configs:
       - targets: ["127.0.0.1:8080"]
 ```
+
+## 関連ページ
+
+- [TCP プロトコル](/ja/docs/protocol) - 同じコマンドを TCP で使う方法と、すべてのオプション
+- [クライアントライブラリ](/ja/docs/client-library) - C や C++ からサーバーを呼び出す方法
+- [運用](/ja/docs/operations) - 動作中のデプロイでのヘルスチェックとメトリクス
+- [設定](/ja/docs/configuration) - HTTP の窓口を有効にし、制限する `api` のキー

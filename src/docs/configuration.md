@@ -102,7 +102,6 @@ Event ingestion and the co-occurrence graph. See [Events and co-occurrence](/doc
 
 Semantic rules beyond the ranges above:
 
-- `context_buffer_size` must be greater than zero.
 - `min_support` must not be negative.
 - `decay_factor` must lie in 0.0–1.0.
 - `temporal_half_life_sec` must be greater than zero.
@@ -218,7 +217,7 @@ Cross-key rules:
 
 - `default_top_k` must be greater than zero and `max_top_k` must be at least `default_top_k`.
 - `adaptive_min_vector_weight` must not exceed `adaptive_max_vector_weight`, and `adaptive_maturity_threshold` must be greater than zero. The three take effect only when `adaptive_fusion` is true or a request passes `adaptive=on`.
-- The IVF keys are validated only when the index is IVF, that is when `index_type: ivf`. `ivf_nprobe` and `ivf_train_threshold` must be greater than zero. `ivf_nprobe` must not exceed `ivf_nlist`, unless `ivf_nlist` is `0`.
+- The IVF keys are validated only when the index is IVF, that is when `index_type: ivf`. `ivf_nprobe` and `ivf_train_threshold` must be greater than zero. `ivf_nprobe` must not exceed `ivf_nlist`, unless `ivf_nlist` is `0`. With `ivf_nlist: 0` the cell count is the square root of the vector count, capped at 1024. Training reads at most 10,000 sampled vectors.
 - The HNSW keys are validated only when `index_type: hnsw`. `hnsw_m` must be at least 2, and both `ef` values must be greater than zero.
 - `fusion_vector_weight` and `fusion_event_weight` are independent numbers, not two halves of one budget, so they are not required to sum to 1. Validation rejects them when both are 0, because fusion would then have nothing to rank by.
 
@@ -600,6 +599,8 @@ Semantic rules:
 - `min_query_cost_ms` must not be negative.
 - `eviction_batch_size` must be greater than zero.
 
+`ttl_sec` does not govern filtered searches, a `SIM` or `SIMV` with `filter=` or `diversify=`. Their entries keep a fixed 60-second TTL, even when `ttl_sec` is `0`, and no key changes it. [Query cache](/docs/caching) lists the policy for each search type.
+
 | Keys | When they can change |
 |---|---|
 | `enabled`, `min_query_cost_ms`, `ttl_sec` | at runtime |
@@ -950,3 +951,10 @@ An integer variable takes decimal digits only. A value that is not an integer re
 A runtime change is not written back to the file, so a restart returns to the configured value.
 
 `CACHE ENABLE` and `CACHE DISABLE` are shorthands for setting `cache.enabled`. The HTTP `/cache/enable` and `/cache/disable` routes do the same.
+
+## See also
+
+- [Operations](/docs/operations) - runtime variables, health checks and the memory limit in a running server
+- [Persistence](/docs/persistence) - what the `snapshot` and `wal` keys produce on disk
+- [Replication](/docs/replication) - the `replication` keys in a primary and replica setup
+- [Docker deployment](/docs/docker-deployment) - passing a configuration file to a container

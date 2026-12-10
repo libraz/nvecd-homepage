@@ -1640,7 +1640,7 @@ Seven names are exceptions:
 | `nvecd_deleted_item_events_dropped_total` | counter | `deleted_item_events_dropped` | events dropped because their item was deleted |
 | `nvecd_decay_runs_total` | counter | `decay_runs` | decays applied with `events.decay_factor` below 1 since start, a catch-up after downtime counted once and WAL replay included |
 | `nvecd_decay_last_duration_seconds` | gauge | `decay_last_duration_ms` | how long the newest decay held the co-occurrence index exclusively, the longest a reader waited on it, in seconds |
-| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | Unix time of the newest decay, 0 when none was applied |
+| `nvecd_decay_last_timestamp_seconds` | gauge | `decay_last_timestamp` | Unix time the decay schedule last advanced to; the first tick sets it without decaying, and it is 0 before that |
 | `nvecd_cooccurrence_pairs` | gauge | `cooccurrence_pairs` | directed co-occurrence edges stored, including those below the threshold the sweep has not yet removed |
 | `nvecd_cooccurrence_sweep_passes_total` | counter | `cooccurrence_sweep_passes` | full passes of the background sweep over the index |
 | `nvecd_cooccurrence_sweep_removed_total` | counter | `cooccurrence_sweep_removed` | edges the background sweep removed |
@@ -1724,7 +1724,7 @@ Take a snapshot and wait for the background writer to finish:
 
 ```bash
 curl -X POST http://127.0.0.1:8080/dump/save -H 'Authorization: Bearer s3cret' -H 'Content-Type: application/json' -d '{}'
-# {"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
+# {"completed":false,"filepath":"/var/lib/nvecd/snapshots/nvecd.nvec","status":"ok"}
 
 until curl -s -H 'Authorization: Bearer s3cret' http://127.0.0.1:8080/dump/status \
       | grep -q '"status":"completed"'; do sleep 1; done
@@ -1738,3 +1738,10 @@ scrape_configs:
     static_configs:
       - targets: ["127.0.0.1:8080"]
 ```
+
+## See also
+
+- [TCP protocol](/docs/protocol) - the same commands over TCP, with every option
+- [Client library](/docs/client-library) - calling the server from C or C++
+- [Operations](/docs/operations) - health checks and metrics in a running deployment
+- [Configuration](/docs/configuration) - the `api` keys that enable and limit the HTTP surface

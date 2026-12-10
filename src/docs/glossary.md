@@ -170,3 +170,12 @@ The write-ahead log. Every accepted write is appended to it before it is applied
 ### recovery
 
 What a server does at startup: load the newest valid snapshot, and, with the WAL enabled, replay the log records after the snapshot's checkpoint before accepting writes. See [Persistence](/docs/persistence).
+
+## See also
+
+- [Events and co-occurrence](/docs/events-and-co-occurrence) - contexts, scoring, decay and popularity
+- [Vector search](/docs/vector-search) - distance metrics and the ANN indexes
+- [Fusion search](/docs/fusion) - blending the two signals, adaptive fusion and RRF
+- [Query cache](/docs/caching) - cache keys, generation counters and invalidation
+- [Persistence](/docs/persistence) - snapshots, the WAL and recovery
+- [Replication](/docs/replication) - primaries, replicas and role changes
