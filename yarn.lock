@@ -464,13 +464,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@kurkle/color@npm:^0.6.6":
-  version: 0.6.6
-  resolution: "@kurkle/color@npm:0.6.6"
-  checksum: 10c0/ce7c1393621b5c8d51e51478ddb2390259af13e2673b5e10f145a468a5efc686e8c0072b6941fe58299817fac8f62576a7bdd4ab6ea218c9d85817e53b71bec8
-  languageName: node
-  linkType: hard
-
 "@resvg/resvg-js-android-arm-eabi@npm:2.6.2":
   version: 2.6.2
   resolution: "@resvg/resvg-js-android-arm-eabi@npm:2.6.2"
@@ -1217,15 +1210,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:^4.6.3":
-  version: 4.6.3
-  resolution: "chart.js@npm:4.6.3"
-  dependencies:
-    "@kurkle/color": "npm:^0.6.6"
-  checksum: 10c0/b2e533a447c8b52a524da6b04277834297115f621314dee5552f73227e397218723de84bfca721fbb7cf7e7b9f4925b52be0314fe4dd5934ebd4adbad94c0b0f
-  languageName: node
-  linkType: hard
-
 "comma-separated-tokens@npm:^2.0.0":
   version: 2.0.3
   resolution: "comma-separated-tokens@npm:2.0.3"
@@ -1665,7 +1649,6 @@ __metadata:
   resolution: "nvecd-homepage@workspace:."
   dependencies:
     "@resvg/resvg-js": "npm:^2.6.2"
-    chart.js: "npm:^4.6.3"
     gray-matter: "npm:^4.0.3"
     vitepress: "npm:^1.6.4"
   languageName: unknown
