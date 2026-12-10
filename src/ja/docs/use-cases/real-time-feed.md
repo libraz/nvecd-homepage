@@ -247,7 +247,7 @@ nvecd-cli -p 11017 REC u_alice 20 events_norm=popularity
 
 ## 探索枠
 
-まだ誰も反応していないアイテムには共起がなく、イベントからは推薦できません。反応の少ないアイテムも、反応の多いアイテムより下に並びます。`REC` の `explore=<ratio>:<max_popularity>` は、応答の一部をそうしたアイテムのために取っておきます。
+まだ誰も反応していないアイテムには共起がなく、イベントからはレコメンドできません。反応の少ないアイテムも、反応の多いアイテムより下に並びます。`REC` の `explore=<ratio>:<max_popularity>` は、応答の一部をそうしたアイテムのために取っておきます。
 
 ```bash
 nvecd-cli -p 11017 REC u_alice 20 explore=0.1:5
