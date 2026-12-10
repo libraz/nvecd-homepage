@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 608" role="img">
+  <title>The four benchmark binaries and how they are run</title>
+  <defs>
+    <marker id="bm-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="bm-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="bm-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#5b45a8)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#5b45a8)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#5b45a8);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#5b45a8)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#5b45a8);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <rect class="card" x="24" y="24" width="340" height="184" rx="6"/>
+  <rect class="card" x="380" y="24" width="340" height="184" rx="6"/>
+  <rect class="alt" x="24" y="224" width="340" height="208" rx="6"/>
+  <rect class="alt" x="380" y="224" width="340" height="208" rx="6"/>
+  <rect class="grp" x="736" y="24" width="200" height="408" rx="8"/>
+  <rect class="grp" x="24" y="448" width="912" height="100" rx="8"/>
+  <rect class="chip" x="40" y="480" width="160" height="52" rx="5"/>
+  <path class="ln3" d="M 200 506 H 218" marker-end="url(#bm-c)"/>
+  <rect class="chip" x="220" y="480" width="160" height="52" rx="5"/>
+  <path class="ln3" d="M 380 506 H 398" marker-end="url(#bm-c)"/>
+  <rect class="chip" x="400" y="480" width="160" height="52" rx="5"/>
+  <path class="ln3" d="M 560 506 H 578" marker-end="url(#bm-c)"/>
+  <rect class="chip" x="580" y="480" width="160" height="52" rx="5"/>
+  <path class="ln3" d="M 740 506 H 758" marker-end="url(#bm-c)"/>
+  <rect class="chip" x="760" y="480" width="160" height="52" rx="5"/>
+  <path class="rule" d="M 24 568 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="40" y="48">ann_recall_benchmark</text>
+  <text class="mono" x="396" y="48">similarity_benchmark</text>
+  <text class="mono" x="40" y="248">feed_benchmark</text>
+  <text class="mono" x="396" y="248">stream_scale_benchmark</text>
+  <text class="lbl" x="52" y="500">1</text>
+  <text class="lbl" x="232" y="500">2</text>
+  <text class="lbl" x="412" y="500">3</text>
+  <text class="lbl" x="592" y="500">4</text>
+  <text class="lbl" x="772" y="500">5</text>
+
+  <g data-i18n="en">
+    <text class="s" x="40" y="66">recall and latency of the ANN indexes</text>
+    <text class="s" x="40" y="92">50,000 vectors at dimension 128 and 768</text>
+    <text class="s" x="40" y="108">uniform, and clustered around 200 centroids</text>
+    <text class="s" x="40" y="124">200 queries, top_k 10, truth from an exact scan</text>
+    <text class="s" x="40" y="140">hnsw: M 16, ef_construction 200, ef_search 10–512</text>
+    <text class="s" x="40" y="156">ivf: nlist 256, nprobe 1–128</text>
+    <text class="s" x="40" y="172">engine path: ivf nprobe 1, 2, 4, 8 against flat</text>
+    <text class="s" x="40" y="188">reports recall@10, p50, p99 and speedup</text>
+    <text class="s" x="396" y="66">vector store, query cache and REC</text>
+    <text class="s" x="396" y="92">store at 1k, 10k, 50k and 100k vectors, dimension 128</text>
+    <text class="s" x="396" y="108">15 iterations, median</text>
+    <text class="s" x="396" y="124">scan, top-k, sampling (5,000), search by id and vector</text>
+    <text class="s" x="396" y="140">defragment: a fresh store, 25% deleted, every call</text>
+    <text class="s" x="396" y="156">cache lookup, hit and miss, 100 to 50,000 entries</text>
+    <text class="s" x="396" y="172">cache insert and invalidate at 1,000 to 20,000</text>
+    <text class="s" x="396" y="188">REC explore=0.1:0 over 200,000 vectors, longest of 200</text>
+    <text class="s" x="40" y="266">the reads and deletes a feed leans on</text>
+    <text class="s" x="40" y="292">ITEMDEL across 1M contexts</text>
+    <text class="s" x="40" y="308">TOP 100 of 1M items, a read of the kept list</text>
+    <text class="s" x="40" y="324">REC sums of 50 seeds × 1,000 neighbours,</text>
+    <text class="s" x="40" y="340">raw and popularity-normalized</text>
+    <text class="s" x="396" y="266">an event stream at scale 0.1</text>
+    <text class="s" x="396" y="292">203,942 contexts over 177,806 Zipf items; event</text>
+    <text class="s" x="396" y="308">counts geometric (mean 18, 1–100), latest 50 as SET 100</text>
+    <text class="s" x="396" y="324">max_contexts 100,000, max_neighbors_per_item 100</text>
+    <text class="s" x="396" y="340">context_buffer_size 20 and 100 × retract_on_evict</text>
+    <text class="s" x="396" y="356">ingest rate, longest write, RSS, snapshot write and load</text>
+    <text class="s" x="396" y="372">REC (50 seeds, top_k 200) during 20 decay rounds</text>
+    <text class="s" x="396" y="388">and 1,000 CTXDELs: p99 and longest wait</text>
+    <text class="s" x="396" y="404">CTXDEL of a 100-state and a 1,000-state context</text>
+    <text class="lbl" x="752" y="48">NOT MEASURED</text>
+    <text class="s" x="752" y="72">per-operation SIMD timings</text>
+    <text class="s" x="752" y="98">x86_64 and AVX2</text>
+    <text class="s" x="752" y="124">recall of the sampling path</text>
+    <text class="s" x="752" y="150">vector snapshots and corpora</text>
+    <text class="s" x="752" y="166">beyond 200,000 vectors</text>
+    <text class="s" x="752" y="192">throughput through the TCP</text>
+    <text class="s" x="752" y="208">or HTTP server</text>
+    <text class="lbl" x="40" y="468">HARNESS, FOR EVERY BINARY</text>
+    <text class="h" x="66" y="501">Build</text>
+    <text class="s" x="52" y="521">Release</text>
+    <text class="h" x="246" y="501">One case at a time</text>
+    <text class="s" x="232" y="521">under nice -n 10</text>
+    <text class="h" x="426" y="501">Wait for idle</text>
+    <text class="s" x="412" y="521">1-minute load below 7</text>
+    <text class="h" x="606" y="501">Three passes</text>
+    <text class="s" x="592" y="521">from one commit</text>
+    <text class="h" x="786" y="501">Publish the median</text>
+    <text class="s" x="772" y="521">keep the min–max</text>
+    <text class="s" x="480" y="592" text-anchor="middle">All four binaries call the library directly: no server and no network sit in the measured path.</text>
+  </g>
+
+  <g data-i18n="ja">
+    <text class="s" x="40" y="66">ANN インデックスの再現率と遅延</text>
+    <text class="s" x="40" y="92">次元 128 と 768 の 50,000 ベクトル</text>
+    <text class="s" x="40" y="108">一様なコーパスと、200 個の重心に集まるコーパス</text>
+    <text class="s" x="40" y="124">200 クエリ、top_k 10。正解は全件走査</text>
+    <text class="s" x="40" y="140">hnsw: M 16、ef_construction 200、ef_search 10–512</text>
+    <text class="s" x="40" y="156">ivf: nlist 256、nprobe 1–128</text>
+    <text class="s" x="40" y="172">エンジン経由: ivf の nprobe 1・2・4・8 を flat と比較</text>
+    <text class="s" x="40" y="188">recall@10、p50、p99、速度比を出力</text>
+    <text class="s" x="396" y="66">ベクトルストア、クエリキャッシュ、REC</text>
+    <text class="s" x="396" y="92">1k・10k・50k・100k ベクトルのストア、次元 128</text>
+    <text class="s" x="396" y="108">15 回反復の中央値</text>
+    <text class="s" x="396" y="124">全件走査、top-k、抽出 (5,000)、ID とベクトルで検索</text>
+    <text class="s" x="396" y="140">デフラグ: 毎回 25% 削除済みの新しいストア</text>
+    <text class="s" x="396" y="156">キャッシュ参照のヒットとミス、100–50,000 エントリ</text>
+    <text class="s" x="396" y="172">キャッシュの挿入と無効化、1,000–20,000 エントリ</text>
+    <text class="s" x="396" y="188">200,000 ベクトルで REC explore=0.1:0、200 回の最大</text>
+    <text class="s" x="40" y="266">フィードが頼る読み取りと削除</text>
+    <text class="s" x="40" y="292">100 万コンテキストにまたがる ITEMDEL</text>
+    <text class="s" x="40" y="308">100 万項目の TOP 100 (維持済みリストの読み取り)</text>
+    <text class="s" x="40" y="324">50 シード × 1,000 近傍の REC の合算。</text>
+    <text class="s" x="40" y="340">素のスコアと人気度で正規化したスコア</text>
+    <text class="s" x="396" y="266">スケール 0.1 のイベントストリーム</text>
+    <text class="s" x="396" y="292">Zipf 分布の 177,806 項目に 203,942 コンテキストのイベント。</text>
+    <text class="s" x="396" y="308">件数は幾何分布 (平均 18、1–100)、最新 50 件を SET 100</text>
+    <text class="s" x="396" y="324">max_contexts 100,000、max_neighbors_per_item 100</text>
+    <text class="s" x="396" y="340">context_buffer_size 20 と 100 × retract_on_evict</text>
+    <text class="s" x="396" y="356">取り込み速度、最長の書き込み、RSS、スナップショット</text>
+    <text class="s" x="396" y="372">20 回の減衰と 1,000 回の CTXDEL の間に REC</text>
+    <text class="s" x="396" y="388">(50 シード、top_k 200) の p99 と最長待ち時間</text>
+    <text class="s" x="396" y="404">100 状態と 1,000 状態のコンテキストの CTXDEL</text>
+    <text class="lbl" x="752" y="48">計測していないもの</text>
+    <text class="s" x="752" y="72">演算ごとの SIMD の時間</text>
+    <text class="s" x="752" y="98">x86_64 と AVX2</text>
+    <text class="s" x="752" y="124">抽出経路の再現率</text>
+    <text class="s" x="752" y="150">200,000 ベクトルを超える</text>
+    <text class="s" x="752" y="166">スナップショットとコーパス</text>
+    <text class="s" x="752" y="192">TCP や HTTP サーバを</text>
+    <text class="s" x="752" y="208">通したスループット</text>
+    <text class="lbl" x="40" y="468">計測手順 (全バイナリ共通)</text>
+    <text class="h" x="66" y="501">ビルド</text>
+    <text class="s" x="52" y="521">Release 構成</text>
+    <text class="h" x="246" y="501">1 ケースずつ実行</text>
+    <text class="s" x="232" y="521">nice -n 10 の下で</text>
+    <text class="h" x="426" y="501">負荷が下がるまで待つ</text>
+    <text class="s" x="412" y="521">1 分平均の負荷が 7 未満</text>
+    <text class="h" x="606" y="501">3 回計測</text>
+    <text class="s" x="592" y="521">同じコミットから</text>
+    <text class="h" x="786" y="501">中央値を公開</text>
+    <text class="s" x="772" y="521">最小–最大も残す</text>
+    <text class="s" x="480" y="592" text-anchor="middle">4 つのバイナリはどれもライブラリを直接呼び出します。計測する経路にサーバもネットワークも入りません。</text>
+  </g>
+</svg>
