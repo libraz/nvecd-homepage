@@ -139,6 +139,8 @@ const DOCS_SIDEBAR: Record<Locale, DefaultTheme.SidebarItem[]> = {
       items: [
         { text: 'Use Cases', link: '/docs/use-cases/' },
         { text: 'Recommendations', link: '/docs/use-cases/recommendations' },
+        { text: 'Within a Session', link: '/docs/use-cases/sessions' },
+        { text: 'Trending Now', link: '/docs/use-cases/trending' },
         { text: 'E-commerce', link: '/docs/use-cases/e-commerce' },
         { text: 'Real-time Feed', link: '/docs/use-cases/real-time-feed' },
         { text: 'Semantic Search', link: '/docs/use-cases/semantic-search' }
@@ -195,9 +197,11 @@ const DOCS_SIDEBAR: Record<Locale, DefaultTheme.SidebarItem[]> = {
       items: [
         { text: 'ユースケース', link: '/ja/docs/use-cases/' },
         { text: 'レコメンド', link: '/ja/docs/use-cases/recommendations' },
+        { text: 'セッション内のレコメンド', link: '/ja/docs/use-cases/sessions' },
+        { text: 'いま人気のアイテム', link: '/ja/docs/use-cases/trending' },
         { text: 'EC サイト', link: '/ja/docs/use-cases/e-commerce' },
         { text: 'リアルタイムフィード', link: '/ja/docs/use-cases/real-time-feed' },
-        { text: 'セマンティック検索', link: '/ja/docs/use-cases/semantic-search' }
+        { text: '意味検索', link: '/ja/docs/use-cases/semantic-search' }
       ]
     },
     {
