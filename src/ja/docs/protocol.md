@@ -206,13 +206,13 @@ EVENT <ctx> DEL <id> [timestamp=<epoch_sec>]
 `ADD`、`SET`、`DEL` のどれも `OK EVENT` を返します。何も変えない重複排除済みの再送でも同じです。
 
 ```nvecd
-> EVENT user_alice ADD item1 100
+> EVENT user_a ADD item1 100
 OK EVENT
 
-> EVENT user_alice SET item2 90 timestamp=1730000000
+> EVENT user_a SET item2 90 timestamp=1730000000
 OK EVENT
 
-> EVENT user_alice DEL item2
+> EVENT user_a DEL item2
 OK EVENT
 ```
 
@@ -384,7 +384,7 @@ CTXDEL <ctx>
 コンテキストを忘れます。コンテキストが保持するすべての状態の寄与を共起と人気から引き、そのあとで状態とコンテキストを消します。コンテキスト識別子は `EVENT` のコンテキストと同じ規則に従います。
 
 ```nvecd
-> CTXDEL user_alice
+> CTXDEL user_a
 OK CTXDEL
 ```
 
@@ -421,7 +421,7 @@ CTXGET <ctx>
 1 行目は `OK CTXGET <n>`、続いて `<id> <score> <timestamp>` の行が `n` 行、最後が `END` です。状態は最後に変更された順で、古いものが先に並びます。`DEL` が残すスコア 0 の状態も載ります。未知のコンテキストには `OK CTXGET 0` と `END` を返します。
 
 ```nvecd
-> CTXGET user_alice
+> CTXGET user_a
 OK CTXGET 2
 item1 100 1730000000
 item2 0 1730000100
@@ -651,24 +651,24 @@ REC <ctx> <top_k> [mode=events|vectors|fusion] [adaptive=on|off] [filter=<expr>]
 - `off` では、それらのアイテムも返りえます。あるシードが、別のシードの共起の相手として戻ってくることもあります。
 
 ```nvecd
-> EVENT dave ADD camera 100 timestamp=1767225600
+> EVENT user_d ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT dave ADD tripod 95 timestamp=1767225600
+> EVENT user_d ADD tripod 95 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD camera 100 timestamp=1767225600
+> EVENT user_c ADD camera 100 timestamp=1767225600
 OK EVENT
 
-> EVENT carol ADD lens 100 timestamp=1767225600
+> EVENT user_c ADD lens 100 timestamp=1767225600
 OK EVENT
 
-> REC carol 10 mode=events
+> REC user_c 10 mode=events
 OK RESULTS 1
 tripod 4750.0000
 END
 
-> REC carol 10 mode=events exclude_seen=off
+> REC user_c 10 mode=events exclude_seen=off
 OK RESULTS 3
 camera 5000.0000
 lens 5000.0000
@@ -676,7 +676,7 @@ tripod 4750.0000
 END
 ```
 
-carol の 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`tripod` は dave のコンテキストで `camera` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは carol のコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の共起の相手として 0.5 × 10000 = 5000 で返ります。
+C さんの 2 つのアイテムは同じタイムスタンプで重み 100 なので、どちらも重み 0.5 のシードです。`tripod` は D さんのコンテキストで `camera` と 100 × 95 = 9500 で共起し、スコアは 0.5 × 9500 = 4750 です。2 つのシードどうしは C さんのコンテキストで 100 × 100 = 10000 で共起するので、`exclude_seen=off` ではそれぞれが相手の共起の相手として 0.5 × 10000 = 5000 で返ります。
 
 次の場合は、エラーではなく `OK RESULTS 0` を返します。
 
@@ -801,7 +801,7 @@ END
 探索行は専用のブロックで返ります。
 
 ```nvecd
-> REC carol 4 mode=events explore=0.5:0
+> REC user_c 4 mode=events explore=0.5:0
 OK RESULTS 1
 tripod 4750.0000
 # EXPLORE 2
@@ -1222,7 +1222,7 @@ END
 > VECSET item1 0.1 0.2 0.3 0.4
 OK VECSET
 
-> EVENT user_alice ADD item1 100
+> EVENT user_a ADD item1 100
 OK EVENT
 
 > DUMP SAVE nvecd.nvec
@@ -1861,7 +1861,7 @@ readline が利用できる環境でビルドした場合、対話モードに�
 `# EXPLAIN` と `# DEBUG` のブロックは 1 行ずつそのまま、`# EXPLORE` の行は結果と同じく番号付きで表示されます。
 
 ```bash
-$ nvecd-cli -p 11017 REC carol 4 mode=events explore=0.5:0
+$ nvecd-cli -p 11017 REC user_c 4 mode=events explore=0.5:0
 (1 results)
 1) tripod (score: 4750.0000)
 # EXPLORE 2

@@ -455,7 +455,7 @@ Connection: close
 コンテキスト内のアイテムに対するイベントを 1 件記録します。種別は `ADD`、`SET`、`DEL` のいずれかです。`EVENT` に対応するルートです。
 
 ```json
-{"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100, "timestamp": 1730000000}
+{"ctx": "user_a", "id": "item1", "type": "ADD", "score": 100, "timestamp": 1730000000}
 ```
 
 | フィールド | 型 | 必須 | 備考 |
@@ -476,9 +476,9 @@ Connection: close
 
 ```json
 {"events": [
-  {"ctx": "user_alice", "id": "item1", "type": "ADD", "score": 100},
-  {"ctx": "user_alice", "id": "item2", "type": "ADD", "score": 101},
-  {"ctx": "user_alice", "id": "item2", "type": "SET", "score": 0, "timestamp": 1730000100}
+  {"ctx": "user_a", "id": "item1", "type": "ADD", "score": 100},
+  {"ctx": "user_a", "id": "item2", "type": "ADD", "score": 101},
+  {"ctx": "user_a", "id": "item2", "type": "SET", "score": 0, "timestamp": 1730000100}
 ]}
 ```
 
@@ -586,7 +586,7 @@ TCP の `ITEMDEL` と同じく、アイテムをすべてのストアから恒�
 ### `POST /ctxdel`
 
 ```json
-{"ctx": "user_alice"}
+{"ctx": "user_a"}
 ```
 
 ```json
@@ -608,11 +608,11 @@ TCP の `CTXDEL` と同じく、コンテキストを忘れます。コンテキ
 コンテキストが持つ状態を返します。`CTXGET` に対応するルートです。
 
 ```bash
-curl 'http://127.0.0.1:8080/ctxget?ctx=user_alice'
+curl 'http://127.0.0.1:8080/ctxget?ctx=user_a'
 ```
 
 ```json
-{"count":2,"ctx":"user_alice","states":[{"id":"item1","score":100,"timestamp":1730000000},{"id":"item2","score":0,"timestamp":1730000100}],"status":"ok"}
+{"count":2,"ctx":"user_a","states":[{"id":"item1","score":100,"timestamp":1730000000},{"id":"item2","score":0,"timestamp":1730000100}],"status":"ok"}
 ```
 
 コンテキストはクエリパラメータ `ctx` から読み、このルートにボディはありません。
@@ -774,7 +774,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 コンテキストが持つ状態から、そのコンテキストに合うアイテムをレコメンドします。`REC` に対応するルートです。
 
 ```json
-{"ctx": "carol", "top_k": 10, "mode": "events"}
+{"ctx": "user_c", "top_k": 10, "mode": "events"}
 ```
 
 | フィールド | 型 | 必須 | 既定値 |
@@ -814,7 +814,7 @@ JSON の型が違うフィールドは、そのフィールドを名指しする
 `explore` を指定すると、応答に `explored` が加わります。TCP の `# EXPLORE` ブロックの探索行で、各行は `results` と同じ `id` と `score` を持ちます。
 
 ```json
-{"ctx": "carol", "top_k": 4, "mode": "events", "explore": {"ratio": 0.5, "max_popularity": 0}}
+{"ctx": "user_c", "top_k": 4, "mode": "events", "explore": {"ratio": 0.5, "max_popularity": 0}}
 ```
 
 ```json
@@ -1747,7 +1747,7 @@ curl -X POST http://127.0.0.1:8080/vecset \
 
 curl -X POST http://127.0.0.1:8080/event \
   -H 'Content-Type: application/json' \
-  -d '{"ctx":"user_alice","id":"item1","type":"ADD","score":100}'
+  -d '{"ctx":"user_a","id":"item1","type":"ADD","score":100}'
 # {"status":"ok"}
 
 curl -X POST http://127.0.0.1:8080/sim \

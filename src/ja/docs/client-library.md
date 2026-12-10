@@ -258,11 +258,11 @@ Unix ソケットでは、再接続しても同じノードに届きます。再
 `EventOptions::timestamp` は、イベントの時刻を秒で指定します。未設定か `0` なら、サーバーが時刻を付けます。`SET` と `DEL` には、アイテムの状態より古い時刻は付きません。
 
 ```cpp
-client.Event("user_alice", EventType::kAdd, "item1", 90);
-client.Event("user_alice", EventType::kDel, "item1");
+client.Event("user_a", EventType::kAdd, "item1", 90);
+client.Event("user_a", EventType::kDel, "item1");
 EventOptions event_options;
 event_options.timestamp = 1700000000;
-client.Event("user_alice", EventType::kSet, "item2", 40, event_options);
+client.Event("user_a", EventType::kSet, "item2", 40, event_options);
 ```
 
 `Metaset` は、アイテムのメタデータのマップ全体を置き換えます。`Metadata` は `std::map<std::string, MetadataValue>` です。`MetadataValue` は `std::string`、`int64_t`、`double`、`bool` のいずれかを保持し、どれになるかは引数の型で決まります。`value()` は、保持している `std::variant` を返します。
@@ -677,7 +677,7 @@ int main() {
   if (auto tagged = client.Metaset("item1", metadata); !tagged) {
     std::cerr << tagged.error().message() << '\n';
   }
-  if (auto event = client.Event("user_alice", EventType::kAdd, "item1", 90); !event) {
+  if (auto event = client.Event("user_a", EventType::kAdd, "item1", 90); !event) {
     std::cerr << event.error().message() << '\n';
   }
 
