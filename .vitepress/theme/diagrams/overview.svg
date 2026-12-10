@@ -73,22 +73,22 @@
   <path class="rule" d="M 24 368 H 936"/>
 
   <!-- language-neutral text -->
-  <text class="h" x="488" y="32" text-anchor="middle">SimilarityCache</text>
   <text class="mono" x="196" y="22">SIM / SIMV</text>
   <text class="mono" x="196" y="136">EVENT</text>
   <text class="mono" x="196" y="264">VECSET</text>
-  <text class="h" x="344" y="138" text-anchor="middle">EventStore</text>
-  <text class="h" x="536" y="138" text-anchor="middle">CoOccurrenceIndex</text>
-  <text class="h" x="344" y="266" text-anchor="middle">VectorStore</text>
-  <text class="h" x="536" y="266" text-anchor="middle">AnnIndex</text>
   <text class="s" x="536" y="284" text-anchor="middle">flat / HNSW / IVF</text>
-  <text class="h" x="712" y="126">SimilarityEngine</text>
   <text class="mono" x="728" y="209">mode=events</text>
   <text class="mono" x="728" y="241">mode=vectors</text>
   <text class="mono" x="728" y="273">mode=fusion</text>
 
   <!-- text: en -->
   <g data-i18n="en">
+    <text class="h" x="488" y="32" text-anchor="middle">Query cache</text>
+    <text class="h" x="344" y="138" text-anchor="middle">Event history</text>
+    <text class="h" x="536" y="138" text-anchor="middle">Co-occurrence index</text>
+    <text class="h" x="344" y="266" text-anchor="middle">Vectors</text>
+    <text class="h" x="536" y="266" text-anchor="middle">Vector index</text>
+    <text class="h" x="712" y="126">Search engine</text>
     <text class="s" x="488" y="48" text-anchor="middle">a repeated query is not re-run</text>
     <text class="s" x="196" y="62">cache hit</text>
     <text class="s" x="600" y="22">miss</text>
@@ -102,7 +102,7 @@
     <text class="s" x="40" y="260">item or a vector</text>
 
     <text class="lbl" x="264" y="102">EVENT SIGNAL</text>
-    <text class="s" x="344" y="156" text-anchor="middle">per-context history</text>
+    <text class="s" x="344" y="156" text-anchor="middle">kept per context</text>
     <text class="s" x="536" y="156" text-anchor="middle">items seen together</text>
     <text class="lbl" x="264" y="230">VECTOR SIGNAL</text>
     <text class="s" x="344" y="284" text-anchor="middle">one vector per item</text>
@@ -119,31 +119,37 @@
 
   <!-- text: ja -->
   <g data-i18n="ja">
+    <text class="h" x="488" y="32" text-anchor="middle">クエリキャッシュ</text>
+    <text class="h" x="344" y="138" text-anchor="middle">イベントの履歴</text>
+    <text class="h" x="536" y="138" text-anchor="middle">共起索引</text>
+    <text class="h" x="344" y="266" text-anchor="middle">ベクトル</text>
+    <text class="h" x="536" y="266" text-anchor="middle">ベクトルのインデックス</text>
+    <text class="h" x="712" y="126">検索エンジン</text>
     <text class="s" x="488" y="48" text-anchor="middle">同じ問い合わせは再計算しない</text>
     <text class="s" x="196" y="62">キャッシュヒット</text>
     <text class="s" x="600" y="22">未ヒット</text>
 
     <text class="lbl" x="40" y="102">アプリケーション</text>
     <text class="s" x="40" y="132">起きたことと、</text>
-    <text class="s" x="40" y="148">項目の内容を</text>
+    <text class="s" x="40" y="148">アイテムの内容を</text>
     <text class="s" x="40" y="164">両方書き込む</text>
-    <text class="s" x="40" y="228">そのうえで、項目や</text>
+    <text class="s" x="40" y="228">そのうえで、アイテムや</text>
     <text class="s" x="40" y="244">ベクトルに近いものを</text>
     <text class="s" x="40" y="260">問い合わせる</text>
 
     <text class="lbl" x="264" y="102">イベントのシグナル</text>
-    <text class="s" x="344" y="156" text-anchor="middle">コンテキスト別の履歴</text>
-    <text class="s" x="536" y="156" text-anchor="middle">同時に現れた項目</text>
+    <text class="s" x="344" y="156" text-anchor="middle">コンテキストごとに保持</text>
+    <text class="s" x="536" y="156" text-anchor="middle">一緒に現れたアイテム</text>
     <text class="lbl" x="264" y="230">ベクトルのシグナル</text>
-    <text class="s" x="344" y="284" text-anchor="middle">項目ごとに 1 本</text>
+    <text class="s" x="344" y="284" text-anchor="middle">アイテムごとに 1 本</text>
 
     <text class="lbl" x="712" y="102">検索</text>
     <text class="s" x="712" y="144">一方のシグナル、または</text>
     <text class="s" x="712" y="160">両方を融合して順位付け</text>
     <text class="s" x="904" y="273" text-anchor="end">デフォルト</text>
 
-    <text class="s" x="460" y="338" text-anchor="middle">項目とスコアの順位付きリスト</text>
+    <text class="s" x="460" y="338" text-anchor="middle">アイテムとスコアの順位付きリスト</text>
 
-    <text class="s" x="480" y="392" text-anchor="middle">2 つのシグナルは独立しています。イベントだけ、ベクトルだけ、その両方、どれからでも項目は見つかります。</text>
+    <text class="s" x="480" y="392" text-anchor="middle">2 つのシグナルは独立しています。イベントだけ、ベクトルだけ、その両方、どれからでもアイテムは見つかります。</text>
   </g>
 </svg>
