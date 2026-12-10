@@ -43,6 +43,8 @@ features:
     details: A line-based text protocol over TCP, a JSON API over HTTP, a C++ and C client library, and nvecd-cli.
 ---
 
+<BehaviorReplay />
+
 ## How it fits
 
 nvecd runs as one process beside your application. The application writes what happened (`EVENT`) and, when it has them, what items look like (`VECSET`), and asks for rankings (`SIM`, `SIMV`, `REC`, `TOP`). Everything is served from memory; snapshots and a write-ahead log on local disk make a restart recoverable.

@@ -1,6 +1,7 @@
 import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
 import { useData } from 'vitepress'
+import BehaviorReplay from './components/BehaviorReplay.vue'
 import DocDiagram from './components/DocDiagram.vue'
 import HeroPanel from './components/HeroPanel.vue'
 import { useLocaleCopy } from './locale'
@@ -40,6 +41,7 @@ export default {
   extends: DefaultTheme,
   Layout,
   enhanceApp({ app }) {
+    app.component('BehaviorReplay', BehaviorReplay)
     app.component('DocDiagram', DocDiagram)
   }
 }
