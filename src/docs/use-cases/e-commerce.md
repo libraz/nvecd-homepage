@@ -1,5 +1,5 @@
 ---
-title: "nvecd e-commerce: events and embeddings with adaptive fusion"
+title: Product recommendations from purchases and embeddings
 description: Build a product recommender in nvecd that blends shopper behaviour with product embeddings, weights items by data density, and filters results by metadata.
 ---
 
