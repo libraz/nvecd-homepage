@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 346" role="img">
+  <title>Write-ahead log lifecycle</title>
+  <defs>
+    <marker id="wl-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="wl-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="wl-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="46" width="192" height="72" rx="5"/>
+  <rect class="chip" x="240" y="46" width="176" height="72" rx="5"/>
+  <rect class="grp" x="440" y="16" width="496" height="114" rx="8"/>
+  <rect class="card" x="456" y="46" width="224" height="72" rx="5"/>
+  <rect class="chip" x="696" y="46" width="224" height="72" rx="5"/>
+
+  <rect class="seam" x="40" y="176" width="112" height="40" rx="5"/>
+  <rect class="seam" x="160" y="176" width="112" height="40" rx="5"/>
+  <rect class="chip" x="280" y="176" width="112" height="40" rx="5"/>
+  <rect class="chip" x="400" y="176" width="112" height="40" rx="5"/>
+  <rect class="card" x="520" y="176" width="112" height="40" rx="5"/>
+  <path class="rule" d="M 40 224 V 230 H 272 V 224"/>
+  <path class="rule" d="M 280 224 V 230 H 392 V 224"/>
+  <path class="rule" d="M 400 224 V 230 H 632 V 224"/>
+
+  <rect class="chip" x="656" y="148" width="280" height="64" rx="5"/>
+  <rect class="chip" x="656" y="222" width="280" height="64" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 216 82 H 238" marker-end="url(#wl-a)"/>
+  <path class="ln" d="M 416 82 H 454" marker-end="url(#wl-a)"/>
+  <path class="ln" d="M 680 82 H 694" marker-end="url(#wl-a)"/>
+  <path class="ln" d="M 576 118 V 174" marker-end="url(#wl-a)"/>
+  <path class="ln3" d="M 632 196 H 654" marker-end="url(#wl-c)"/>
+
+  <path class="rule" d="M 24 306 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="40" y="86">EVENT VECSET VECDEL</text>
+  <text class="mono" x="40" y="102">METASET ITEMDEL CTXDEL</text>
+  <text class="mono" x="96" y="200" text-anchor="middle">wal-000001.log</text>
+  <text class="mono" x="216" y="200" text-anchor="middle">wal-000002.log</text>
+  <text class="mono" x="336" y="200" text-anchor="middle">wal-000003.log</text>
+  <text class="mono" x="456" y="200" text-anchor="middle">wal-000004.log</text>
+  <text class="mono" x="576" y="200" text-anchor="middle">wal-000005.log</text>
+  <text class="mono" x="336" y="262" text-anchor="middle">wal_retain_mb</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="h" x="40" y="68">Write command</text>
+    <text class="h" x="256" y="68">Validate</text>
+    <text class="s" x="256" y="86">a rejected command reaches</text>
+    <text class="s" x="256" y="102">neither the log nor a store</text>
+    <text class="lbl" x="456" y="36">WRITE SERIALIZATION MUTEX</text>
+    <text class="h" x="472" y="68">Append the record</text>
+    <text class="s" x="472" y="86">before the in-memory mutation;</text>
+    <text class="s" x="472" y="102">a refused append fails the write</text>
+    <text class="h" x="712" y="68">Apply to the stores</text>
+    <text class="s" x="712" y="86">then the client receives OK;</text>
+    <text class="s" x="712" y="102">replay runs this same path</text>
+
+    <text class="lbl" x="40" y="164">SEGMENT FILES</text>
+    <text class="s" x="566" y="152" text-anchor="end">current segment</text>
+    <text class="s" x="156" y="246" text-anchor="middle">every record at or below a checkpoint:</text>
+    <text class="s" x="156" y="262" text-anchor="middle">unlinked after the snapshot's sidecar</text>
+    <text class="s" x="336" y="246" text-anchor="middle">kept for replicas</text>
+    <text class="s" x="516" y="246" text-anchor="middle">records after the checkpoint:</text>
+    <text class="s" x="516" y="262" text-anchor="middle">replayed on restart</text>
+
+    <text class="h" x="672" y="170">fsync</text>
+    <text class="s" x="672" y="188"><tspan class="mono">sync_on_write</tspan>: every append, before the reply</text>
+    <text class="s" x="672" y="203">otherwise every <tspan class="mono">sync_interval_ms</tspan> (100 ms)</text>
+    <text class="h" x="672" y="244">Rotation</text>
+    <text class="s" x="672" y="262">a new segment starts before this one would</text>
+    <text class="s" x="672" y="277">exceed <tspan class="mono">max_file_size_bytes</tspan> (64 MiB)</text>
+
+    <text class="s" x="480" y="330" text-anchor="middle">A record is appended before it is applied, and only a snapshot checkpoint reclaims segments; without snapshots the log grows without bound.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="h" x="40" y="68">書き込みコマンド</text>
+    <text class="h" x="256" y="68">検証</text>
+    <text class="s" x="256" y="86">拒否されたコマンドは</text>
+    <text class="s" x="256" y="102">ログにもストアにも届かない</text>
+    <text class="lbl" x="456" y="36">書き込み直列化 MUTEX</text>
+    <text class="h" x="472" y="68">レコードを追記</text>
+    <text class="s" x="472" y="86">メモリ上の変更より先に行う。</text>
+    <text class="s" x="472" y="102">追記の失敗は書き込みの失敗</text>
+    <text class="h" x="712" y="68">ストアへ適用</text>
+    <text class="s" x="712" y="86">その後クライアントへ OK。</text>
+    <text class="s" x="712" y="102">再生も同じ経路を通る</text>
+
+    <text class="lbl" x="40" y="164">セグメントファイル</text>
+    <text class="s" x="566" y="152" text-anchor="end">現在のセグメント</text>
+    <text class="s" x="156" y="246" text-anchor="middle">全レコードがチェックポイント以下:</text>
+    <text class="s" x="156" y="262" text-anchor="middle">サイドカーの書き込み後に削除</text>
+    <text class="s" x="336" y="246" text-anchor="middle">レプリカ用に保持</text>
+    <text class="s" x="516" y="246" text-anchor="middle">チェックポイントより後:</text>
+    <text class="s" x="516" y="262" text-anchor="middle">再起動時に再生</text>
+
+    <text class="h" x="672" y="170">fsync</text>
+    <text class="s" x="672" y="188"><tspan class="mono">sync_on_write</tspan>: 追記ごと、応答の前</text>
+    <text class="s" x="672" y="203">それ以外は <tspan class="mono">sync_interval_ms</tspan>（100 ms）ごと</text>
+    <text class="h" x="672" y="244">ローテーション</text>
+    <text class="s" x="672" y="262">現在のセグメントが次の上限を超える前に新規作成</text>
+    <text class="s" x="672" y="277"><tspan class="mono">max_file_size_bytes</tspan>（64 MiB）</text>
+
+    <text class="s" x="480" y="330" text-anchor="middle">レコードは適用より先に追記されます。セグメントを回収するのはスナップショットのチェックポイントだけで、スナップショットを取らなければログは増え続けます。</text>
+  </g>
+</svg>

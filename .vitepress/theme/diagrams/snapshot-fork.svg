@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 482" role="img">
+  <title>Fork-mode snapshot sequence</title>
+  <defs>
+    <marker id="sf-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sf-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="sf-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="grp" x="24" y="16" width="912" height="134" rx="8"/>
+  <path class="rule" d="M 40 50 V 44 H 740 V 50"/>
+  <rect class="chip" x="40" y="58" width="160" height="80" rx="5"/>
+  <rect class="chip" x="220" y="58" width="160" height="80" rx="5"/>
+  <rect class="card" x="400" y="58" width="160" height="80" rx="5"/>
+  <rect class="chip" x="580" y="58" width="160" height="80" rx="5"/>
+  <rect class="chip" x="760" y="58" width="160" height="80" rx="5"/>
+
+  <rect class="card" x="24" y="212" width="480" height="86" rx="8"/>
+
+  <rect class="grp" x="564" y="196" width="372" height="104" rx="8"/>
+  <rect class="alt" x="580" y="226" width="160" height="64" rx="5"/>
+  <rect class="alt" x="760" y="226" width="160" height="64" rx="5"/>
+
+  <rect class="chip" x="24" y="346" width="208" height="72" rx="5"/>
+  <rect class="chip" x="248" y="346" width="256" height="72" rx="5"/>
+  <rect class="chip" x="564" y="346" width="372" height="72" rx="5"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 200 98 H 218" marker-end="url(#sf-a)"/>
+  <path class="ln" d="M 380 98 H 398" marker-end="url(#sf-a)"/>
+  <path class="ln" d="M 560 98 H 578" marker-end="url(#sf-a)"/>
+  <path class="ln" d="M 740 98 H 758" marker-end="url(#sf-a)"/>
+  <path class="ln2" d="M 716 138 V 224" marker-end="url(#sf-b)"/>
+  <path class="ln2" d="M 740 258 H 758" marker-end="url(#sf-b)"/>
+  <path class="ln2" d="M 800 290 V 316 H 440 V 300" marker-end="url(#sf-b)"/>
+  <path class="ln2" d="M 880 290 V 344" marker-end="url(#sf-b)"/>
+  <path class="ln" d="M 128 298 V 344" marker-end="url(#sf-a)"/>
+  <path class="ln" d="M 376 298 V 344" marker-end="url(#sf-a)"/>
+
+  <path class="rule" d="M 24 442 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="lbl" x="52" y="75">1</text>
+  <text class="lbl" x="232" y="75">2</text>
+  <text class="lbl" x="412" y="75">3</text>
+  <text class="lbl" x="592" y="75">4</text>
+  <text class="lbl" x="772" y="75">5</text>
+  <text class="mono" x="40" y="386">&lt;snapshot&gt;.walseq</text>
+  <text class="mono" x="264" y="386">wal-NNNNNN.log</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="lbl" x="40" y="35">PARENT PROCESS</text>
+    <text class="s" x="390" y="37" text-anchor="middle">no write is in flight across these four steps</text>
+
+    <text class="h" x="52" y="95">Admit the save</text>
+    <text class="s" x="52" y="113">snapshot session and the</text>
+    <text class="s" x="52" y="128">write serialization mutex</text>
+    <text class="h" x="232" y="95">Read-lock four stores</text>
+    <text class="s" x="232" y="113">events, co-occurrence,</text>
+    <text class="s" x="232" y="128">vectors and metadata</text>
+    <text class="h" x="412" y="95">Capture the sequence</text>
+    <text class="s" x="412" y="113">WAL number of the highest</text>
+    <text class="s" x="412" y="128">operation in the image</text>
+    <text class="h" x="592" y="95">Flush logger, <tspan class="mono">fork()</tspan></text>
+    <text class="s" x="592" y="113">the child inherits the</text>
+    <text class="s" x="592" y="128">stores copy-on-write</text>
+    <text class="h" x="772" y="95">Release and resume</text>
+    <text class="s" x="772" y="113">locks, mutex and session</text>
+    <text class="s" x="772" y="128">freed; serving continues</text>
+
+    <text class="s" x="726" y="178">copy-on-write image</text>
+
+    <text class="h" x="40" y="234">SnapshotSession completion thread</text>
+    <text class="s" x="40" y="254">performs the only <tspan class="mono">waitpid()</tspan> for the child, then the durability handshake</text>
+    <text class="s" x="40" y="270">exit 0: write the sidecar and fsync it, then truncate the WAL</text>
+    <text class="s" x="40" y="286">exit 1: remove the temporary files and leave the WAL untouched</text>
+
+    <text class="lbl" x="580" y="216">FORK CHILD</text>
+    <text class="h" x="592" y="248">Reset inherited state</text>
+    <text class="s" x="592" y="266">store locks, descriptors</text>
+    <text class="s" x="592" y="281">above stderr, signals</text>
+    <text class="h" x="772" y="248">Serialize the stores</text>
+    <text class="s" x="772" y="266">to a temporary file, no</text>
+    <text class="s" x="772" y="281">logging; exits 0 or 1</text>
+
+    <text class="s" x="620" y="331" text-anchor="middle">exit status</text>
+    <text class="s" x="138" y="326">first</text>
+    <text class="s" x="386" y="326">then</text>
+
+    <text class="h" x="40" y="368">Checkpoint sidecar</text>
+    <text class="s" x="40" y="404">WAL sequence, size and CRC32</text>
+    <text class="h" x="264" y="368">Write-ahead log</text>
+    <text class="s" x="264" y="404">truncated up to the captured sequence</text>
+    <text class="h" x="580" y="368">Snapshot file</text>
+    <text class="s" x="580" y="386"><tspan class="mono">nvecd.nvec</tspan>, or <tspan class="mono">auto_*.nvec</tspan> from the scheduler</text>
+    <text class="s" x="580" y="404">written to a temporary, then published by an atomic rename</text>
+
+    <text class="s" x="480" y="466" text-anchor="middle">The parent excludes writers only from admission to fork(); the child serializes a frozen copy-on-write image while the parent serves.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="lbl" x="40" y="35">親プロセス</text>
+    <text class="s" x="390" y="37" text-anchor="middle">この 4 段階の間は、実行途中の書き込みがない</text>
+
+    <text class="h" x="52" y="95">保存を受け付ける</text>
+    <text class="s" x="52" y="113">セッションを確保し、</text>
+    <text class="s" x="52" y="128">書き込み直列化 mutex を取得</text>
+    <text class="h" x="232" y="95">4 ストアを共有ロック</text>
+    <text class="s" x="232" y="113">イベント、共起、</text>
+    <text class="s" x="232" y="128">ベクトル、メタデータ</text>
+    <text class="h" x="412" y="95">WAL シーケンスを取得</text>
+    <text class="s" x="412" y="113">凍結される像が含む</text>
+    <text class="s" x="412" y="128">最大の操作番号</text>
+    <text class="h" x="592" y="95">ログを flush、<tspan class="mono">fork()</tspan></text>
+    <text class="s" x="592" y="113">子は全ストアの像を</text>
+    <text class="s" x="592" y="128">コピーオンライトで継承</text>
+    <text class="h" x="772" y="95">解放して応答を再開</text>
+    <text class="s" x="772" y="113">ロック、mutex、セッション</text>
+    <text class="s" x="772" y="128">を手放し、処理を継続</text>
+
+    <text class="s" x="726" y="178">コピーオンライトの像</text>
+
+    <text class="h" x="40" y="234">SnapshotSession の完了スレッド</text>
+    <text class="s" x="40" y="254">子に対する唯一の <tspan class="mono">waitpid()</tspan> を行い、続けて永続化ハンドシェイクを実行</text>
+    <text class="s" x="40" y="270">終了コード 0: サイドカーを書いて fsync し、その後 WAL を切り詰める</text>
+    <text class="s" x="40" y="286">終了コード 1: 一時ファイルを削除し、WAL には触れない</text>
+
+    <text class="lbl" x="580" y="216">フォーク子プロセス</text>
+    <text class="h" x="592" y="248">継承した状態を初期化</text>
+    <text class="s" x="592" y="266">ストアロック、stderr より</text>
+    <text class="s" x="592" y="281">上の記述子、シグナル</text>
+    <text class="h" x="772" y="248">ストアを直列化</text>
+    <text class="s" x="772" y="266">一時ファイルへ。ログなし</text>
+    <text class="s" x="772" y="281">0 か 1 で終了</text>
+
+    <text class="s" x="620" y="331" text-anchor="middle">終了コード</text>
+    <text class="s" x="138" y="326">先に</text>
+    <text class="s" x="386" y="326">その後</text>
+
+    <text class="h" x="40" y="368">チェックポイントサイドカー</text>
+    <text class="s" x="40" y="404">WAL シーケンス、サイズ、CRC32</text>
+    <text class="h" x="264" y="368">先行書き込みログ</text>
+    <text class="s" x="264" y="404">取得したシーケンスまで切り詰める</text>
+    <text class="h" x="580" y="368">スナップショットファイル</text>
+    <text class="s" x="580" y="386"><tspan class="mono">nvecd.nvec</tspan>、スケジューラでは <tspan class="mono">auto_*.nvec</tspan></text>
+    <text class="s" x="580" y="404">一時ファイルに書き、アトミックな rename で公開</text>
+
+    <text class="s" x="480" y="466" text-anchor="middle">親が書き込みを止めるのは受け付けから fork() までです。直列化は、凍結されたコピーオンライトの像に対して子プロセスが行います。</text>
+  </g>
+</svg>

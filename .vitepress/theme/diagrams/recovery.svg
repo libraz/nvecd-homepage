@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 960 394" role="img">
+  <title>Restart recovery sequence</title>
+  <defs>
+    <marker id="rc-a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rc-b" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah2" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <marker id="rc-c" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path class="ah3" d="M0,0 L9,4.5 L0,9 z"/>
+    </marker>
+    <style>
+      .dg text{font-family:'IBM Plex Sans','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-size:10.5px;fill:var(--dg-ink,#1f2328)}
+      .dg .h{font-size:12.5px;font-weight:500}
+      .dg .lbl{font-size:11px;fill:var(--dg-muted,#6e7781);letter-spacing:.06em}
+      .dg .s{font-size:10.5px;fill:var(--dg-muted,#6e7781)}
+      .dg .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;fill:var(--dg-accent,#2a7068)}
+      .dg .grp{fill:var(--dg-group,#edeae4)}
+      .dg .chip{fill:var(--dg-chip,#fff);stroke:var(--dg-chip-br,#d7d4cd)}
+      .dg .card{fill:var(--dg-chip,#fff);stroke:var(--dg-accent,#2a7068)}
+      .dg .alt{fill:var(--dg-chip,#fff);stroke:var(--dg-accent-2,#8a6a1f)}
+      .dg .seam{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-dasharray:6 5}
+      .dg .rule{fill:none;stroke:var(--dg-seam,#b8b4ac);stroke-width:1}
+      .dg .ln{fill:none;stroke:var(--dg-accent,#2a7068);stroke-width:1.4}
+      .dg .ln2{fill:none;stroke:var(--dg-accent-2,#8a6a1f);stroke-width:1.4}
+      .dg .ln3{fill:none;stroke:var(--dg-muted,#6e7781);stroke-width:1.2}
+      .dg .dash{stroke-dasharray:5 4}
+      .dg .ah{fill:var(--dg-accent,#2a7068)}
+      .dg .ah2{fill:var(--dg-accent-2,#8a6a1f)}
+      .dg .ah3{fill:var(--dg-muted,#6e7781)}
+      .dg .fill1{fill:var(--dg-accent,#2a7068);opacity:.16}
+      .dg .fill2{fill:var(--dg-accent-2,#8a6a1f);opacity:.16}
+      .dg .warn{fill:none;stroke:var(--dg-warn,#a3401f);stroke-width:1.6}
+      .dg .warnt{fill:var(--dg-warn,#a3401f)}
+      .dg [data-i18n]{display:none}
+      .dg [data-i18n="en"]{display:inline}
+    </style>
+  </defs>
+
+  <!-- shapes -->
+  <rect class="chip" x="24" y="24" width="256" height="60" rx="5"/>
+  <rect class="chip" x="300" y="24" width="260" height="60" rx="5"/>
+
+  <rect class="grp" x="24" y="112" width="912" height="134" rx="8"/>
+  <rect class="card" x="40" y="150" width="160" height="80" rx="5"/>
+  <rect class="alt" x="220" y="150" width="160" height="80" rx="5"/>
+  <rect class="alt" x="400" y="150" width="160" height="80" rx="5"/>
+  <rect class="chip" x="580" y="150" width="160" height="80" rx="5"/>
+  <rect class="chip" x="760" y="150" width="160" height="80" rx="5"/>
+
+  <rect class="fill1" x="40" y="286" width="360" height="26"/>
+  <rect class="fill2" x="400" y="286" width="240" height="26"/>
+  <rect class="seam" x="640" y="286" width="280" height="26"/>
+  <path class="rule" d="M 400 280 V 318"/>
+
+  <!-- edges -->
+  <path class="ln" d="M 120 84 V 148" marker-end="url(#rc-a)"/>
+  <path class="ln2" d="M 340 84 V 148" marker-end="url(#rc-b)"/>
+  <path class="ln2" d="M 480 84 V 148" marker-end="url(#rc-b)"/>
+  <path class="ln3" d="M 200 190 H 218" marker-end="url(#rc-c)"/>
+  <path class="ln3" d="M 380 190 H 398" marker-end="url(#rc-c)"/>
+  <path class="ln3" d="M 560 190 H 578" marker-end="url(#rc-c)"/>
+  <path class="ln3" d="M 740 190 H 758" marker-end="url(#rc-c)"/>
+  <path class="ln" d="M 180 230 V 284" marker-end="url(#rc-a)"/>
+  <path class="ln2" d="M 480 230 V 284" marker-end="url(#rc-b)"/>
+  <path class="ln3" d="M 700 230 V 284" marker-end="url(#rc-c)"/>
+
+  <path class="rule" d="M 24 354 H 936"/>
+
+  <!-- language-neutral text -->
+  <text class="mono" x="40" y="68">nvecd.nvec · nvecd.nvec.walseq</text>
+  <text class="mono" x="316" y="68">wal-NNNNNN.log</text>
+  <text class="lbl" x="52" y="167">1</text>
+  <text class="lbl" x="232" y="167">2</text>
+  <text class="lbl" x="412" y="167">3</text>
+  <text class="lbl" x="592" y="167">4</text>
+  <text class="lbl" x="772" y="167">5</text>
+  <text class="mono" x="40" y="330">1</text>
+  <text class="mono" x="394" y="330" text-anchor="end">checkpoint</text>
+  <text class="mono" x="406" y="330">checkpoint + 1</text>
+
+  <!-- text: en -->
+  <g data-i18n="en">
+    <text class="h" x="40" y="48">Snapshot directory</text>
+    <text class="h" x="316" y="48">WAL directory</text>
+    <text class="s" x="600" y="48">With <tspan class="mono">wal.enabled: false</tspan> the newest valid</text>
+    <text class="s" x="600" y="64">snapshot is loaded and nothing is replayed.</text>
+
+    <text class="lbl" x="920" y="134" text-anchor="end">STARTUP WITH THE WAL ENABLED</text>
+    <text class="h" x="52" y="187">Select and load</text>
+    <text class="s" x="52" y="205">the newest snapshot whose</text>
+    <text class="s" x="52" y="220">sidecar validates</text>
+    <text class="h" x="232" y="187">Open the WAL</text>
+    <text class="s" x="232" y="205">recover its sequence,</text>
+    <text class="s" x="232" y="220">not below the checkpoint</text>
+    <text class="h" x="412" y="187">Replay</text>
+    <text class="s" x="412" y="205">only the records after</text>
+    <text class="s" x="412" y="220">the checkpoint</text>
+    <text class="h" x="592" y="187">Publish the WAL</text>
+    <text class="s" x="592" y="205">write handlers and the fork</text>
+    <text class="s" x="592" y="220">writer receive it only now</text>
+    <text class="h" x="772" y="187">Rebuild the index</text>
+    <text class="s" x="772" y="205">the ANN index from the</text>
+    <text class="s" x="772" y="220">restored store; then serve</text>
+
+    <text class="lbl" x="40" y="276">WAL SEQUENCE</text>
+    <text class="s" x="220" y="303" text-anchor="middle">already in the loaded snapshot</text>
+    <text class="s" x="520" y="303" text-anchor="middle">replayed through the write path</text>
+    <text class="s" x="780" y="303" text-anchor="middle">appended by live writes after step 4</text>
+    <text class="s" x="634" y="330" text-anchor="end">last record</text>
+
+    <text class="s" x="480" y="378" text-anchor="middle">Replay starts at the checkpoint plus one, and the WAL is published only afterwards, so no record is applied twice or appended a second time.</text>
+  </g>
+
+  <!-- text: ja -->
+  <g data-i18n="ja">
+    <text class="h" x="40" y="48">スナップショットディレクトリ</text>
+    <text class="h" x="316" y="48">WAL ディレクトリ</text>
+    <text class="s" x="600" y="48"><tspan class="mono">wal.enabled: false</tspan> では最新の有効な</text>
+    <text class="s" x="600" y="64">スナップショットを読み込み、再生は行いません。</text>
+
+    <text class="lbl" x="920" y="134" text-anchor="end">WAL 有効時の起動手順</text>
+    <text class="h" x="52" y="187">選択して読み込む</text>
+    <text class="s" x="52" y="205">サイドカーが検証を通る</text>
+    <text class="s" x="52" y="220">最新のスナップショット</text>
+    <text class="h" x="232" y="187">WAL を開く</text>
+    <text class="s" x="232" y="205">シーケンスを復元。値は</text>
+    <text class="s" x="232" y="220">チェックポイント以上</text>
+    <text class="h" x="412" y="187">再生</text>
+    <text class="s" x="412" y="205">チェックポイントより後の</text>
+    <text class="s" x="412" y="220">レコードだけを適用</text>
+    <text class="h" x="592" y="187">WAL を公開</text>
+    <text class="s" x="592" y="205">書き込みハンドラと fork</text>
+    <text class="s" x="592" y="220">ライタへここで初めて渡す</text>
+    <text class="h" x="772" y="187">ANN を再構築</text>
+    <text class="s" x="772" y="205">復元したベクトルストアから</text>
+    <text class="s" x="772" y="220">作り直し、応答を開始</text>
+
+    <text class="lbl" x="40" y="276">WAL シーケンス</text>
+    <text class="s" x="220" y="303" text-anchor="middle">読み込んだスナップショットに含まれる</text>
+    <text class="s" x="520" y="303" text-anchor="middle">書き込み経路を通して再生</text>
+    <text class="s" x="780" y="303" text-anchor="middle">手順 4 以降の書き込みが追記</text>
+    <text class="s" x="634" y="330" text-anchor="end">最後のレコード</text>
+
+    <text class="s" x="480" y="378" text-anchor="middle">再生はチェックポイントの次から始まり、WAL の公開はその後です。同じレコードが二重に適用されることも、再び追記されることもありません。</text>
+  </g>
+</svg>
