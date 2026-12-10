@@ -5,9 +5,53 @@ description: 買い物客の行動と商品の埋め込みを混ぜる商品レ�
 
 # EC サイト
 
-このガイドでは、2 つの手がかりから同時に答える商品レコメンドを組み立てます。手がかりの 1 つはカタログが語る商品の中身で、もう 1 つは買い物客がその商品に対して行ったことです。行動は、閲覧・カート追加・購入といった種類ごとに重みを変えた `EVENT` のスコアで表し、商品の埋め込みは `VECSET` で保存します。`mode=fusion` は、アイテムごとのデータ量に追随する配分で 2 つを混ぜます。在庫切れの商品や別カテゴリの商品は `filter=` で結果から外します。
+商品ページの「似ている商品」と「よく一緒に購入されている商品」を、1 回の問い合わせで出します。まだ誰も買っていない新商品にも出せます。商品の埋め込みがすでにある場合や、商品写真や説明文からモデルで作れる場合は、このガイドが当てはまります。購入や閲覧の記録しかない場合は、[レコメンド](/ja/docs/use-cases/recommendations)から始めてください。
 
-共起の仕組みは[レコメンドのガイド](/ja/docs/use-cases/recommendations)を前提にします。
+## 最短の手順
+
+3 種類の書き込みを送ります。
+
+- `EVENT <shopper> ADD <product> <score>`。買い物客の行動（閲覧・カート追加・購入）を 1 回ごとに送り、強い行動ほど高いスコアにします。
+- `VECSET <product> <f1> … <fN>`。商品の埋め込みを送ります。
+- `METASET <product> <key>:<value>`。在庫など、結果を絞り込むときに使う項目を送ります。
+
+そのうえで `SIM <product> <k>` で問い合わせます。既定のモード `fusion` は、買い物客の行動と埋め込みの両方で順位を付けます。結果を絞るには `filter=` を付けます。
+
+```bash
+nvecd-cli -p 11017 EVENT alice ADD lamp 85
+nvecd-cli -p 11017 EVENT alice ADD bulb 100
+nvecd-cli -p 11017 VECSET lamp 0.82 0.31 0.11 0.05
+nvecd-cli -p 11017 VECSET bulb 0.40 0.70 0.20 0.10
+nvecd-cli -p 11017 VECSET shade 0.75 0.35 0.15 0.05
+nvecd-cli -p 11017 VECSET desk_lamp 0.80 0.33 0.12 0.06
+nvecd-cli -p 11017 METASET lamp in_stock:true
+nvecd-cli -p 11017 METASET bulb in_stock:true
+nvecd-cli -p 11017 METASET shade in_stock:false
+nvecd-cli -p 11017 METASET desk_lamp in_stock:true
+nvecd-cli -p 11017 SIM lamp 5 filter=in_stock=true
+```
+
+```text
+(2 results)
+1) desk_lamp (score: 0.6000)
+2) bulb (score: 0.4000)
+```
+
+`desk_lamp` にはまだイベントがなく、埋め込みから出てきています。`bulb` は、lamp と同じカートに入れた買い物客がいたので出てきています。`shade` も lamp に似ていますが、在庫切れなのでフィルタで外れます。
+
+まだ誰も買っていない商品にも答えが返ります。`SIM desk_lamp 5 mode=events` の結果は 0 件ですが、既定のモードなら埋め込みから答えます。
+
+```bash
+nvecd-cli -p 11017 SIM desk_lamp 5 filter=in_stock=true
+```
+
+```text
+(2 results)
+1) lamp (score: 0.9994)
+2) bulb (score: 0.7930)
+```
+
+このあとの節では、買い物客の行動の種類ごとのスコア、商品ベクトルの保存、統合検索が候補にスコアを付ける方法、商品ごとのデータ量に合わせて配分を変える適応的な重みづけ、メタデータによる絞り込みを説明します。共起の仕組みは[レコメンドのガイド](/ja/docs/use-cases/recommendations)を前提にします。
 
 ## 1. 閲覧・カート追加・購入を別の重みで記録する {#engagement-is-not-one-signal}
 

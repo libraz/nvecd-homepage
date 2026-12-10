@@ -5,9 +5,53 @@ description: Build a product recommender in nvecd that blends shopper behaviour 
 
 # E-commerce
 
-This guide builds a product recommender that answers from two signals at once: what the catalogue says a product is, and what shoppers did with it. Engagement-weighted `EVENT` scores carry the behaviour, `VECSET` stores the product embeddings, `mode=fusion` blends the two with weighting that follows each item's data density, and `filter=` keeps out-of-stock and off-category products out of the results.
+"Similar products" and "frequently bought together" on a product page, from one query, including products that are new and nobody has bought yet. If the catalogue has product embeddings, or a model can produce them from photos or descriptions, this is the guide. With purchases and views alone, start with [Recommendations](/docs/use-cases/recommendations).
 
-It assumes the co-occurrence model from the [recommendations guide](/docs/use-cases/recommendations).
+## The short version
+
+Send three kinds of write:
+
+- `EVENT <shopper> ADD <product> <score>` for each view, cart addition and purchase, scored by how strong the action is.
+- `VECSET <product> <f1> … <fN>` with the product's embedding.
+- `METASET <product> <key>:<value>` for the fields results are filtered on, such as stock.
+
+Then ask `SIM <product> <k>`. Its default mode, `fusion`, ranks on shopper behaviour and embeddings together. Add `filter=` to limit the results:
+
+```bash
+nvecd-cli -p 11017 EVENT alice ADD lamp 85
+nvecd-cli -p 11017 EVENT alice ADD bulb 100
+nvecd-cli -p 11017 VECSET lamp 0.82 0.31 0.11 0.05
+nvecd-cli -p 11017 VECSET bulb 0.40 0.70 0.20 0.10
+nvecd-cli -p 11017 VECSET shade 0.75 0.35 0.15 0.05
+nvecd-cli -p 11017 VECSET desk_lamp 0.80 0.33 0.12 0.06
+nvecd-cli -p 11017 METASET lamp in_stock:true
+nvecd-cli -p 11017 METASET bulb in_stock:true
+nvecd-cli -p 11017 METASET shade in_stock:false
+nvecd-cli -p 11017 METASET desk_lamp in_stock:true
+nvecd-cli -p 11017 SIM lamp 5 filter=in_stock=true
+```
+
+```text
+(2 results)
+1) desk_lamp (score: 0.6000)
+2) bulb (score: 0.4000)
+```
+
+`desk_lamp` has no events yet and comes from its embedding. `bulb` comes from the shopper who put it in the same basket as the lamp. `shade` is close to the lamp as well, but it is out of stock, so the filter drops it.
+
+A product nobody has bought yet still gets an answer. `SIM desk_lamp 5 mode=events` returns no results, but the default mode answers from the embedding:
+
+```bash
+nvecd-cli -p 11017 SIM desk_lamp 5 filter=in_stock=true
+```
+
+```text
+(2 results)
+1) lamp (score: 0.9994)
+2) bulb (score: 0.7930)
+```
+
+The rest of this guide covers scoring each kind of shopper action, storing product vectors, how fusion scores a candidate, adaptive weighting that follows each product's data density, and metadata filters. It assumes the co-occurrence model from the [recommendations guide](/docs/use-cases/recommendations).
 
 ## 1. Engagement is not one signal {#engagement-is-not-one-signal}
 
