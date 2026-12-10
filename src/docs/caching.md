@@ -29,11 +29,11 @@ Each entry is classified into one of three search types, which carry independent
 
 | Search type | Query | Enabled | TTL |
 |---|---|---|---|
-| item search | `SIM` without `filter=` or `diversify=` | yes | `cache.ttl_sec` |
-| vector search | `SIMV` without `filter=` or `diversify=` | no | — |
+| item search (`SIM`) | `SIM` without `filter=` or `diversify=` | yes | `cache.ttl_sec` |
+| query-vector search (`SIMV`) | `SIMV` without `filter=` or `diversify=` | no | — |
 | filtered search | either command with `filter=` or `diversify=` | yes | 60 seconds |
 
-Vector search is not cached. A `SIMV` query carries its query vector inline, and an exact repeat of the same vector is rare, so caching it would spend memory without earning hits. A `SIMV` that carries a `filter=` or `diversify=` is a filtered search and *is* cached. These policies are compiled in, not configuration keys.
+A `SIMV` without `filter=` or `diversify=` is not cached; `SIM mode=vectors` is an item search and is. A `SIMV` query carries its query vector inline, and an exact repeat of the same vector is rare, so caching it would spend memory without earning hits. A `SIMV` that carries a `filter=` or `diversify=` is a filtered search and *is* cached. These policies are compiled in, not configuration keys.
 
 ## The cache key
 

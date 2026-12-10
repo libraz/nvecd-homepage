@@ -29,11 +29,11 @@ nvecd は類似検索の結果をメモリに保持し、同じクエリの再�
 
 | 検索種別 | クエリ | 有効 | TTL |
 |---|---|---|---|
-| アイテム検索 | `filter=` も `diversify=` もない `SIM` | する | `cache.ttl_sec` |
-| ベクトル検索 | `filter=` も `diversify=` もない `SIMV` | しない | — |
+| アイテム検索（`SIM`） | `filter=` も `diversify=` もない `SIM` | する | `cache.ttl_sec` |
+| クエリベクトル検索（`SIMV`） | `filter=` も `diversify=` もない `SIMV` | しない | — |
 | 絞り込み検索 | `filter=` か `diversify=` を付けたいずれか | する | 60 秒 |
 
-ベクトル検索はキャッシュされません。`SIMV` はクエリベクトルをその場で渡します。まったく同じベクトルが再送されることは稀なので、キャッシュしてもヒットを得られないままメモリを使うだけです。ただし `filter=` か `diversify=` を伴う `SIMV` は絞り込み検索であり、こちらはキャッシュされます。これらのポリシーは設定キーではなく、コードに埋め込まれています。
+絞り込みのない `SIMV` はキャッシュされません。`SIM mode=vectors` はアイテム検索なのでキャッシュされます。`SIMV` はクエリベクトルをその場で渡します。まったく同じベクトルが再送されることは稀なので、キャッシュしてもヒットを得られないままメモリを使うだけです。ただし `filter=` か `diversify=` を伴う `SIMV` は絞り込み検索であり、こちらはキャッシュされます。これらのポリシーは設定キーではなく、コードに埋め込まれています。
 
 ## キャッシュキー
 
@@ -256,4 +256,4 @@ END
 - [ベクトル検索](/ja/docs/vector-search) - 閾値の判定対象になる `flat` と `hnsw` の検索
 - [設定](/ja/docs/configuration) - `cache` のキーと値の範囲
 - [HTTP API](/ja/docs/http-api) - `GET /cache/stats` などのキャッシュ用エンドポイント
-- [プロトコル](/ja/docs/protocol) - `CACHE` コマンドと `SIM`、`SIMV` の構文
+- [TCP プロトコル](/ja/docs/protocol) - `CACHE` コマンドと `SIM`、`SIMV` の構文
