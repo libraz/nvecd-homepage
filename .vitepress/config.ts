@@ -205,7 +205,7 @@ const DOCS_SIDEBAR: Record<Locale, DefaultTheme.SidebarItem[]> = {
       items: [
         { text: 'イベントと共起', link: '/ja/docs/events-and-co-occurrence' },
         { text: 'ベクトル検索', link: '/ja/docs/vector-search' },
-        { text: 'フュージョン', link: '/ja/docs/fusion' },
+        { text: '統合検索', link: '/ja/docs/fusion' },
         { text: 'キャッシュ', link: '/ja/docs/caching' }
       ]
     },
@@ -279,7 +279,7 @@ const LLMS_LOCALES: LlmsLocale[] = [
     summary:
       'インメモリのレコメンドサーバーです。ユーザーの行動の共起とベクトルの近さでアイテムに順位を付け、1 回のクエリで両方を統合できます。1.0 未満で、Linux と macOS で動作します。',
     intro:
-      'nvecd は同じアイテムについて 2 つのシグナルを保持します。ユーザーの行動（閲覧・購入・クリックなど）から分かる「一緒に選ばれるアイテム」と、ベクトルから分かる「内容が似ているアイテム」です。クエリにはどちらか一方でも、両方を 1 つの順位にまとめても答えます。ベクトルは保存と検索だけを行い、生成はしません。クライアントは TCP のテキストプロトコル、HTTP の JSON API、C/C++ クライアントライブラリのいずれかを使います。以下は日本語ドキュメントへのリンク一覧です。',
+      'nvecd は同じアイテムについて 2 種類の信号を保持します。ユーザーの行動（閲覧・購入・クリックなど）から分かる「一緒に選ばれるアイテム」と、ベクトルから分かる「内容が似ているアイテム」です。クエリにはどちらか一方でも、両方を 1 つの順位にまとめても答えます。ベクトルは保存と検索だけを行い、生成はしません。クライアントは TCP のテキストプロトコル、HTTP の JSON API、C/C++ クライアントライブラリのいずれかを使います。以下は日本語ドキュメントへのリンク一覧です。',
     overviewHeading: '主要ページ',
     homeText: 'nvecd トップ',
     alternate: {
