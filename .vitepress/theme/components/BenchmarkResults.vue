@@ -36,15 +36,15 @@ const COPY = {
       simd: 'SIMD',
       build: 'Build',
       os: 'OS',
-      passes: 'Passes',
-      extraPasses: 'Extra passes (long cases only)',
+      passes: 'Runs of every case',
+      clock: 'Clock source',
       counted: 'Counted runs',
       commit: 'Commit',
       date: 'Measured on'
     },
     countedRule: (limit: number, min: number) =>
       `load average below ${limit} before and after the run; at least ${min} per case`,
-    extraRule: (n: number, start?: number) => (start === undefined ? String(n) : `${n}, each run started below load average ${start}`),
+    clockRule: (source: string, us: number) => `${source}, ${us} µs per clock read`,
     legend: 'Each figure is the median of the counted runs, with the minimum–maximum over those runs beside it; n is the number of counted runs.',
     maxNote: 'Columns marked “longest single call” give the slowest call within a run: the worst case, not a typical cost.',
     longest: 'longest single call',
@@ -103,16 +103,15 @@ const COPY = {
       simd: 'SIMD',
       build: 'ビルド',
       os: 'OS',
-      passes: '周回数',
-      extraPasses: '追加の周回（長いケースのみ）',
+      passes: '全ケースの実行回数',
+      clock: 'クロックソース',
       counted: '採用する実行',
       commit: 'コミット',
       date: '計測日'
     },
     countedRule: (limit: number, min: number) =>
       `前後のロードアベレージが ${limit} 未満の実行。各ケース ${min} 回以上`,
-    extraRule: (n: number, start?: number) =>
-      start === undefined ? String(n) : `${n}。各実行はロードアベレージが ${start} 未満のときに開始`,
+    clockRule: (source: string, us: number) => `${source}。1 回の読み取りに ${us} µs`,
     legend: '各数値は採用した実行の中央値で、横にそれらの実行での最小–最大を並べます。n は採用した実行の回数です。',
     maxNote: '「1 回の呼び出しの最長」と記した列は、1 回の実行の中で最も長かった呼び出しです。最悪の 1 回であって、典型的なコストではありません。',
     longest: '1\u00a0回の呼び出しの最長',
@@ -248,8 +247,8 @@ const environment = computed(() => [
   [t.value.rows.simd, run.simd],
   [t.value.rows.build, `${run.build}, ${run.compiler}`],
   [t.value.rows.os, run.os],
+  [t.value.rows.clock, t.value.clockRule(run.clockSource, run.clockReadUs)],
   [t.value.rows.passes, String(run.passes)],
-  ...(run.extraPasses ? [[t.value.rows.extraPasses, t.value.extraRule(run.extraPasses, run.extraStartLoad)]] : []),
   [t.value.rows.counted, t.value.countedRule(run.loadLimit, run.minRuns)],
   [t.value.rows.commit, run.commit ?? t.value.pendingValue],
   [t.value.rows.date, run.date ?? t.value.pendingValue]

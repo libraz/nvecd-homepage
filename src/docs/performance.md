@@ -124,7 +124,7 @@ Until both training and that pass finish, queries fall back to scanning. An IVF 
 
 ::: tip Choose by recall
 
-Choose the knob value from the recall you need rather than the latency you want. The [recall curves in Benchmarks](/benchmarks#approximate-index-recall) show the shape of both curves on clustered data: recall rises steeply at first and then flattens, so the last few points of recall cost disproportionately more latency than the first. Verify the setting on your own vectors. Recall depends on how clustered the corpus is, and on a corpus of near-orthogonal vectors no approximate index pays for itself.
+Choose the knob value from the recall you need rather than the latency you want. The [recall curves in Benchmarks](/benchmarks#approximate-index-recall) show the shape of both curves. On clustered data, the median recall is already high at the smallest setting and reaches 1.0 by the third step of each sweep, while latency keeps rising with the knob, so a value past the point where recall stops changing adds latency and nothing else. On the uniform corpus, recall climbs slowly to the end of the sweep. Verify the setting on your own vectors. Recall depends on how clustered the corpus is, and on a corpus of near-orthogonal vectors no approximate index pays for itself.
 
 :::
 

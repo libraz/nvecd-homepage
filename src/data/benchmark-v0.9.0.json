@@ -1,21 +1,24 @@
 {
-  "status": "pending",
+  "status": "measured",
   "run": {
     "version": "0.9.0",
-    "machine": "Mac17,7",
-    "cpu": "Apple M5 Max",
-    "arch": "arm64",
-    "memoryGiB": 128,
-    "simd": "NEON",
+    "commit": "6d062b8",
+    "date": "2026-12-10",
+    "machine": "Xen guest, 40 vCPUs",
+    "cpu": "Intel Xeon E5-2650L v4 @ 1.70GHz",
+    "arch": "x86_64",
+    "memoryGiB": 93,
+    "simd": "AVX2",
     "build": "Release",
-    "compiler": "AppleClang 21",
-    "os": "macOS 27.2.1",
+    "compiler": "GCC 14.4.1",
+    "os": "AlmaLinux 10.2, Linux 6.12",
     "passes": 3,
-    "loadGate": 7,
-    "loadLimit": 7,
+    "loadGate": 4.0,
+    "loadLimit": 4.0,
     "minRuns": 3,
-    "commit": null,
-    "date": null
+    "clockSource": "xen",
+    "clockReadUs": 1.06,
+    "maxLoadBefore": 3.95
   },
   "recall": {
     "vectors": 50000,
@@ -60,7 +63,2110 @@
         "recallFloor": 0.98
       }
     ],
-    "series": []
+    "series": [
+      {
+        "index": "hnsw",
+        "path": "component",
+        "corpus": "uniform",
+        "dimension": 128,
+        "knob": "ef_search",
+        "params": {
+          "m": 16,
+          "efConstruction": 200
+        },
+        "baseline": "exact scan",
+        "buildMs": 78576.4,
+        "buildMsRange": [
+          77644.9,
+          85757.2
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 2781.1,
+        "baselineP50UsRange": [
+          2434.0,
+          2936.1
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": 9,
+        "points": [
+          {
+            "value": 10,
+            "recall": 0.11,
+            "recallRange": [
+              0.107,
+              0.1135
+            ],
+            "recallRuns": 3,
+            "p50Us": 57.7,
+            "p50UsRange": [
+              56.2,
+              58.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 103.2,
+            "p99UsRange": [
+              101.1,
+              111.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 48.2,
+            "speedupRange": [
+              43.3,
+              50.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.152,
+            "recallRange": [
+              0.144,
+              0.1565
+            ],
+            "recallRuns": 3,
+            "p50Us": 72.6,
+            "p50UsRange": [
+              70.5,
+              73.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 118.3,
+            "p99UsRange": [
+              111.0,
+              126.1
+            ],
+            "p99UsRuns": 3,
+            "speedup": 38.3,
+            "speedupRange": [
+              34.5,
+              39.9
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 0.2465,
+            "recallRange": [
+              0.246,
+              0.249
+            ],
+            "recallRuns": 3,
+            "p50Us": 132.4,
+            "p50UsRange": [
+              131.4,
+              152.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 197.4,
+            "p99UsRange": [
+              178.3,
+              224.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 18.5,
+            "speedupRange": [
+              18.2,
+              22.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 0.3995,
+            "recallRange": [
+              0.3875,
+              0.404
+            ],
+            "recallRuns": 3,
+            "p50Us": 248.4,
+            "p50UsRange": [
+              245.6,
+              282.8
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 356.4,
+            "p99UsRange": [
+              313.7,
+              385.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 9.8,
+            "speedupRange": [
+              9.8,
+              12.0
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 0.5825,
+            "recallRange": [
+              0.579,
+              0.5855
+            ],
+            "recallRuns": 3,
+            "p50Us": 462.8,
+            "p50UsRange": [
+              461.5,
+              500.8
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 765.2,
+            "p99UsRange": [
+              585.2,
+              1279.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 5.6,
+            "speedupRange": [
+              5.3,
+              6.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 256,
+            "recall": 0.7795,
+            "recallRange": [
+              0.767,
+              0.784
+            ],
+            "recallRuns": 3,
+            "p50Us": 1257.8,
+            "p50UsRange": [
+              1221.5,
+              1385.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2233.6,
+            "p99UsRange": [
+              1766.5,
+              2253.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 2.2,
+            "speedupRange": [
+              1.8,
+              2.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 512,
+            "recall": 0.93,
+            "recallRange": [
+              0.928,
+              0.9305
+            ],
+            "recallRuns": 3,
+            "p50Us": 2447.3,
+            "p50UsRange": [
+              2413.4,
+              2494.6
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 3333.3,
+            "p99UsRange": [
+              3192.1,
+              3672.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 1.2,
+            "speedupRange": [
+              1.0,
+              1.2
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "hnsw",
+        "path": "component",
+        "corpus": "uniform",
+        "dimension": 768,
+        "knob": "ef_search",
+        "params": {
+          "m": 16,
+          "efConstruction": 200
+        },
+        "baseline": "exact scan",
+        "buildMs": 351008.2,
+        "buildMsRange": [
+          348420.2,
+          366042.1
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 29262.2,
+        "baselineP50UsRange": [
+          29230.5,
+          29527.0
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": 9,
+        "points": [
+          {
+            "value": 10,
+            "recall": 0.027,
+            "recallRange": [
+              0.0265,
+              0.0285
+            ],
+            "recallRuns": 3,
+            "p50Us": 301.3,
+            "p50UsRange": [
+              296.8,
+              373.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 516.7,
+            "p99UsRange": [
+              455.3,
+              644.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 97.0,
+            "speedupRange": [
+              79.1,
+              98.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.0385,
+            "recallRange": [
+              0.036,
+              0.0425
+            ],
+            "recallRuns": 3,
+            "p50Us": 449.0,
+            "p50UsRange": [
+              435.9,
+              579.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 688.4,
+            "p99UsRange": [
+              662.4,
+              853.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 65.1,
+            "speedupRange": [
+              51.0,
+              67.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 0.063,
+            "recallRange": [
+              0.061,
+              0.0765
+            ],
+            "recallRuns": 3,
+            "p50Us": 855.3,
+            "p50UsRange": [
+              806.6,
+              912.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1242.8,
+            "p99UsRange": [
+              1205.1,
+              1532.8
+            ],
+            "p99UsRuns": 3,
+            "speedup": 34.2,
+            "speedupRange": [
+              32.4,
+              36.3
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 0.1095,
+            "recallRange": [
+              0.109,
+              0.1285
+            ],
+            "recallRuns": 3,
+            "p50Us": 1582.8,
+            "p50UsRange": [
+              1519.5,
+              1611.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2183.5,
+            "p99UsRange": [
+              2003.2,
+              2187.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 18.5,
+            "speedupRange": [
+              18.3,
+              19.3
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 0.199,
+            "recallRange": [
+              0.192,
+              0.213
+            ],
+            "recallRuns": 3,
+            "p50Us": 3004.7,
+            "p50UsRange": [
+              2901.7,
+              3513.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 3720.1,
+            "p99UsRange": [
+              3573.2,
+              5262.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 9.8,
+            "speedupRange": [
+              8.3,
+              10.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 256,
+            "recall": 0.3455,
+            "recallRange": [
+              0.3295,
+              0.352
+            ],
+            "recallRuns": 3,
+            "p50Us": 5416.8,
+            "p50UsRange": [
+              5289.3,
+              6790.2
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 6354.5,
+            "p99UsRange": [
+              6314.3,
+              8360.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 5.4,
+            "speedupRange": [
+              4.3,
+              5.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 512,
+            "recall": 0.5295,
+            "recallRange": [
+              0.521,
+              0.537
+            ],
+            "recallRuns": 3,
+            "p50Us": 10051.9,
+            "p50UsRange": [
+              9788.5,
+              12600.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 13863.5,
+            "p99UsRange": [
+              10845.8,
+              14455.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 2.9,
+            "speedupRange": [
+              2.3,
+              3.0
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "hnsw",
+        "path": "component",
+        "corpus": "clustered",
+        "dimension": 128,
+        "knob": "ef_search",
+        "params": {
+          "m": 16,
+          "efConstruction": 200
+        },
+        "baseline": "exact scan",
+        "buildMs": 26382.8,
+        "buildMsRange": [
+          22104.9,
+          30004.7
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 1812.7,
+        "baselineP50UsRange": [
+          1771.0,
+          2019.4
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": 9,
+        "points": [
+          {
+            "value": 10,
+            "recall": 0.991,
+            "recallRange": [
+              0.9835,
+              0.9915
+            ],
+            "recallRuns": 3,
+            "p50Us": 33.4,
+            "p50UsRange": [
+              27.6,
+              35.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 61.8,
+            "p99UsRange": [
+              55.2,
+              78.1
+            ],
+            "p99UsRuns": 3,
+            "speedup": 57.0,
+            "speedupRange": [
+              53.0,
+              65.7
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.9985,
+            "recallRange": [
+              0.9895,
+              0.999
+            ],
+            "recallRuns": 3,
+            "p50Us": 32.5,
+            "p50UsRange": [
+              25.5,
+              33.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 60.7,
+            "p99UsRange": [
+              43.6,
+              94.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 62.1,
+            "speedupRange": [
+              53.2,
+              71.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 1.0,
+            "recallRange": [
+              0.995,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 38.5,
+            "p50UsRange": [
+              34.9,
+              43.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 71.1,
+            "p99UsRange": [
+              60.7,
+              72.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 46.6,
+            "speedupRange": [
+              46.1,
+              52.0
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 52.4,
+            "p50UsRange": [
+              48.5,
+              60.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 85.0,
+            "p99UsRange": [
+              77.8,
+              85.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 33.8,
+            "speedupRange": [
+              33.7,
+              37.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 79.0,
+            "p50UsRange": [
+              76.6,
+              92.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 130.5,
+            "p99UsRange": [
+              113.2,
+              131.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 22.4,
+            "speedupRange": [
+              21.9,
+              23.7
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 256,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 148.6,
+            "p50UsRange": [
+              142.7,
+              184.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 224.8,
+            "p99UsRange": [
+              223.9,
+              354.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 11.9,
+            "speedupRange": [
+              11.0,
+              12.7
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 512,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 360.0,
+            "p50UsRange": [
+              344.9,
+              428.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 503.3,
+            "p99UsRange": [
+              484.6,
+              909.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 4.9,
+            "speedupRange": [
+              4.7,
+              5.3
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "hnsw",
+        "path": "component",
+        "corpus": "clustered",
+        "dimension": 768,
+        "knob": "ef_search",
+        "params": {
+          "m": 16,
+          "efConstruction": 200
+        },
+        "baseline": "exact scan",
+        "buildMs": 101729.6,
+        "buildMsRange": [
+          96649.3,
+          107540.2
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 30607.0,
+        "baselineP50UsRange": [
+          29338.4,
+          34261.0
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": 9,
+        "points": [
+          {
+            "value": 10,
+            "recall": 0.986,
+            "recallRange": [
+              0.983,
+              0.987
+            ],
+            "recallRuns": 3,
+            "p50Us": 155.7,
+            "p50UsRange": [
+              153.9,
+              168.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 232.6,
+            "p99UsRange": [
+              220.2,
+              255.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 196.5,
+            "speedupRange": [
+              190.6,
+              204.0
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.997,
+            "recallRange": [
+              0.997,
+              0.9975
+            ],
+            "recallRuns": 3,
+            "p50Us": 189.9,
+            "p50UsRange": [
+              186.2,
+              205.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 288.5,
+            "p99UsRange": [
+              272.5,
+              344.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 161.2,
+            "speedupRange": [
+              157.6,
+              166.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 234.5,
+            "p50UsRange": [
+              232.2,
+              254.8
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 324.0,
+            "p99UsRange": [
+              320.4,
+              352.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 130.5,
+            "speedupRange": [
+              126.3,
+              134.5
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 284.3,
+            "p50UsRange": [
+              279.4,
+              305.2
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 406.5,
+            "p99UsRange": [
+              387.5,
+              453.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 107.7,
+            "speedupRange": [
+              105.0,
+              112.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 352.9,
+            "p50UsRange": [
+              347.7,
+              383.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 465.3,
+            "p99UsRange": [
+              448.1,
+              524.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 86.7,
+            "speedupRange": [
+              84.4,
+              89.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 256,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 530.6,
+            "p50UsRange": [
+              494.0,
+              563.8
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 857.2,
+            "p99UsRange": [
+              818.3,
+              894.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 59.4,
+            "speedupRange": [
+              57.7,
+              60.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 512,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 1388.8,
+            "p50UsRange": [
+              1342.4,
+              1440.6
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2314.5,
+            "p99UsRange": [
+              2169.5,
+              2462.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 22.0,
+            "speedupRange": [
+              21.9,
+              23.8
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "component",
+        "corpus": "uniform",
+        "dimension": 128,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "exact scan",
+        "buildMs": 1545.6,
+        "buildMsRange": [
+          1474.5,
+          2218.8
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 2429.6,
+        "baselineP50UsRange": [
+          2199.5,
+          3043.5
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.0305,
+            "recallRange": [
+              0.029,
+              0.032
+            ],
+            "recallRuns": 3,
+            "p50Us": 43.6,
+            "p50UsRange": [
+              36.9,
+              50.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 69.1,
+            "p99UsRange": [
+              61.1,
+              83.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 55.7,
+            "speedupRange": [
+              44.0,
+              82.5
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.053,
+            "recallRange": [
+              0.0505,
+              0.061
+            ],
+            "recallRuns": 3,
+            "p50Us": 45.4,
+            "p50UsRange": [
+              36.9,
+              51.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 88.6,
+            "p99UsRange": [
+              71.2,
+              102.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 53.5,
+            "speedupRange": [
+              42.7,
+              82.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 0.103,
+            "recallRange": [
+              0.0965,
+              0.105
+            ],
+            "recallRuns": 3,
+            "p50Us": 70.4,
+            "p50UsRange": [
+              61.5,
+              75.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 111.5,
+            "p99UsRange": [
+              100.5,
+              122.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 34.5,
+            "speedupRange": [
+              29.3,
+              49.5
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 0.1725,
+            "recallRange": [
+              0.1655,
+              0.174
+            ],
+            "recallRuns": 3,
+            "p50Us": 111.1,
+            "p50UsRange": [
+              98.9,
+              125.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 183.5,
+            "p99UsRange": [
+              169.8,
+              224.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 21.9,
+            "speedupRange": [
+              17.5,
+              30.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.284,
+            "recallRange": [
+              0.264,
+              0.288
+            ],
+            "recallRuns": 3,
+            "p50Us": 185.6,
+            "p50UsRange": [
+              175.1,
+              225.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 275.1,
+            "p99UsRange": [
+              259.0,
+              292.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 13.1,
+            "speedupRange": [
+              9.8,
+              17.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 0.435,
+            "recallRange": [
+              0.419,
+              0.4385
+            ],
+            "recallRuns": 3,
+            "p50Us": 357.7,
+            "p50UsRange": [
+              341.1,
+              435.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 471.8,
+            "p99UsRange": [
+              465.9,
+              559.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 7.1,
+            "speedupRange": [
+              5.0,
+              8.5
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 0.6255,
+            "recallRange": [
+              0.6235,
+              0.6335
+            ],
+            "recallRuns": 3,
+            "p50Us": 689.8,
+            "p50UsRange": [
+              639.3,
+              856.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 911.2,
+            "p99UsRange": [
+              868.7,
+              1489.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 3.8,
+            "speedupRange": [
+              2.6,
+              4.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 0.8525,
+            "recallRange": [
+              0.852,
+              0.857
+            ],
+            "recallRuns": 3,
+            "p50Us": 1404.8,
+            "p50UsRange": [
+              1342.2,
+              2481.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2376.9,
+            "p99UsRange": [
+              2178.4,
+              3137.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 1.8,
+            "speedupRange": [
+              0.9,
+              2.2
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "component",
+        "corpus": "uniform",
+        "dimension": 768,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "exact scan",
+        "buildMs": 3745.3,
+        "buildMsRange": [
+          2941.1,
+          3975.7
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 28836.9,
+        "baselineP50UsRange": [
+          27693.1,
+          29219.2
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.014,
+            "recallRange": [
+              0.012,
+              0.0145
+            ],
+            "recallRuns": 3,
+            "p50Us": 160.8,
+            "p50UsRange": [
+              160.5,
+              212.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 205.7,
+            "p99UsRange": [
+              201.1,
+              272.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 172.6,
+            "speedupRange": [
+              137.3,
+              179.3
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.0265,
+            "recallRange": [
+              0.021,
+              0.0265
+            ],
+            "recallRuns": 3,
+            "p50Us": 275.3,
+            "p50UsRange": [
+              272.4,
+              348.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 324.6,
+            "p99UsRange": [
+              323.7,
+              414.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 101.7,
+            "speedupRange": [
+              83.8,
+              104.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 0.043,
+            "recallRange": [
+              0.0365,
+              0.045
+            ],
+            "recallRuns": 3,
+            "p50Us": 492.7,
+            "p50UsRange": [
+              464.7,
+              600.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 564.4,
+            "p99UsRange": [
+              563.0,
+              704.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 58.5,
+            "speedupRange": [
+              48.6,
+              59.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 0.077,
+            "recallRange": [
+              0.0695,
+              0.079
+            ],
+            "recallRuns": 3,
+            "p50Us": 935.0,
+            "p50UsRange": [
+              844.1,
+              1157.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1097.7,
+            "p99UsRange": [
+              969.2,
+              1295.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 30.8,
+            "speedupRange": [
+              25.2,
+              32.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 0.1395,
+            "recallRange": [
+              0.1325,
+              0.1395
+            ],
+            "recallRuns": 3,
+            "p50Us": 1809.9,
+            "p50UsRange": [
+              1704.2,
+              1831.1
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2179.6,
+            "p99UsRange": [
+              2054.0,
+              2592.8
+            ],
+            "p99UsRuns": 3,
+            "speedup": 16.0,
+            "speedupRange": [
+              15.9,
+              16.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 0.242,
+            "recallRange": [
+              0.2385,
+              0.254
+            ],
+            "recallRuns": 3,
+            "p50Us": 3574.8,
+            "p50UsRange": [
+              3442.7,
+              4245.6
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 4567.7,
+            "p99UsRange": [
+              3937.0,
+              5472.8
+            ],
+            "p99UsRuns": 3,
+            "speedup": 8.2,
+            "speedupRange": [
+              6.5,
+              8.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 0.4105,
+            "recallRange": [
+              0.4085,
+              0.423
+            ],
+            "recallRuns": 3,
+            "p50Us": 7119.3,
+            "p50UsRange": [
+              7040.8,
+              7423.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 9098.4,
+            "p99UsRange": [
+              8643.3,
+              9769.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 3.9,
+            "speedupRange": [
+              3.9,
+              4.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 0.6725,
+            "recallRange": [
+              0.6635,
+              0.6805
+            ],
+            "recallRuns": 3,
+            "p50Us": 14796.7,
+            "p50UsRange": [
+              13894.3,
+              15036.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 18772.0,
+            "p99UsRange": [
+              18644.5,
+              19522.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 2.0,
+            "speedupRange": [
+              1.8,
+              2.1
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "component",
+        "corpus": "clustered",
+        "dimension": 128,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "exact scan",
+        "buildMs": 792.7,
+        "buildMsRange": [
+          700.1,
+          1023.9
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 1759.6,
+        "baselineP50UsRange": [
+          1637.0,
+          2123.7
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.9475,
+            "recallRange": [
+              0.9305,
+              0.954
+            ],
+            "recallRuns": 3,
+            "p50Us": 39.6,
+            "p50UsRange": [
+              34.9,
+              48.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 85.5,
+            "p99UsRange": [
+              68.7,
+              107.1
+            ],
+            "p99UsRuns": 3,
+            "speedup": 44.4,
+            "speedupRange": [
+              33.9,
+              60.8
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.995,
+            "recallRange": [
+              0.9905,
+              0.995
+            ],
+            "recallRuns": 3,
+            "p50Us": 41.9,
+            "p50UsRange": [
+              38.4,
+              44.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 85.5,
+            "p99UsRange": [
+              79.8,
+              97.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 42.0,
+            "speedupRange": [
+              37.0,
+              55.3
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 63.0,
+            "p50UsRange": [
+              61.4,
+              65.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 120.1,
+            "p99UsRange": [
+              112.3,
+              121.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 27.1,
+            "speedupRange": [
+              26.0,
+              34.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 103.7,
+            "p50UsRange": [
+              99.9,
+              113.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 173.7,
+            "p99UsRange": [
+              172.3,
+              186.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 17.0,
+            "speedupRange": [
+              14.4,
+              21.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 185.5,
+            "p50UsRange": [
+              182.9,
+              205.1
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 288.1,
+            "p99UsRange": [
+              268.6,
+              316.9
+            ],
+            "p99UsRuns": 3,
+            "speedup": 9.5,
+            "speedupRange": [
+              8.0,
+              11.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 344.1,
+            "p50UsRange": [
+              337.8,
+              397.1
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 524.5,
+            "p99UsRange": [
+              492.9,
+              577.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 5.2,
+            "speedupRange": [
+              4.1,
+              6.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 671.2,
+            "p50UsRange": [
+              664.5,
+              751.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 964.5,
+            "p99UsRange": [
+              899.8,
+              1050.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 2.6,
+            "speedupRange": [
+              2.2,
+              3.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 1300.8,
+            "p50UsRange": [
+              1259.7,
+              1419.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1908.4,
+            "p99UsRange": [
+              1861.4,
+              2138.1
+            ],
+            "p99UsRuns": 3,
+            "speedup": 1.4,
+            "speedupRange": [
+              1.2,
+              1.7
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "component",
+        "corpus": "clustered",
+        "dimension": 768,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "exact scan",
+        "buildMs": 4813.1,
+        "buildMsRange": [
+          4557.4,
+          5618.4
+        ],
+        "buildMsRuns": 3,
+        "baselineP50Us": 28144.2,
+        "baselineP50UsRange": [
+          28095.4,
+          28438.0
+        ],
+        "baselineP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.965,
+            "recallRange": [
+              0.9565,
+              0.9695
+            ],
+            "recallRuns": 3,
+            "p50Us": 186.0,
+            "p50UsRange": [
+              185.2,
+              201.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 418.6,
+            "p99UsRange": [
+              346.3,
+              482.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 151.7,
+            "speedupRange": [
+              139.6,
+              152.9
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.998,
+            "recallRange": [
+              0.9955,
+              0.999
+            ],
+            "recallRuns": 3,
+            "p50Us": 264.5,
+            "p50UsRange": [
+              259.9,
+              311.5
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 607.1,
+            "p99UsRange": [
+              594.8,
+              645.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 106.2,
+            "speedupRange": [
+              90.3,
+              109.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 448.9,
+            "p50UsRange": [
+              443.3,
+              514.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 865.4,
+            "p99UsRange": [
+              861.0,
+              930.5
+            ],
+            "p99UsRuns": 3,
+            "speedup": 62.6,
+            "speedupRange": [
+              54.7,
+              64.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 870.1,
+            "p50UsRange": [
+              830.8,
+              951.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1489.6,
+            "p99UsRange": [
+              1422.6,
+              1587.6
+            ],
+            "p99UsRuns": 3,
+            "speedup": 32.3,
+            "speedupRange": [
+              29.6,
+              34.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 16,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 1785.3,
+            "p50UsRange": [
+              1716.0,
+              1807.8
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 2487.9,
+            "p99UsRange": [
+              2471.3,
+              3198.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 15.8,
+            "speedupRange": [
+              15.7,
+              16.4
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 32,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 3502.4,
+            "p50UsRange": [
+              3425.3,
+              4026.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 4504.3,
+            "p99UsRange": [
+              4451.0,
+              5559.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 8.0,
+            "speedupRange": [
+              7.1,
+              8.2
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 64,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 7130.7,
+            "p50UsRange": [
+              6902.0,
+              8788.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 9083.2,
+            "p99UsRange": [
+              8185.7,
+              10775.8
+            ],
+            "p99UsRuns": 3,
+            "speedup": 4.0,
+            "speedupRange": [
+              3.2,
+              4.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 128,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 15539.5,
+            "p50UsRange": [
+              14728.9,
+              17648.0
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 19803.3,
+            "p99UsRange": [
+              19778.5,
+              20299.0
+            ],
+            "p99UsRuns": 3,
+            "speedup": 1.8,
+            "speedupRange": [
+              1.6,
+              1.9
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "engine",
+        "corpus": "clustered",
+        "dimension": 128,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "engine flat",
+        "buildMs": null,
+        "baselineP50Us": 2385.3,
+        "baselineP50UsRange": [
+          2377.6,
+          2407.6
+        ],
+        "baselineP50UsRuns": 3,
+        "exactScanP50Us": 2084.2,
+        "exactScanP50UsRange": [
+          1996.4,
+          2973.3
+        ],
+        "exactScanP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.9535,
+            "recallRange": [
+              0.953,
+              0.9655
+            ],
+            "recallRuns": 3,
+            "p50Us": 69.0,
+            "p50UsRange": [
+              68.8,
+              75.3
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 286.8,
+            "p99UsRange": [
+              213.6,
+              335.7
+            ],
+            "p99UsRuns": 3,
+            "speedup": 34.6,
+            "speedupRange": [
+              31.7,
+              34.9
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.9965,
+            "recallRange": [
+              0.996,
+              0.998
+            ],
+            "recallRuns": 3,
+            "p50Us": 91.9,
+            "p50UsRange": [
+              83.8,
+              99.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 440.6,
+            "p99UsRange": [
+              321.3,
+              477.1
+            ],
+            "p99UsRuns": 3,
+            "speedup": 25.9,
+            "speedupRange": [
+              24.2,
+              28.5
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 132.8,
+            "p50UsRange": [
+              125.8,
+              137.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 503.5,
+            "p99UsRange": [
+              338.7,
+              514.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 18.0,
+            "speedupRange": [
+              17.5,
+              18.9
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 206.4,
+            "p50UsRange": [
+              194.9,
+              225.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 654.5,
+            "p99UsRange": [
+              539.5,
+              671.2
+            ],
+            "p99UsRuns": 3,
+            "speedup": 11.6,
+            "speedupRange": [
+              10.5,
+              12.4
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      },
+      {
+        "index": "ivf",
+        "path": "engine",
+        "corpus": "clustered",
+        "dimension": 768,
+        "knob": "nprobe",
+        "params": {
+          "nlist": 256
+        },
+        "baseline": "engine flat",
+        "buildMs": null,
+        "baselineP50Us": 29081.8,
+        "baselineP50UsRange": [
+          27806.5,
+          29869.9
+        ],
+        "baselineP50UsRuns": 3,
+        "exactScanP50Us": 29344.3,
+        "exactScanP50UsRange": [
+          28587.2,
+          29975.3
+        ],
+        "exactScanP50UsRuns": 3,
+        "indexMemoryMiB": null,
+        "points": [
+          {
+            "value": 1,
+            "recall": 0.9705,
+            "recallRange": [
+              0.966,
+              0.985
+            ],
+            "recallRuns": 3,
+            "p50Us": 252.6,
+            "p50UsRange": [
+              233.1,
+              257.9
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 538.3,
+            "p99UsRange": [
+              453.1,
+              611.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 115.1,
+            "speedupRange": [
+              107.8,
+              128.1
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 2,
+            "recall": 0.9995,
+            "recallRange": [
+              0.9945,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 380.2,
+            "p50UsRange": [
+              328.6,
+              390.4
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 708.7,
+            "p99UsRange": [
+              634.4,
+              850.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 76.5,
+            "speedupRange": [
+              76.5,
+              84.6
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 4,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 626.8,
+            "p50UsRange": [
+              607.1,
+              634.1
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1281.3,
+            "p99UsRange": [
+              1184.1,
+              1346.4
+            ],
+            "p99UsRuns": 3,
+            "speedup": 47.1,
+            "speedupRange": [
+              44.4,
+              47.9
+            ],
+            "speedupRuns": 3
+          },
+          {
+            "value": 8,
+            "recall": 1.0,
+            "recallRange": [
+              1.0,
+              1.0
+            ],
+            "recallRuns": 3,
+            "p50Us": 1108.0,
+            "p50UsRange": [
+              1100.9,
+              1179.7
+            ],
+            "p50UsRuns": 3,
+            "p99Us": 1893.6,
+            "p99UsRange": [
+              1749.1,
+              1896.3
+            ],
+            "p99UsRuns": 3,
+            "speedup": 25.3,
+            "speedupRange": [
+              24.7,
+              27.0
+            ],
+            "speedupRuns": 3
+          }
+        ]
+      }
+    ]
   },
   "pipeline": {
     "dimension": 128,
@@ -68,26 +2174,619 @@
     "iterations": 15,
     "metric": "cosine",
     "sampleSize": 5000,
-    "rows": []
+    "rows": [
+      {
+        "vectors": 1000,
+        "searchByIdUs": 75.8,
+        "searchByIdUsRange": [
+          49.1,
+          76.8
+        ],
+        "searchByIdUsRuns": 3,
+        "searchByVectorUs": 77.6,
+        "searchByVectorUsRange": [
+          76.1,
+          77.7
+        ],
+        "searchByVectorUsRuns": 3,
+        "scanUs": 64.8,
+        "scanUsRange": [
+          61.3,
+          65.2
+        ],
+        "scanUsRuns": 3,
+        "topKUs": 12.8,
+        "topKUsRange": [
+          8.8,
+          13.0
+        ],
+        "topKUsRuns": 3,
+        "samplingUs": null,
+        "defragmentUs": 265.2,
+        "defragmentUsRange": [
+          263.2,
+          266.9
+        ],
+        "defragmentUsRuns": 3
+      },
+      {
+        "vectors": 10000,
+        "searchByIdUs": 711.1,
+        "searchByIdUsRange": [
+          456.4,
+          714.5
+        ],
+        "searchByIdUsRuns": 3,
+        "searchByVectorUs": 719.4,
+        "searchByVectorUsRange": [
+          706.7,
+          721.8
+        ],
+        "searchByVectorUsRuns": 3,
+        "scanUs": 615.3,
+        "scanUsRange": [
+          614.3,
+          618.3
+        ],
+        "scanUsRuns": 3,
+        "topKUs": 70.6,
+        "topKUsRange": [
+          49.9,
+          71.8
+        ],
+        "topKUsRuns": 3,
+        "samplingUs": 153.7,
+        "samplingUsRange": [
+          108.2,
+          154.1
+        ],
+        "samplingUsRuns": 3,
+        "defragmentUs": 3271.2,
+        "defragmentUsRange": [
+          3183.2,
+          3289.2
+        ],
+        "defragmentUsRuns": 3
+      },
+      {
+        "vectors": 50000,
+        "searchByIdUs": 2763.2,
+        "searchByIdUsRange": [
+          2141.6,
+          2771.4
+        ],
+        "searchByIdUsRuns": 3,
+        "searchByVectorUs": 3498.5,
+        "searchByVectorUsRange": [
+          3475.1,
+          3505.9
+        ],
+        "searchByVectorUsRuns": 3,
+        "scanUs": 3068.9,
+        "scanUsRange": [
+          3036.0,
+          3442.1
+        ],
+        "scanUsRuns": 3,
+        "topKUs": 298.8,
+        "topKUsRange": [
+          207.2,
+          304.2
+        ],
+        "topKUsRuns": 3,
+        "samplingUs": 961.9,
+        "samplingUsRange": [
+          676.7,
+          967.2
+        ],
+        "samplingUsRuns": 3,
+        "defragmentUs": 20946.0,
+        "defragmentUsRange": [
+          20423.1,
+          21391.4
+        ],
+        "defragmentUsRuns": 3
+      },
+      {
+        "vectors": 100000,
+        "searchByIdUs": 11941.2,
+        "searchByIdUsRange": [
+          9625.5,
+          11941.6
+        ],
+        "searchByIdUsRuns": 3,
+        "searchByVectorUs": 9636.3,
+        "searchByVectorUsRange": [
+          9391.5,
+          12243.2
+        ],
+        "searchByVectorUsRuns": 3,
+        "scanUs": 8288.5,
+        "scanUsRange": [
+          7686.6,
+          10027.2
+        ],
+        "scanUsRuns": 3,
+        "topKUs": 604.9,
+        "topKUsRange": [
+          398.6,
+          611.9
+        ],
+        "topKUsRuns": 3,
+        "samplingUs": 947.6,
+        "samplingUsRange": [
+          568.8,
+          954.9
+        ],
+        "samplingUsRuns": 3,
+        "defragmentUs": 62086.4,
+        "defragmentUsRange": [
+          56300.7,
+          63833.7
+        ],
+        "defragmentUsRuns": 3
+      }
+    ]
   },
   "cache": {
     "invalidateGroupSize": 5,
-    "lookup": [],
-    "mutation": []
+    "lookup": [
+      {
+        "entries": 100,
+        "missUs": 4.473,
+        "missUsRange": [
+          4.46,
+          4.514
+        ],
+        "missUsRuns": 3,
+        "hitUs": 7.243,
+        "hitUsRange": [
+          6.207,
+          7.26
+        ],
+        "hitUsRuns": 3
+      },
+      {
+        "entries": 1000,
+        "missUs": 4.573,
+        "missUsRange": [
+          4.543,
+          5.897
+        ],
+        "missUsRuns": 3,
+        "hitUs": 7.26,
+        "hitUsRange": [
+          6.227,
+          7.266
+        ],
+        "hitUsRuns": 3
+      },
+      {
+        "entries": 10000,
+        "missUs": 4.48,
+        "missUsRange": [
+          4.46,
+          4.483
+        ],
+        "missUsRuns": 3,
+        "hitUs": 7.235,
+        "hitUsRange": [
+          6.209,
+          7.247
+        ],
+        "hitUsRuns": 3
+      },
+      {
+        "entries": 50000,
+        "missUs": 4.46,
+        "missUsRange": [
+          3.836,
+          4.477
+        ],
+        "missUsRuns": 3,
+        "hitUs": 6.229,
+        "hitUsRange": [
+          5.448,
+          7.24
+        ],
+        "hitUsRuns": 3
+      }
+    ],
+    "mutation": [
+      {
+        "resident": 1000,
+        "insertUs": 8.953,
+        "insertUsRange": [
+          6.716,
+          8.953
+        ],
+        "insertUsRuns": 3,
+        "invalidateUs": 6.135,
+        "invalidateUsRange": [
+          4.882,
+          6.79
+        ],
+        "invalidateUsRuns": 3
+      },
+      {
+        "resident": 5000,
+        "insertUs": 9.263,
+        "insertUsRange": [
+          6.96,
+          9.3
+        ],
+        "insertUsRuns": 3,
+        "invalidateUs": 6.671,
+        "invalidateUsRange": [
+          5.53,
+          7.417
+        ],
+        "invalidateUsRuns": 3
+      },
+      {
+        "resident": 20000,
+        "insertUs": 9.48,
+        "insertUsRange": [
+          7.308,
+          9.996
+        ],
+        "insertUsRuns": 3,
+        "invalidateUs": 5.927,
+        "invalidateUsRange": [
+          5.774,
+          7.725
+        ],
+        "invalidateUsRuns": 3
+      }
+    ]
   },
   "recExplore": {
     "vectors": 200000,
     "topK": 200,
     "seeds": 10,
-    "timedRuns": 200
+    "timedRuns": 200,
+    "exploreMaxMs": 156.078,
+    "exploreMaxMsRange": [
+      153.111,
+      156.819
+    ],
+    "exploreMaxMsRuns": 3,
+    "noExploreMaxMs": 56.171,
+    "noExploreMaxMsRange": [
+      40.393,
+      58.507
+    ],
+    "noExploreMaxMsRuns": 3,
+    "exploreNoColdMaxMs": 249.28,
+    "exploreNoColdMaxMsRange": [
+      247.69,
+      250.681
+    ],
+    "exploreNoColdMaxMsRuns": 3
   },
-  "feed": [],
+  "feed": [
+    {
+      "case": "itemdel",
+      "label": {
+        "en": "ITEMDEL across 1M contexts",
+        "ja": "100 万コンテキストに対する ITEMDEL"
+      },
+      "stat": "median",
+      "us": 636358.123,
+      "usRange": [
+        586510.007,
+        702606.7
+      ],
+      "usRuns": 3
+    },
+    {
+      "case": "top",
+      "label": {
+        "en": "TOP 100 of 1M items",
+        "ja": "100 万アイテムからの TOP 100"
+      },
+      "stat": "median",
+      "us": 3.461,
+      "usRange": [
+        3.391,
+        3.47
+      ],
+      "usRuns": 3
+    },
+    {
+      "case": "recSums",
+      "label": {
+        "en": "REC sums over 50 seeds",
+        "ja": "50 シードに対する REC の合計"
+      },
+      "stat": "median",
+      "us": 15520.795,
+      "usRange": [
+        15345.675,
+        15983.891
+      ],
+      "usRuns": 3
+    },
+    {
+      "case": "normSums",
+      "label": {
+        "en": "Normalized sums, 50 seeds",
+        "ja": "50 シードの正規化した合計"
+      },
+      "stat": "max",
+      "us": 21959.855,
+      "usRange": [
+        14170.641,
+        25224.983
+      ],
+      "usRuns": 3
+    },
+    {
+      "case": "rawSums",
+      "label": {
+        "en": "Raw sums, 50 seeds",
+        "ja": "50 シードの生の合計"
+      },
+      "stat": "max",
+      "us": 20022.966,
+      "usRange": [
+        12035.472,
+        20062.754
+      ],
+      "usRuns": 3
+    }
+  ],
   "stream": {
     "scale": 0.1,
     "contexts": 203942,
     "items": 177806,
     "maxContexts": 100000,
     "maxNeighborsPerItem": 100,
-    "runs": []
+    "runs": [
+      {
+        "ctxBufferSize": 20,
+        "retractOnEvict": false,
+        "ingestPerSec": 7683.323,
+        "ingestPerSecRange": [
+          7525.168,
+          7730.465
+        ],
+        "ingestPerSecRuns": 3,
+        "ingestMaxWriteMs": 33.653,
+        "ingestMaxWriteMsRange": [
+          32.077,
+          51.071
+        ],
+        "ingestMaxWriteMsRuns": 3,
+        "recP99Ms": 1.101,
+        "recP99MsRange": [
+          1.013,
+          1.102
+        ],
+        "recP99MsRuns": 3,
+        "recMaxWaitMs": 2.836,
+        "recMaxWaitMsRange": [
+          2.625,
+          2.881
+        ],
+        "recMaxWaitMsRuns": 3,
+        "snapshotWriteMs": 4146.912,
+        "snapshotWriteMsRange": [
+          3310.345,
+          4458.879
+        ],
+        "snapshotWriteMsRuns": 3,
+        "snapshotLoadMs": 5452.336,
+        "snapshotLoadMsRange": [
+          4897.658,
+          6243.013
+        ],
+        "snapshotLoadMsRuns": 3,
+        "ctxdel100Ms": 1.843,
+        "ctxdel100MsRange": [
+          1.83,
+          1.879
+        ],
+        "ctxdel100MsRuns": 3,
+        "ctxdel1000Ms": 67.366,
+        "ctxdel1000MsRange": [
+          61.71,
+          96.055
+        ],
+        "ctxdel1000MsRuns": 3,
+        "rssBytes": 271114240.0,
+        "rssBytesRange": [
+          270901248.0,
+          274694144.0
+        ],
+        "rssBytesRuns": 3,
+        "snapshotBytes": 168541267.0,
+        "contextsEvicted": 103829.0,
+        "statesEvicted": 760161.0
+      },
+      {
+        "ctxBufferSize": 20,
+        "retractOnEvict": true,
+        "ingestPerSec": 8193.399,
+        "ingestPerSecRange": [
+          7900.148,
+          8551.171
+        ],
+        "ingestPerSecRuns": 3,
+        "ingestMaxWriteMs": 46.236,
+        "ingestMaxWriteMsRange": [
+          45.319,
+          46.611
+        ],
+        "ingestMaxWriteMsRuns": 3,
+        "recP99Ms": 0.957,
+        "recP99MsRange": [
+          0.896,
+          0.979
+        ],
+        "recP99MsRuns": 3,
+        "recMaxWaitMs": 2.833,
+        "recMaxWaitMsRange": [
+          2.479,
+          2.95
+        ],
+        "recMaxWaitMsRuns": 3,
+        "snapshotWriteMs": 2498.063,
+        "snapshotWriteMsRange": [
+          1666.894,
+          2807.445
+        ],
+        "snapshotWriteMsRuns": 3,
+        "snapshotLoadMs": 2750.065,
+        "snapshotLoadMsRange": [
+          2606.792,
+          3895.552
+        ],
+        "snapshotLoadMsRuns": 3,
+        "ctxdel100Ms": 5.67,
+        "ctxdel100MsRange": [
+          5.112,
+          6.81
+        ],
+        "ctxdel100MsRuns": 3,
+        "ctxdel1000Ms": 67.065,
+        "ctxdel1000MsRange": [
+          63.004,
+          75.123
+        ],
+        "ctxdel1000MsRuns": 3,
+        "rssBytes": 206462976.0,
+        "rssBytesRange": [
+          206213120.0,
+          206553088.0
+        ],
+        "rssBytesRuns": 3,
+        "snapshotBytes": 101422779.0,
+        "contextsEvicted": 103829.0,
+        "statesEvicted": 760161.0
+      },
+      {
+        "ctxBufferSize": 100,
+        "retractOnEvict": false,
+        "ingestPerSec": 6568.069,
+        "ingestPerSecRange": [
+          6462.189,
+          6584.199
+        ],
+        "ingestPerSecRuns": 3,
+        "ingestMaxWriteMs": 37.822,
+        "ingestMaxWriteMsRange": [
+          36.9,
+          38.533
+        ],
+        "ingestMaxWriteMsRuns": 3,
+        "recP99Ms": 1.956,
+        "recP99MsRange": [
+          1.892,
+          1.968
+        ],
+        "recP99MsRuns": 3,
+        "recMaxWaitMs": 4.089,
+        "recMaxWaitMsRange": [
+          2.844,
+          5.047
+        ],
+        "recMaxWaitMsRuns": 3,
+        "snapshotWriteMs": 4654.22,
+        "snapshotWriteMsRange": [
+          3843.193,
+          4883.915
+        ],
+        "snapshotWriteMsRuns": 3,
+        "snapshotLoadMs": 6028.945,
+        "snapshotLoadMsRange": [
+          5633.976,
+          6045.093
+        ],
+        "snapshotLoadMsRuns": 3,
+        "ctxdel100Ms": 6.29,
+        "ctxdel100MsRange": [
+          5.815,
+          6.916
+        ],
+        "ctxdel100MsRuns": 3,
+        "ctxdel1000Ms": 81.039,
+        "ctxdel1000MsRange": [
+          75.187,
+          127.84
+        ],
+        "ctxdel1000MsRuns": 3,
+        "rssBytes": 317599744.0,
+        "rssBytesRange": [
+          315658240.0,
+          318582784.0
+        ],
+        "rssBytesRuns": 3,
+        "snapshotBytes": 192984324.0,
+        "contextsEvicted": 103829.0,
+        "statesEvicted": 0.0
+      },
+      {
+        "ctxBufferSize": 100,
+        "retractOnEvict": true,
+        "ingestPerSec": 6319.554,
+        "ingestPerSecRange": [
+          6309.559,
+          6429.383
+        ],
+        "ingestPerSecRuns": 3,
+        "ingestMaxWriteMs": 35.256,
+        "ingestMaxWriteMsRange": [
+          31.22,
+          35.827
+        ],
+        "ingestMaxWriteMsRuns": 3,
+        "recP99Ms": 1.814,
+        "recP99MsRange": [
+          1.787,
+          1.901
+        ],
+        "recP99MsRuns": 3,
+        "recMaxWaitMs": 3.057,
+        "recMaxWaitMsRange": [
+          2.868,
+          3.19
+        ],
+        "recMaxWaitMsRuns": 3,
+        "snapshotWriteMs": 3282.915,
+        "snapshotWriteMsRange": [
+          2286.758,
+          3746.729
+        ],
+        "snapshotWriteMsRuns": 3,
+        "snapshotLoadMs": 4750.995,
+        "snapshotLoadMsRange": [
+          4143.0,
+          4904.32
+        ],
+        "snapshotLoadMsRuns": 3,
+        "ctxdel100Ms": 6.125,
+        "ctxdel100MsRange": [
+          5.44,
+          6.217
+        ],
+        "ctxdel100MsRuns": 3,
+        "ctxdel1000Ms": 90.953,
+        "ctxdel1000MsRange": [
+          63.263,
+          135.045
+        ],
+        "ctxdel1000MsRuns": 3,
+        "rssBytes": 282853376.0,
+        "rssBytesRange": [
+          281677824.0,
+          284082176.0
+        ],
+        "rssBytesRuns": 3,
+        "snapshotBytes": 146081882.0,
+        "contextsEvicted": 103829.0,
+        "statesEvicted": 0.0
+      }
+    ]
   }
 }

@@ -24,15 +24,16 @@ export type Benchmark = {
     build: string
     compiler: string
     os: string
-    /** Full passes over every case. */
+    /** Runs of the whole suite, every case once per run. */
     passes: number
-    /** Passes that re-ran only some cases; absent when there were none. */
-    extraPasses?: number
-    /** The one-minute load average below which each extra run starts. */
-    extraStartLoad?: number
     loadGate: number
     loadLimit: number
     minRuns: number
+    /** Highest one-minute load average recorded before a counted run. */
+    maxLoadBefore: number | null
+    /** The clock source the timings read, and the cost of one clock read on that machine. */
+    clockSource: string
+    clockReadUs: number
   }
   recall: {
     vectors: number
