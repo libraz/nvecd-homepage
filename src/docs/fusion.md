@@ -9,8 +9,6 @@ Fusion search combines the two signals nvecd maintains into one ranked list: co-
 
 It covers the three query modes, the two ways the score lists are made comparable (min-max with `fusion_method=linear` and reciprocal rank with `fusion_method=rrf`), the blend formula and its weights, adaptive weighting, and what a caller gets when one side has nothing to contribute.
 
-<DocDiagram name="fusion" alt="The co-occurrence and vector lists of the worked example are min-max normalized separately, weighted 0.4 and 0.6, and summed into one ranking cut to top_k." />
-
 ## The three modes
 
 `SIM` selects a mode with `mode=`:
@@ -122,6 +120,8 @@ Merging with `vector_weight = 0.6` and `event_weight = 0.4`:
 | itemE | 0.6 × 0.25 = 0.15 | absent | 0.15 |
 | itemD | absent | 0.4 × 0.00 = 0.00 | 0.00 |
 
+<DocDiagram name="fusion" alt="The co-occurrence and vector lists of the worked example are min-max normalized separately, weighted 0.4 and 0.6, and summed into one ranking cut to top_k." />
+
 The response is `itemC`, `itemB`, `itemE`.
 
 - `itemC` wins because it is the only candidate strong on both sides: second by raw co-occurrence and first by vector similarity. Co-occurrence alone would have ranked `itemB` first.
@@ -166,7 +166,7 @@ Score magnitude does not enter. Multiplying the top co-occurrence score by a tho
 
 Each source is fetched to the same depth as for `linear`: three times `top_k`, capped at `similarity.max_top_k`. With a window of `W` rows, `rr` runs from 1 at the first row to `61 / (60 + W)` at the last.
 
-<DocDiagram name="rrf-window" alt="The rank value rr = 61 / (60 + r) plotted against row position for top_k 10: it falls from 1 at the first row to about 0.68 at row 30, the last row of the window, then steps to 0 outside it. Min-max, drawn beside it, already reaches 0 at the weakest row of the window." />
+<DocDiagram name="rrf-window" alt="The rank value rr = 61 / (60 + r) plotted against row position for one source list with top_k 10 and a window of 30: it falls from 1 at the first row to about 0.68 at row 30, the last row of the window, then steps to 0 outside it, where W = min(3 × top_k, max_top_k). Min-max, drawn beside it, already reaches 0 at the weakest row of the window. With weights 0.6 and 0.4, a candidate returned by only one list ranks below every candidate both lists return while 0.6 < 61 / (60 + W), which holds for every top_k up to 13." />
 
 | | `linear` (min-max) | `rrf` |
 |---|---|---|
