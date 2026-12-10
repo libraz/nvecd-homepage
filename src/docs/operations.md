@@ -49,7 +49,7 @@ OK SET
 | `cache.enabled` | Enables or disables the query cache; `CACHE ENABLE` and `CACHE DISABLE` set the same variable |
 | `cache.min_query_cost_ms` | Changes which searches are worth caching |
 | `cache.ttl_sec` | Changes entry lifetime |
-| `replication.wal_retain_mb` | Changes how much WAL is kept for reconnecting replicas |
+| `replication.wal_retain_mb` | Changes how much write-ahead log (WAL) is kept for reconnecting replicas |
 | `replication.max_lag_mb` | Changes how far a replica may fall behind before it is disconnected |
 | `memory.limit_mb` | Moves the memory limit; 0 disables it |
 

@@ -23,9 +23,9 @@ VECDEL item42
 | Command | Reply | Behaviour |
 |---|---|---|
 | `VECSET` | `OK VECSET` | Stores the vector. For an existing ID it overwrites the row in place. |
-| `VECDEL` | `OK VECDEL` | Deletes the vector. Idempotent: on an unknown ID it also returns `OK VECDEL` and writes nothing to the WAL. |
+| `VECDEL` | `OK VECDEL` | Deletes the vector. Idempotent: on an unknown ID it also returns `OK VECDEL` and writes nothing to the write-ahead log (WAL). |
 
-With `wal.include_vectors: false`, a `VECSET` writes no WAL record, so vectors are restored only as far as the last snapshot. Metadata sent with a `VECSET` (the HTTP `/vecset` form) is still logged, as the equivalent `METASET` record. See [persistence](/docs/persistence).
+With `wal.include_vectors: false`, a `VECSET` writes no WAL record, so vectors are restored only as far as the last snapshot. Metadata sent with a `VECSET` (the HTTP `/vecset` form) is still logged, as the equivalent `METASET` record. See [Persistence](/docs/persistence).
 
 Every component must be finite. nvecd checks both the components and the resulting L2 norm before anything is stored. A vector holds at most 4096 components.
 

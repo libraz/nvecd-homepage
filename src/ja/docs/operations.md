@@ -49,7 +49,7 @@ OK SET
 | `cache.enabled` | クエリキャッシュを有効または無効にします。`CACHE ENABLE` と `CACHE DISABLE` も同じ変数を設定します |
 | `cache.min_query_cost_ms` | キャッシュする検索の下限コストが変わります |
 | `cache.ttl_sec` | エントリの有効期間が変わります |
-| `replication.wal_retain_mb` | 再接続するレプリカのために保持する WAL の量が変わります |
+| `replication.wal_retain_mb` | 再接続するレプリカのために保持する先行書き込みログ（WAL）の量が変わります |
 | `replication.max_lag_mb` | レプリカが切断されるまでに許される遅延量が変わります |
 | `memory.limit_mb` | メモリ上限が変わります。0 で無効になります |
 

@@ -23,9 +23,9 @@ VECDEL item42
 | コマンド | 応答 | 動作 |
 |---|---|---|
 | `VECSET` | `OK VECSET` | ベクトルを保存します。既存の ID なら、その行をその場で上書きします。 |
-| `VECDEL` | `OK VECDEL` | ベクトルを削除します。冪等で、未知の ID にも `OK VECDEL` を返し、WAL には何も書きません。 |
+| `VECDEL` | `OK VECDEL` | ベクトルを削除します。冪等で、未知の ID にも `OK VECDEL` を返し、先行書き込みログ（WAL）には何も書きません。 |
 
-`wal.include_vectors: false` のときは、`VECSET` が WAL にレコードを書きません。そのため、ベクトルは最後のスナップショットの時点までしか復元されません。`VECSET` と一緒に送ったメタデータ（HTTP の `/vecset` の形式）は、同等の `METASET` のレコードとして引き続きログに書かれます。[persistence](/ja/docs/persistence) を参照してください。
+`wal.include_vectors: false` のときは、`VECSET` が WAL にレコードを書きません。そのため、ベクトルは最後のスナップショットの時点までしか復元されません。`VECSET` と一緒に送ったメタデータ（HTTP の `/vecset` の形式）は、同等の `METASET` のレコードとして引き続きログに書かれます。[永続化](/ja/docs/persistence) を参照してください。
 
 成分はすべて有限でなければなりません。nvecd は保存の前に、成分と、そこから算出した L2 ノルムの両方を検査します。1 本のベクトルが持てる成分は最大 4096 です。
 
