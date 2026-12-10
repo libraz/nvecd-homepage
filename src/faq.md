@@ -46,7 +46,7 @@ Metadata sent with `METASET` is optional and is only used to filter results. nve
 
 Not for recommendations from user actions alone. Co-occurrence needs only the events. An embedding model is needed for similar content, for search by meaning and for answers about items that have no events yet.
 
-nvecd does not generate embeddings. It stores vectors that were produced elsewhere, indexes them and measures distance between them. The application encodes each item with its own model and sends the result with `VECSET`. The first vector stored fixes the dimension for the whole store.
+nvecd does not generate embeddings. It stores vectors that were produced elsewhere, indexes them and measures distance between them. The application encodes each item with any embedding model or hosted embedding API that returns a list of floats, and sends the result with `VECSET`. The first vector stored fixes the dimension for the whole store.
 
 ### How do I try nvecd?
 

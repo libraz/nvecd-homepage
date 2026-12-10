@@ -5,7 +5,7 @@ description: "Build semantic search over a corpus in nvecd with SIMV: index docu
 
 # Semantic search
 
-A search box that finds documents by meaning rather than by keyword, and "related articles" under the one being read. If the application can turn text into an embedding with a model of its own, this is the guide. nvecd stores and searches the vectors. It does not produce them.
+A search box that finds documents by meaning rather than by keyword, and "related articles" under the one being read. The application turns each text into an embedding with any embedding model or hosted embedding API that returns a list of floats, and sends it to nvecd. Use the same model for documents and queries, because vectors from different models are not comparable. nvecd stores and searches the vectors. It does not produce them.
 
 ## The short version
 
