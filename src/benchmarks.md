@@ -26,7 +26,7 @@ NVECD_BENCH_SCALE=0.1 NVECD_BENCH_CTX_BUFFER_SIZE=20 NVECD_BENCH_RETRACT_ON_EVIC
   --gtest_filter="*StreamScale"
 ```
 
-Build in `Release`, which a plain `make` selects when no build type is given. A `Debug` build makes every figure several times worse and comparable to nothing. `--gtest_filter="*DISABLED_<case>"` runs one case at a time, which is how the figures here are taken. The stream benchmark reads its configuration from the three environment variables; the page reports `NVECD_BENCH_CTX_BUFFER_SIZE` 20 and 100, each with `NVECD_BENCH_RETRACT_ON_EVICT` 0 and 1.
+The figures come from a `Release` build, which is also what a plain `make` produces when no build type is given. A `Debug` build makes every figure several times worse and comparable to nothing. `--gtest_filter="*DISABLED_<case>"` runs one case at a time, which is how the figures here are taken. The stream benchmark reads its configuration from the three environment variables; the page reports `NVECD_BENCH_CTX_BUFFER_SIZE` 20 and 100, each with `NVECD_BENCH_RETRACT_ON_EVICT` 0 and 1.
 :::
 
 ## Measurement environment

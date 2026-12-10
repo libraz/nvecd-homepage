@@ -26,7 +26,7 @@ NVECD_BENCH_SCALE=0.1 NVECD_BENCH_CTX_BUFFER_SIZE=20 NVECD_BENCH_RETRACT_ON_EVIC
   --gtest_filter="*StreamScale"
 ```
 
-ビルドは `Release` で行ってください。ビルドタイプを指定しなければ素の `make` が `Release` を選びます。`Debug` のビルドでは、どの数値も数倍悪くなり、何とも比較できなくなります。`--gtest_filter="*DISABLED_<case>"` を付けると 1 ケースずつ実行でき、このページの数値もその方法で測ります。ストリームのベンチマークは 3 つの環境変数から設定を読みます。このページは `NVECD_BENCH_CTX_BUFFER_SIZE` 20 と 100 のそれぞれについて、`NVECD_BENCH_RETRACT_ON_EVICT` 0 と 1 の結果を載せています。
+数値は `Release` ビルドで測っています。ビルドタイプを指定しない素の `make` も `Release` でビルドします。`Debug` のビルドでは、どの数値も数倍悪くなり、何とも比較できなくなります。`--gtest_filter="*DISABLED_<case>"` を付けると 1 ケースずつ実行でき、このページの数値もその方法で測ります。ストリームのベンチマークは 3 つの環境変数から設定を読みます。このページは `NVECD_BENCH_CTX_BUFFER_SIZE` 20 と 100 のそれぞれについて、`NVECD_BENCH_RETRACT_ON_EVICT` 0 と 1 の結果を載せています。
 :::
 
 ## 計測環境
