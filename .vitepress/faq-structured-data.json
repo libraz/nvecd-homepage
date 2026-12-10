@@ -1,1 +1,46 @@
-{ "en": [], "ja": [] }
+{
+  "en": [
+    {
+      "q": "Does nvecd generate embeddings?",
+      "a": "No. nvecd stores vectors that were produced elsewhere, indexes them and measures distance between them. The application encodes each item with its own model and sends the result to nvecd."
+    },
+    {
+      "q": "How does nvecd handle cold start for new items?",
+      "a": "A new item with a vector and no events is ranked on its vector alone, because fusion drops an empty side and gives the other side a weight of 1. With adaptive fusion, the weight then shifts from the vector side towards the event side as the item gains co-occurrence neighbours."
+    },
+    {
+      "q": "Can nvecd run on several machines?",
+      "a": "Yes, as one primary with asynchronous read replicas. The primary streams its write-ahead log to each replica, and writes go to the primary only. There is no sharding, clustering or distributed query, so every node holds the whole dataset in memory."
+    },
+    {
+      "q": "Does nvecd support TLS?",
+      "a": "No. The TCP protocol, the HTTP API and the replication stream are all plaintext, passwords included. Keep every port on a private network, or put a TLS-terminating proxy or a tunnel in front of it."
+    },
+    {
+      "q": "What licence is nvecd under?",
+      "a": "nvecd is released under the MIT License."
+    }
+  ],
+  "ja": [
+    {
+      "q": "nvecd は埋め込みを生成しますか？",
+      "a": "生成しません。nvecd は外部で作られたベクトルを保存し、索引を作り、ベクトル間の距離を測ります。アプリケーションは自前のモデルで各アイテムをエンコードし、その結果を nvecd に送ります。"
+    },
+    {
+      "q": "新しいアイテムのコールドスタートにどう対処しますか？",
+      "a": "ベクトルはあってイベントのない新しいアイテムは、ベクトルだけで順位が決まります。統合検索は候補を返さない側を外し、もう片方の重みを 1 にするためです。適応的な統合では、共起の近傍が増えるにつれて重みがベクトル側からイベント側へ移ります。"
+    },
+    {
+      "q": "nvecd は複数台で動かせますか？",
+      "a": "1 台のプライマリと非同期の読み取り用レプリカという形で動かせます。書き込みはプライマリだけが受け、プライマリは先行書き込みログを各レプリカへ送ります。シャーディングや分散クエリはないため、どのノードもデータセット全体をメモリに持ちます。"
+    },
+    {
+      "q": "nvecd は TLS に対応していますか？",
+      "a": "対応していません。TCP プロトコル、HTTP API、レプリケーションの通信はすべて平文で、パスワードも平文で流れます。すべてのポートをプライベートネットワークに置くか、TLS を終端するプロキシやトンネルを前段に置いてください。"
+    },
+    {
+      "q": "nvecd のライセンスは何ですか？",
+      "a": "nvecd は MIT License で公開されています。"
+    }
+  ]
+}
