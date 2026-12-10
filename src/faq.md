@@ -391,6 +391,10 @@ Not measured on real embeddings. The benchmark reports recall on two synthetic c
 
 No. Each cache key includes generation counters for the co-occurrence, vector, metadata and dataset state. A write moves a counter, so entries computed before it can no longer be found. A result computed while a write landed is discarded rather than stored. Entries also expire by TTL. Unfiltered `SIMV` queries are not cached at all. See [Invalidation](/docs/caching#invalidation).
 
+### Does the cache help with a continuous event stream?
+
+Mostly not for event and fusion queries. Every events or fusion `SIM` key records the co-occurrence generation, so any event that changes a score makes every such entry unreachable. `REC` and `TOP` are never cached, and neither is a `SIMV` without `filter=` or `diversify=`. A search that took less than `cache.min_query_cost_ms` (default 10) is not stored, which excludes a `flat` search over a few thousand vectors. The cache pays off for read-mostly data, for vector-only searches while no vectors are being written, and for slow searches such as a selective filter over a large `hnsw` index. See [What is cached](/docs/caching#what-is-cached) and [Invalidation](/docs/caching#invalidation).
+
 ## Data and privacy
 
 ### Does CTXDEL really remove a user's data from the rankings, the WAL and the snapshots?
