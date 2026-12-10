@@ -253,4 +253,7 @@ The metrics, the index implementations and the exact search paths are described 
 
 - [Vector search](/docs/vector-search): the metrics, the index implementations and the exact search paths.
 - [Replication](/docs/replication): spreading query traffic across read replicas.
+- [Protocol](/docs/protocol#simv): every `SIMV` option and its error messages.
+- [Configuration](/docs/configuration#vectors): the `vectors.*` and `similarity.*` keys with their defaults and ranges.
+- [HTTP API](/docs/http-api): the same commands as JSON over HTTP.
 - [Benchmarks](/benchmarks): recall measured for each index type.
